@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: kirdaar-api
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: KIRDAAR_BASE_URL
+        value: https://kirdaar-studio.netlify.app
+      - key: KIRDAAR_ADMIN_TOKEN
+        generateValue: true
+      - key: KIRDAAR_DB_PATH
+        value: /data/kirdaar.db
+    disk:
+      name: kirdaar-data
+      mountPath: /data
+      sizeGB: 1

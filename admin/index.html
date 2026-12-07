@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" class="studio admin has-admin team-on"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kirdaar · Internal Admin Desk</title></head><body><header><strong>Kirdaar Admin Desk</strong></header><main><section id="wallet" role="tabpanel" aria-labelledby="t-wallet">
+ <div class="wrap">
+  <div class="lbl" style="color:var(--acc)">Admin</div>
+  <h1 class="disp" style="font-size:clamp(40px,7vw,84px);margin:6px 0">Wallet desk</h1>
+  <p class="muted" style="max-width:72ch">A paid top-up takes three steps: the buyer taps "I've paid", you check the bank and add the suggested dollars on the provider's side, then you credit the buyer and record that top-up here.</p>
+  <div id="wdBody" class="stack"></div>
+  <h2 class="disp" style="font-size:clamp(30px,5vw,52px);margin:34px 0 6px">Contest desk</h2>
+  <div id="cdBody" class="stack"></div>
+ </div>
+</section><section id="traction" role="tabpanel" aria-labelledby="t-traction" hidden>
+ <div class="wrap">
+  <div class="lbl" style="color:var(--acc)">Team</div>
+  <h1 class="disp" style="font-size:clamp(40px,7vw,84px);margin:6px 0">Traction</h1>
+  <p class="muted" style="max-width:72ch">Every step from first visit to paid order, counted on the server without cookies or personal data, plus pilot requests and sign-ups.</p>
+  <div id="trkBody" class="trk"></div>
+ </div>
+</section><section id="vault" role="tabpanel" aria-labelledby="t-vault" hidden>
+ <div class="wrap">
+  <div class="lbl" style="color:var(--acc)">Owner desk</div>
+  <h1 class="disp" style="font-size:clamp(40px,7vw,84px);margin:6px 0">The Character Spec</h1>
+  <p class="muted" style="max-width:70ch">The owner licenses behaviour, not pixels. This spec is enforced rule by rule on every generation. Draft it from canon, stress-test it on awkward briefs, then save. Weights and source art never leave the vault.</p>
+  <div class="desk">
+    <div class="panel stack">
+      <div class="portrait" id="vPortrait"></div>
+      <label class="f" for="vChar">Character<select id="vChar"></select></label>
+      <div id="vClear" class="note"></div>
+      <details class="box"><summary>Draft the spec from canon</summary>
+        <div class="stack">
+          <label class="f" for="vCanon">Paste passages from the source<textarea id="vCanon" rows="5" placeholder="A few paragraphs of canon"></textarea></label>
+          <div class="row"><button class="btn ghost sm" id="vDraft">Draft voice and rules</button></div>
+        </div>
+      </details>
+      <label class="f" for="vLook">Kirdaar's rendition (how the art engine draws them)<textarea id="vLook" rows="3"></textarea></label>
+      <label class="f" for="vVoice">Voice and canon<textarea id="vVoice" rows="5"></textarea></label>
+      <label class="f" for="vNever">Never does or says (one rule per line, each checked yes or no)<textarea id="vNever" rows="5"></textarea></label>
+      <label class="f" for="vAvoid">Looks to avoid (third-party designs still protected)<textarea id="vAvoid" rows="3"></textarea></label>
+      <div><div class="lbl" style="margin-bottom:6px">Blocked categories</div><div class="chips" id="vCats"></div></div>
+      <label class="f" for="vMode">Approval mode<select id="vMode"><option value="auto">Auto-approve assets that pass every rule</option><option value="review">Owner reviews every asset before export</option></select></label>
+      <div class="row"><button class="btn acc" id="vSave">Save spec</button><button class="btn ghost" id="vReset">Restore default</button></div>
+      <div class="status" id="vStatus" aria-live="polite"></div>
+    </div>
+    <div class="stack" style="min-width:0">
+      <div class="panel">
+        <h2 class="disp" style="font-size:32px;margin:0">Stress test</h2>
+        <p class="muted" style="margin:6px 0 12px">Five awkward briefs run against the spec as written, saved or not. Each rule is a yes-or-no check.</p>
+        <button class="btn ghost" id="vStress">Run stress test</button>
+        <div id="stressOut" style="margin-top:12px"></div>
+      </div>
+      <div class="panel">
+        <h2 class="disp" style="font-size:32px;margin:0">Review queue</h2>
+        <p class="muted" style="margin:6px 0 12px">Ads that failed a rule, or every ad when the owner chose review mode.</p>
+        <div id="queue"></div>
+      </div>
+      <div class="panel">
+        <h2 class="disp" style="font-size:32px;margin:0">Spec as the engine reads it</h2>
+        <pre class="manifest" id="vJson" style="margin-top:10px"></pre>
+      </div>
+    </div>
+  </div>
+ </div>
+</section><section id="plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+ <div class="wrap">
+  <div class="lbl" style="color:var(--acc)">Definition</div>
+  <h1 class="disp" style="font-size:clamp(40px,7vw,84px);margin:6px 0">Emotional permission, cleared and measured</h1>
+  <p class="muted prose">AI makes production free, so production stops differentiating, and left alone every model converges on the same few looks and lines. What stays scarce is an audience's existing affection for a character, the right to use it safely, and proof that it sells. Kirdaar sells all three as one product.</p>
+  <div class="layers">
+    <div class="layer"><div class="k">Layer 1 · Vault</div><h3 class="disp">Character Spec</h3><p>Rendition, voice, never-rules, protected looks to avoid, blocked categories, approval mode. Drafted from canon, stress-tested on awkward briefs.</p></div>
+    <div class="layer"><div class="k">Layer 2 · Studio</div><h3 class="disp">Ask, go wide, finish</h3><p>Clarifying questions, eight territories, then finished ads: rendered reels and posts in the style and for the audience the brief needs, from 3D animation for kids to ink engraving for adults 55+.</p></div>
+    <div class="layer"><div class="k">Layer 3 · Clearance</div><h3 class="disp">Locks</h3><p>Character × category × market × window. A quarterly fee per lock on top of the monthly plan; 60% of every lock and licence fee to the owner on licensed characters. Plain invoices.</p></div>
+    <div class="layer"><div class="k">Layer 4 · Proof</div><h3 class="disp">Holdout and Index</h3><p>A no-character control ships with every campaign. Real-world lift is the only taste judge that scales, and the Index it builds is the moat.</p></div>
+  </div>
+  <h2 class="disp" style="font-size:36px;margin:30px 0 10px">Where it runs</h2>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Part</th><th>On spark-pc</th><th>Cost and cap</th></tr></thead><tbody>
+    <tr><td>Page and API</td><td>Node server in <span class="mono">C:\roster</span>, reached on the tailnet only</td><td>Negligible</td></tr>
+    <tr><td>Character art and ad images</td><td>The ComfyUI already running on the GPU, Z-Image Turbo, 8 steps</td><td>About 15–25 s of GPU per image, one at a time, cached; capped at 60 an hour. A finished reel campaign is about 13 images.</td></tr>
+    <tr><td>Copy (questions, territories, ads, checks)</td><td>An OpenAI-compatible text model; by default the newsroom's own qwen2.5 14B on the CPU</td><td>Shares the CPU with the Fourth Estate editor; capped at 20 calls an hour, one at a time. A reel script is 1 call, streamed as it is written (about a minute); the advanced brief is 3.</td></tr>
+    <tr><td>Video reels</td><td>MiniMax H3 through the same ComfyUI: each shot is moving picture and the character's own voice in one pass, with the licensed art as the reference so the face holds; ACE-Step music beds; cut, captioned and mixed by ffmpeg</td><td>About 3 to 5 minutes of GPU per 5-second shot; a reel and its holdout are 5 shots. Capped at 10 shots an hour and 4 reels per company per day, one shot at a time</td></tr>
+    <tr><td>Accounts, campaigns, tracking</td><td>Work-email sign-in, orders by invoice, a launch pack per campaign, and a first-party script that counts visits and purchases per ad</td><td>Negligible. Razorpay checkout and one-click Meta publishing are built and switch on when the company's keys are added; email delivery waits on a sending domain</td></tr>
+    <tr><td>Saved state</td><td>Specs, locks, ledger and results stay in each browser for now</td><td>Moves to the server when pilots start</td></tr>
+  </tbody></table></div>
+  <h2 class="disp" style="font-size:36px;margin:30px 0 10px">What the Nate Parrott interview changed</h2>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Lesson</th><th>Change in Kirdaar</th></tr></thead><tbody>
+    <tr><td>You get out what you put in; brand context is the durable asset</td><td>Brand kit plus Character Spec go into every prompt, whatever model runs underneath</td></tr>
+    <tr><td>Ask for ten options, mix, go again</td><td>Eight territories first; develop up to three or ask for more like the ones picked</td></tr>
+    <tr><td>People love being asked questions up front</td><td>Every brief starts with clarifying questions; answer rate is a pilot metric</td></tr>
+    <tr><td>Tell the model its failure modes</td><td>Known AI-ad clichés are named in every prompt, with a slop check and a sameness check after</td></tr>
+    <tr><td>Yes/no beats 1–5; models can't grade taste</td><td>Each owner rule is a yes/no check with a reason; taste is left to people and the holdout</td></tr>
+    <tr><td>Point at the problem</td><td>Notes on one ad, then revise that ad alone</td></tr>
+    <tr><td>People see one thing at a time and need time to read</td><td>Reels play one shot and one line per beat; lines too long for their beat are flagged</td></tr>
+    <tr><td>Build skills from real examples, test on boring prompts</td><td>Draft a spec from canon, stress-test it on five awkward briefs</td></tr>
+    <tr><td>Models collapse to one look</td><td>Every character has a native style (cinematic, 3D, pixel art, comic, claymation, watercolour, painterly, engraving) and a target audience; both can be changed per brief and steer the copy, the checks and the art</td></tr>
+    <tr><td>Build standalone first, then merge in</td><td>Kirdaar starts as its own studio; the end state is a connector agents call mid-campaign</td></tr>
+  </tbody></table></div>
+  <div class="cols2">
+    <div class="prose">
+      <h2 class="disp" style="font-size:32px">Kept from the Gemini draft</h2>
+      <ul><li>The walled garden: license behaviour, enforce it in the engine.</li><li>Programmatic guardrails as the owner's control surface.</li><li>Well-known characters as the proving ground.</li><li>Provenance and AI labels on every export.</li><li>Character as a conversational agent, later.</li></ul>
+      <h2 class="disp" style="font-size:32px">Changed</h2>
+      <ul><li><b>No "exclusive Sherlock":</b> a brand owns a rendition and a category lock, not the character.</li><li><b>No smart contracts:</b> brand managers want an invoice and a PO number.</li><li><b>No invented CAC claims:</b> the holdout produces a real number.</li><li><b>India:</b> no deities or living religious figures.</li></ul>
+    </div>
+    <div class="prose">
+      <h2 class="disp" style="font-size:32px">Second-order effects</h2>
+      <ul><li><b>Trust collapses for faceless AI ads:</b> known characters carry earned trust, labelled as licensed.</li><li><b>Output converges:</b> brand kit, spec, go-wide and the sameness check push against defaults.</li><li><b>Everyone uses the same free characters:</b> locks keep each one scarce.</li><li><b>Production cost goes to zero:</b> value moves to clearance, safety and proof.</li><li><b>Building got fast, learning did not:</b> attention is the bottleneck, which characters capture and the holdout measures.</li><li><b>Agents replace search:</b> a cleared character with a spec is a ready brand persona.</li><li><b>Personality-rights law tightens:</b> Delhi and Bombay High Courts protected Anil Kapoor (2023), Jackie Shroff (2024), Arijit Singh (2024). Consent-first licensing is the route to celebrity lanes.</li><li><b>Labelling becomes mandatory:</b> every export carries a label and a content-credential manifest.</li></ul>
+      <p class="muted">Clearance notes are a starting point for counsel, not legal advice. Character art is Kirdaar's own rendition, made for this prototype.</p>
+    </div>
+  </div>
+ </div>
+</section></main></body></html>

@@ -1,0 +1,34 @@
+/* Kirdaar 2026 Unified Growth, Exclusivity & Agent Layer */
+html.studio .nostudio{display:revert!important}
+html.studio #hero.xhero{display:none!important}
+html.studio :is(#wPill,#navStart){display:inline-flex!important}
+.k26-hero{padding:clamp(34px,5vw,68px) 0 clamp(28px,3.5vw,44px);border-bottom:1px solid var(--line)}
+.k26-hero h1{font-family:var(--display);font-weight:400;font-size:clamp(42px,6.2vw,84px);line-height:1.01;letter-spacing:-.015em;margin:0;max-width:16ch;text-wrap:balance}
+.k26-hero .k26-sub{font-size:clamp(17px,1.4vw,20px);line-height:1.55;color:var(--mut);max-width:64ch;margin:18px 0 0}
+.k26-form{display:flex;gap:10px;flex-wrap:wrap;max-width:680px;margin:24px 0 10px}
+.k26-form input{flex:1 1 300px;min-width:0;background:#fff;border:1.5px solid var(--fg);border-radius:4px;padding:14px 16px;font-size:16px;color:var(--fg)}
+.k26-form input:focus{outline:2px solid var(--acc);outline-offset:2px}
+.k26-form button{padding:14px 22px;font-size:16px;font-weight:700;border-radius:4px;white-space:nowrap}
+.k26-micro{font-size:13.5px;color:var(--mut);margin:0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.k26-top3{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.k26-top3-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left}
+.k26-top3-card:hover,.k26-top3-card[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.k26-top3-card img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.k26-pricing{margin-top:clamp(56px,7vw,96px);padding-top:36px;border-top:1px solid var(--line)}
+.k26-pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+@media(max-width:860px){.k26-pgrid{grid-template-columns:1fr}}
+.k26-pcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.k26-pcard.hl{border:2px solid var(--acc)}
+.k26-pcard h3{font-family:var(--display);font-weight:400;font-size:28px;margin:0}
+.k26-pprice{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
+.k26-pprice small{font-size:14px;font-weight:500;color:var(--mut)}
+.k26-pcard ul{margin:4px 0 12px;padding-left:18px;color:var(--mut);display:grid;gap:6px;font-size:14.5px}
+.k26-pcard .btn{margin-top:auto;text-align:center}
+.scarcity{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 8px;border-radius:4px;margin-top:8px;line-height:1.25}
+.scarcity.avail{background:#E8F5EE;color:#0E7A3D;border:1px solid #B7E1C9}
+.scarcity.locked{background:#FDECEC;color:#B3261E;border:1px solid #F5C2C0}
+.codeblock{background:#121212;color:#F6F6F3;border-radius:8px;padding:16px;overflow-x:auto;font:13px/1.55 var(--mono);margin:10px 0 0;position:relative}
+.idx-filters{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.idx-badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.idx-badge.live{background:#E8F5EE;color:#0E7A3D}
+.idx-badge.sample{background:#FEF5E7;color:#8A5A00}
