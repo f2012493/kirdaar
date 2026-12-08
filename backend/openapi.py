@@ -153,7 +153,8 @@ def build_mcp_registry_manifest(base_url: str = "https://kirdaar-studio.netlify.
         "title": "Kirdaar Studio — Legend Creative & Holdout MCP",
         "description": "Cast loved characters in ad reels, check category locks, and prove lift against a plain control.",
         "repository": {"url": "https://github.com/f2012493/kirdaar", "source": "github"},
-        "version": "1.0.0",
+        "version": "1.0.1",
+        "icons": [{"src": f"{root}/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"]}],
         "websiteUrl": f"{root}/#agents",
         "remotes": [{"type": "streamable-http", "url": f"{root}/mcp"}],
     }

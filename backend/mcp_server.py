@@ -9,6 +9,15 @@ from .db import KirdaarDB
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
 
+_ARM_METRICS: Dict[str, Any] = {
+    "spend": {"type": "number", "minimum": 0, "description": "Amount spent on this ad, in Indian rupees (INR)."},
+    "impressions": {"type": "integer", "minimum": 0, "description": "Number of times the ad was shown."},
+    "hook_rate_3s": {"type": "number", "minimum": 0, "maximum": 1, "description": "Share of impressions watched for at least 3 seconds, as a fraction from 0 to 1 (0.32 = 32%)."},
+    "ctr": {"type": "number", "minimum": 0, "maximum": 1, "description": "Click-through rate as a fraction from 0 to 1 (0.015 = 1.5%)."},
+    "conversions": {"type": "integer", "minimum": 0, "description": "Number of conversions (purchases, sign-ups or the brand's chosen goal) attributed to this ad."},
+    "cpa": {"type": "number", "minimum": 0, "description": "Optional cost per acquisition in INR. Worked out from spend and conversions if left out."},
+}
+
 MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "kirdaar_list_characters",
@@ -71,12 +80,12 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "required": ["product_url", "brand", "character_id"],
             "properties": {
-                "product_url": {"type": "string", "format": "uri"},
-                "brand": {"type": "string"},
-                "offer": {"type": "string", "default": ""},
-                "character_id": {"type": "string"},
-                "language": {"type": "string", "enum": ["en", "hi", "hinglish"], "default": "en"},
-                "format": {"type": "string", "default": "reel_9x16"},
+                "product_url": {"type": "string", "format": "uri", "description": "Public https URL of the product or landing page the ad sends people to. Used in the scripts and as the base for the UTM tracking links."},
+                "brand": {"type": "string", "description": "Brand name as it should appear in the ad copy, e.g. 'Chai Point'."},
+                "offer": {"type": "string", "default": "", "description": "The offer or call to action both ads share, e.g. 'Flat 20% off your first order'. Left empty, 'Try it today' is used. Offers over 36 characters get the CTA button 'Shop now'."},
+                "character_id": {"type": "string", "description": "ID of the Kirdaar character to star in the character ad, e.g. 'birbal', 'tenali', 'sherlock'. Get valid IDs from kirdaar_list_characters; check availability first with kirdaar_check_lock."},
+                "language": {"type": "string", "enum": ["en", "hi", "hinglish"], "default": "en", "description": "Language of the scripts and ad text: en (English), hi (Hindi) or hinglish (Hindi-English mix)."},
+                "format": {"type": "string", "default": "reel_9x16", "description": "Ad format label carried on both arms so they match, e.g. 'reel_9x16' for a 15-second vertical Reel/Short. Defaults to reel_9x16."},
                 "webhook_url": {"type": "string", "format": "uri", "description": "Optional callback URL, stored with the pair. Not called yet: automated MP4 rendering is not live, so jobs end at status spec_ready."},
                 "fatigue_context": {
                     "type": "object",
@@ -102,35 +111,23 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "required": ["character_id", "category", "character", "control"],
             "properties": {
-                "pair_id": {"type": "string"},
-                "character_id": {"type": "string"},
-                "brand_name": {"type": "string"},
-                "category": {"type": "string"},
-                "market": {"type": "string", "default": "India"},
-                "platform": {"type": "string", "default": "Meta"},
+                "pair_id": {"type": "string", "description": "Optional ID of the creative pair these results come from, as returned by kirdaar_generate_pair (e.g. 'PAIR-1A2B3C4D'). Links the report to that pair."},
+                "character_id": {"type": "string", "description": "ID of the Kirdaar character that starred in the character ad, e.g. 'sherlock'. Must be a valid ID from kirdaar_list_characters."},
+                "brand_name": {"type": "string", "description": "Name of the brand that ran the test. Shown on the public report page."},
+                "category": {"type": "string", "description": "Product category the ads ran in, e.g. 'Food & beverage', 'Fintech & payments'."},
+                "market": {"type": "string", "default": "India", "description": "Market where the ads ran, e.g. 'India'. Defaults to India."},
+                "platform": {"type": "string", "default": "Meta", "description": "Ad platform the test ran on, e.g. 'Meta', 'YouTube'. Defaults to Meta."},
                 "character": {
                     "type": "object",
+                    "description": "Results for the ad starring the Kirdaar character. Needs at least ₹5,000 spend and 10 conversions.",
                     "required": ["spend", "impressions", "hook_rate_3s", "ctr", "conversions"],
-                    "properties": {
-                        "spend": {"type": "number", "minimum": 0},
-                        "impressions": {"type": "integer", "minimum": 0},
-                        "hook_rate_3s": {"type": "number", "minimum": 0, "maximum": 1},
-                        "ctr": {"type": "number", "minimum": 0, "maximum": 1},
-                        "conversions": {"type": "integer", "minimum": 0},
-                        "cpa": {"type": "number", "minimum": 0},
-                    },
+                    "properties": _ARM_METRICS,
                 },
                 "control": {
                     "type": "object",
+                    "description": "Results for the plain control ad (same offer, format and length, no character). Needs at least ₹5,000 spend and 10 conversions.",
                     "required": ["spend", "impressions", "hook_rate_3s", "ctr", "conversions"],
-                    "properties": {
-                        "spend": {"type": "number", "minimum": 0},
-                        "impressions": {"type": "integer", "minimum": 0},
-                        "hook_rate_3s": {"type": "number", "minimum": 0, "maximum": 1},
-                        "ctr": {"type": "number", "minimum": 0, "maximum": 1},
-                        "conversions": {"type": "integer", "minimum": 0},
-                        "cpa": {"type": "number", "minimum": 0},
-                    },
+                    "properties": _ARM_METRICS,
                 },
             },
             "additionalProperties": False,
