@@ -173,6 +173,18 @@ def handle_mcp_request(db: KirdaarDB, request: Dict[str, Any]) -> Dict[str, Any]
     if method == "tools/call":
         tool_name = params.get("name")
         args = params.get("arguments") or {}
+        spec = next((t for t in MCP_TOOLS if t["name"] == tool_name), None)
+        if spec is not None:
+            missing = [k for k in spec["inputSchema"].get("required", []) if args.get(k) in (None, "", {})]
+            if missing:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "content": [{"type": "text", "text": f"{tool_name} needs: {', '.join(missing)}. Required: {', '.join(spec['inputSchema']['required'])}."}],
+                        "isError": True,
+                    },
+                }
         try:
             if tool_name == "kirdaar_list_characters":
                 out = {
@@ -211,11 +223,12 @@ def handle_mcp_request(db: KirdaarDB, request: Dict[str, Any]) -> Dict[str, Any]
                 },
             }
         except (KeyError, ValueError) as exc:
+            msg = f"{tool_name} is missing the field {exc}." if isinstance(exc, KeyError) else str(exc)
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": str(exc)}],
+                    "content": [{"type": "text", "text": msg}],
                     "isError": True,
                 },
             }

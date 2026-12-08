@@ -110,6 +110,13 @@ class AgentDistributionTests(unittest.TestCase):
         self.assertTrue(report["character_won"])
         self.assertLess(report["cpa_delta_pct"], 0)
 
+    def test_missing_arguments_get_a_clear_error(self) -> None:
+        resp = handle_mcp_request(self.db, {"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                                            "params": {"name": "kirdaar_check_lock", "arguments": {"character_id": "birbal"}}})
+        self.assertTrue(resp["result"]["isError"])
+        text = resp["result"]["content"][0]["text"]
+        self.assertIn("needs: category, market, quarter", text)
+
     def test_openapi_llms_registry_and_n8n_builders(self) -> None:
         spec = build_openapi_spec()
         self.assertEqual(spec["openapi"], "3.1.0")
