@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en" data-game="tycoon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Midas' Golden Tycoon · Kirdaar Play</title>
+<meta name="description" content="Tap to turn King Midas' garden to gold. Buy golden droppers, watch the treasury fill, and wish it all undone for a golden blessing.">
+<meta property="og:title" content="Midas' Golden Tycoon">
+<meta property="og:description" content="Everything he touches turns to gold. How much can you make in a 3-minute Golden Rush?">
+<meta name="theme-color" content="#2b1a10">
+<style>
+html,body{margin:0;height:100%;background:#2b1a10;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.st{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 38%,rgba(60,38,14,.42),rgba(24,14,6,.93) 72%)}
+.st[hidden]{display:none}
+.st .fr{width:132px;height:176px;border-radius:70px 70px 18px 18px;border:4px solid #f2b33d;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 7px rgba(242,179,61,.18);animation:bob 2.4s ease-in-out infinite}
+.st .fr img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.st h1{font:900 40px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}
+.st h1 em{font-style:normal;color:#f2b33d;display:block;font-size:46px}
+.st p{margin:0;max-width:31ch;color:#e6d9c2;font-size:16px;line-height:1.4}
+.st .away{background:rgba(242,179,61,.14);border:1px solid rgba(242,179,61,.55);border-radius:14px;padding:9px 14px;color:#ffe7a6;font-weight:700;font-size:15px}
+.st .away[hidden]{display:none}
+.st .bst{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#c4b08c;min-height:1em}
+.st .small{font-size:12px;color:#a8977a}
+.st button{border:0;border-radius:999px;padding:17px 30px;font:800 18px system-ui,sans-serif;background:#f2b33d;color:#1b1408;min-width:220px;cursor:pointer;box-shadow:0 8px 24px rgba(242,179,61,.35);animation:pulse 1.6s ease-in-out infinite}
+.st button.dl{background:rgba(0,0,0,.3);color:#f6efe2;border:2px solid #f2b33d;box-shadow:none;animation:none;padding:12px 22px;font-size:16px;min-width:0}
+.st button[hidden]{display:none}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+#shop{position:fixed;z-index:6;display:flex;flex-direction:column;background:linear-gradient(#3a2414,#24160c);border-top:3px solid #c9952e;box-shadow:0 -10px 30px rgba(0,0,0,.45);touch-action:pan-y}
+#shop.side{border-top:0;border-left:3px solid #c9952e;border-radius:16px 0 0 0;box-shadow:-10px 0 30px rgba(0,0,0,.45)}
+#shop .tabs{display:flex;gap:6px;padding:8px 10px 6px;align-items:center}
+#shop .tabs button{flex:1;border:1px solid #6b4a24;background:rgba(0,0,0,.25);color:#e9d8b4;border-radius:999px;padding:8px 6px;font:800 14px system-ui,sans-serif;cursor:pointer;position:relative}
+#shop .tabs button.on{background:#f2b33d;color:#1b1408;border-color:#f2b33d}
+#shop .tabs button .dot{position:absolute;top:-3px;right:6px;width:10px;height:10px;border-radius:50%;background:#7dffa8;box-shadow:0 0 6px #7dffa8}
+#shop .tabs #mul{flex:0 0 auto;min-width:52px;background:#5a3a18;color:#ffe7a6;border-color:#a07a3a}
+#list{flex:1;overflow-y:auto;padding:0 10px calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px 8px;margin-top:6px;background:rgba(255,236,190,.06);border:1px solid rgba(201,149,46,.25);border-radius:14px}
+.row canvas{position:static;width:44px;height:44px;border-radius:10px;background:radial-gradient(circle at 50% 40%,#5a3c1e,#2c1a0c)}
+.row b{display:block;font-size:15px;color:#fff3d6}.row span{display:block;font-size:12px;color:#c9b48e;line-height:1.3}
+.row button{border:0;border-radius:999px;padding:10px 12px;font:800 14px system-ui,sans-serif;background:#f2b33d;color:#1b1408;cursor:pointer;min-width:92px;white-space:nowrap;box-shadow:0 3px 0 #a8731c}
+.row button:disabled{background:#4a3520;color:#a08a68;box-shadow:none;cursor:default}
+.row.lock{opacity:.55}.row.hot{border-color:#ffe27a;box-shadow:0 0 0 2px rgba(255,226,122,.5);animation:hot 1s ease-in-out infinite}
+.row.no{animation:no .3s}
+@keyframes hot{50%{box-shadow:0 0 0 5px rgba(255,226,122,.25)}}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.cz{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1a6,#f4c542 45%,#b8801e);vertical-align:-.08em;margin-right:3px}
+.wish{padding:10px 4px;font-size:14px;line-height:1.45;color:#e6d9c2}
+.wish h3{margin:4px 0 6px;font:900 20px ui-serif,Georgia,serif;color:#f2b33d}
+.wish .pg{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0}.wish .pg i{display:block;height:100%;background:linear-gradient(90deg,#f2b33d,#fff1a6)}
+.wish button{border:0;border-radius:999px;padding:13px 20px;font:800 16px system-ui,sans-serif;background:#f2b33d;color:#1b1408;cursor:pointer;width:100%;margin-top:6px}
+.wish button:disabled{background:#4a3520;color:#a08a68}
+#modal{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:rgba(20,12,4,.82)}
+#modal[hidden]{display:none}
+#modal h2{margin:0;font:900 32px/1.1 ui-serif,Georgia,serif;color:#f2b33d}#modal p{margin:0;max-width:32ch;color:#e6d9c2;line-height:1.45}
+#modal button{border:0;border-radius:999px;padding:15px 26px;font:800 17px system-ui,sans-serif;background:#f2b33d;color:#1b1408;min-width:220px;cursor:pointer}
+#modal button.g{background:transparent;border:1px solid #7a6040;color:#f6efe2;min-width:0}
+@media (prefers-reduced-motion: reduce){.st .fr,.st button,.row.hot{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="shop"><div class="tabs"><button data-t="h" class="on">Helpers</button><button data-t="u">Touch</button><button data-t="w">Wish</button><button id="mul" aria-label="How many to buy">x1</button></div><div id="list"></div></div>
+<div class="st" id="start">
+  <div class="fr"><img src="/art/midas-480.webp" alt="King Midas"></div>
+  <h1>Midas' <em>Golden Tycoon</em></h1>
+  <p id="startLine">Tap to turn the garden to gold. Buy golden helpers. Watch the treasury fill up.</p>
+  <p class="away" id="away" hidden></p>
+  <button id="go">Play</button>
+  <button id="daily" class="dl" hidden></button>
+  <div class="bst" id="bst"></div>
+  <span class="small">Each Golden Rush lasts 3 minutes · Your palace is saved</span>
+</div>
+<div id="modal" hidden></div>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+"use strict";
+const K = window.Kit, $ = id => document.getElementById(id);
+
+// LOGIC START
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const SUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+// 1234 -> 1.2K, 3456789 -> 3.4M. Never rounds up, so a price you can see is a price you can pay.
+function fmt(n){
+  if (!Number.isFinite(n)) return "lots";
+  n = Math.max(0, n);
+  if (n < 1000) return n < 10 && n % 1 >= .05 ? (Math.floor(n * 10) / 10).toString() : Math.floor(n).toString();
+  const e = Math.floor(Math.log10(n) / 3 + 1e-9);
+  if (e >= SUF.length) return n.toExponential(1).replace("+", "");
+  const v = n / Math.pow(1000, e);
+  return (v >= 100 ? Math.floor(v) : Math.floor(v * 10) / 10) + SUF[e];
+}
+const fmtT = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+// The eight helpers: each is a dropper on a conveyor. c = first price, r = gold a second per level, iv = seconds between drops.
+const H = [
+  { n: "Apple Tree", one: "apple", c: 15, r: .4, iv: 1.3, col: "#c8553d" },
+  { n: "Rose Bush", one: "rose", c: 120, r: 3, iv: 1.6, col: "#d4577a" },
+  { n: "Statue Garden", one: "statue", c: 1100, r: 20, iv: 1.9, col: "#8e877c" },
+  { n: "Royal Fountain", one: "fountain", c: 12000, r: 120, iv: 2.2, col: "#4f8fb8" },
+  { n: "Peacock Walk", one: "peacock", c: 1.3e5, r: 750, iv: 2.5, col: "#2f8f86" },
+  { n: "Chariot Yard", one: "chariot", c: 1.4e6, r: 4500, iv: 2.8, col: "#a8552f" },
+  { n: "East Palace Wing", one: "palace wing", c: 2e7, r: 3e4, iv: 3.1, col: "#b48a4a" },
+  { n: "Throne Hall", one: "throne", c: 3.3e8, r: 2e5, iv: 3.4, col: "#7b3fa0" }
+];
+const GROW = 1.15;
+const UP = {
+  tap: { n: "Golden Fingers", max: 80, cost: l => 20 * Math.pow(1.75, l) },
+  grip: { n: "Midas' Grip", max: 10, cost: l => 2000 * Math.pow(4, l) },
+  belt: { n: "Swift Belts", max: 6, cost: l => [5000, 1.5e5, 4e6, 1.2e8, 4e9, 1.5e11][l] },
+  luck: { n: "Lucky Sparkle", max: 5, cost: l => 3000 * Math.pow(7, l) }
+};
+const UPK = ["tap", "grip", "belt", "luck"];
+const MILES = [10, 25, 50, 100, 150, 200, 300, 400];
+const RUSH = 180, FRENZY = 10, COMBO_GAP = .7, BELT_V = .17, ARCH = .8, MAXI = 90, OFFLINE_CAP = 7200, OFFLINE_RATE = .5;
+const SLOT = [.08, .27, .46, .65];
+const WISH_AT = 1e9;   // gold earned in one palace for the first Golden Blessing
+function fresh(){ return { v: 1, gold: 0, earned: 0, life: 0, lv: [0, 0, 0, 0, 0, 0, 0, 0], up: { tap: 0, grip: 0, belt: 0, luck: 0 }, bless: 0, rebirths: 0, rushes: 0, taps: 0, flags: {}, at: Date.now(), mods: null }; }
+function mileMul(lv){ let m = 1; for (const x of MILES) if (lv >= x) m *= 2; return m; }
+function nextMile(lv){ for (const x of MILES) if (lv < x) return x; return 0; }
+const blessMul = P => 1 + .2 * P.bless;
+const globalMul = P => blessMul(P) * Math.pow(1.5, P.up.belt) * (P.mods?.all || 1);
+function helperRate(P, i){ const lv = P.lv[i]; return lv ? H[i].r * lv * mileMul(lv) * globalMul(P) * (P.mods?.h?.[i] || 1) : 0; }
+// what one more level of helper i adds, per second
+function helperGain(P, i, n = 1){ const lv = P.lv[i]; P.lv[i] = lv + n; const a = helperRate(P, i); P.lv[i] = lv; return a - helperRate(P, i); }
+function totalRate(P){ let s = 0; for (let i = 0; i < H.length; i++) s += helperRate(P, i); return s; }
+const tapBase = P => (1 + P.up.tap) * Math.pow(1.2, P.up.tap) * blessMul(P) * (P.mods?.tap || 1);
+const tapValue = P => tapBase(P) + totalRate(P) * .02 * P.up.grip;
+const luckChance = P => .02 * P.up.luck + (P.mods?.luck || 0);
+const LUCKY = 7;
+function helperCost(P, i, n = 1){ const c0 = H[i].c * Math.pow(GROW, P.lv[i]); return n <= 1 ? c0 : c0 * (Math.pow(GROW, n) - 1) / (GROW - 1); }
+function maxAfford(P, i){
+  const c0 = H[i].c * Math.pow(GROW, P.lv[i]); if (P.gold < c0) return 0;
+  let n = Math.max(1, Math.floor(Math.log(P.gold * (GROW - 1) / c0 + 1) / Math.log(GROW)));
+  while (n > 1 && helperCost(P, i, n) > P.gold) n--;
+  return n;
+}
+function unlocked(P, i){ return i === 0 || P.lv[i] > 0 || P.lv[i - 1] > 0; }
+function buyHelper(P, i, n){
+  if (!unlocked(P, i)) return 0;
+  if (n === "max") n = maxAfford(P, i);
+  if (!(n >= 1)) return 0;
+  const c = helperCost(P, i, n); if (c > P.gold) return 0;
+  P.gold -= c; P.lv[i] += n; return n;
+}
+function upCost(P, k){ return P.up[k] >= UP[k].max ? Infinity : UP[k].cost(P.up[k]); }
+function buyUp(P, k){ const c = upCost(P, k); if (!(c <= P.gold)) return false; P.gold -= c; P.up[k]++; return true; }
+// Golden Blessings for wishing it all undone now: the square root of what this palace earned.
+function blessingsFor(P){ return P.mods ? 0 : Math.floor(Math.sqrt(P.earned / WISH_AT)); }
+function nextBlessAt(P){ const b = blessingsFor(P) + 1; return b * b * WISH_AT; }
+function rebirth(P){
+  const b = blessingsFor(P); if (b < 1) return 0;
+  P.bless += b; P.rebirths++; P.gold = 0; P.earned = 0; P.lv = P.lv.map(() => 0); for (const k of UPK) P.up[k] = 0;
+  return b;
+}
+function topTier(P){ let k = 0; for (let i = 0; i < H.length; i++) if (P.lv[i] > 0) k = i; return k; }
+function mulberry(seed){ let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// The daily: a fixed starting kit and two of these twists, from the seed. Saved upgrades are not used.
+const MODS = [
+  { k: "rose", t: "Rose day: roses are worth x3", f: m => { m.h[1] = 3; } },
+  { k: "apple", t: "Harvest: apples are worth x4", f: m => { m.h[0] = 4; } },
+  { k: "belt", t: "Quick belts: all helpers x1.5", f: m => { m.all = 1.5; } },
+  { k: "fever", t: "Frenzy fever: the frenzy fills twice as fast", f: m => { m.frenzy = 2; } },
+  { k: "heavy", t: "Heavy touch: taps are worth x2", f: m => { m.tap = 2; } },
+  { k: "luck", t: "Lucky day: +12% lucky taps", f: m => { m.luck = .12; } },
+  { k: "big", t: "Big shine: gilding bonus x2", f: m => { m.bonus = 2; } }
+];
+function dailyPalace(seed){
+  const r = mulberry(seed), P = fresh();
+  P.lv[0] = 4 + Math.floor(r() * 6); P.lv[1] = 1 + Math.floor(r() * 4); P.lv[2] = Math.floor(r() * 2);
+  P.up.tap = 2 + Math.floor(r() * 3); P.gold = 200 + Math.floor(r() * 6) * 100;
+  const a = Math.floor(r() * MODS.length); let b = Math.floor(r() * (MODS.length - 1)); if (b >= a) b++;
+  const m = { h: {}, names: [MODS[a].t, MODS[b].t] }; MODS[a].f(m); MODS[b].f(m); P.mods = m;
+  P.flags = { taught: 1, quiet: 1 }; P.daily = 1;
+  return P;
+}
+function newWorld(P, rnd){ return { P, rnd: rnd || Math.random, t: 0, items: [], timers: H.map(() => 0), O: null, R: null, ev: [] }; }
+function rushNew(){ return { t: 0, dur: RUSH, gold: 0, combo: 0, maxCombo: 0, last: -9, frenzy: 0, frenzyT: 0, frenzies: 0, taps: 0, gilded: 0, lucky: 0, done: false }; }
+const live = Wd => !!(Wd.R && !Wd.R.done);
+const fMul = Wd => (live(Wd) && Wd.R.frenzyT > 0) ? 3 : 1;
+function credit(Wd, v){ const P = Wd.P; P.gold += v; P.earned += v; P.life += v; if (live(Wd)) Wd.R.gold += v; }
+// The thing in the middle of the garden that Midas touches. Bigger things take more taps and pay a bigger bonus.
+function newObj(Wd){ const k = topTier(Wd.P), r = Wd.rnd(); const kind = Math.max(0, k - (r < .55 ? 0 : r < .85 ? 1 : 2)); return { kind, need: 8 + kind * 2, prog: 0, gx: 0, gy: 0, anim: 0 }; }
+function comboMul(R){ return R ? 1 + Math.min(20, Math.max(0, R.combo - 1)) * .025 : 1; }
+function tap(Wd, gx = 0, gy = 0){
+  const P = Wd.P, R = live(Wd) ? Wd.R : null;
+  if (!Wd.O) Wd.O = newObj(Wd);
+  const O = Wd.O;
+  if (R){
+    R.taps++; R.combo = Wd.t - R.last < COMBO_GAP ? R.combo + 1 : 1; R.last = Wd.t; R.maxCombo = Math.max(R.maxCombo, R.combo);
+    if (R.frenzyT <= 0){ R.frenzy += .0035 * (P.mods?.frenzy || 1) * (1 + Math.min(R.combo, 20) / 20); if (R.frenzy >= 1){ R.frenzy = 0; R.frenzyT = FRENZY; R.frenzies++; Wd.ev.push({ type: "frenzy" }); } }
+  }
+  const cm = comboMul(R), lucky = Wd.rnd() < luckChance(P);
+  let v = tapValue(P) * cm * fMul(Wd) * (lucky ? LUCKY : 1);
+  if (lucky && R) R.lucky++;
+  P.taps++;
+  if (O.prog === 0){ O.gx = gx; O.gy = gy; }
+  O.prog++;
+  credit(Wd, v);
+  Wd.ev.push({ type: "tap", v, lucky, combo: R ? R.combo : 0, mul: cm, gx, gy });
+  if (O.prog >= O.need){
+    const b = tapValue(P) * O.need * (.3 + .15 * O.kind) * (P.mods?.bonus || 1) * fMul(Wd) * cm;
+    credit(Wd, b); if (R) R.gilded++;
+    Wd.ev.push({ type: "gild", kind: O.kind, v: b });
+    Wd.O = newObj(Wd); Wd.O.anim = 1;
+  }
+}
+function step(Wd, dt){
+  Wd.t += dt;
+  const P = Wd.P, R = Wd.R;
+  if (R && !R.done){
+    R.t += dt;
+    if (R.frenzyT > 0){ R.frenzyT -= dt; if (R.frenzyT <= 0){ R.frenzyT = 0; Wd.ev.push({ type: "frenzyEnd" }); } }
+    if (R.combo && Wd.t - R.last > COMBO_GAP) R.combo = 0;
+    if (R.t >= R.dur){ R.t = R.dur; R.done = true; R.frenzyT = 0; R.combo = 0; Wd.ev.push({ type: "rushEnd" }); }
+  }
+  for (let i = 0; i < H.length; i++){
+    if (!P.lv[i]){ Wd.timers[i] = 0; continue; }
+    Wd.timers[i] += dt;
+    if (Wd.timers[i] >= H[i].iv){
+      Wd.timers[i] -= H[i].iv;
+      const val = helperRate(P, i) * H[i].iv * fMul(Wd);
+      if (Wd.items.length >= MAXI) credit(Wd, val);
+      else Wd.items.push({ i, belt: i < 4 ? 0 : 1, x: SLOT[i % 4], d: 0, g: 0, val, w: Wd.rnd() - .5 });
+      Wd.ev.push({ type: "drop", i });
+    }
+  }
+  for (let j = Wd.items.length - 1; j >= 0; j--){
+    const it = Wd.items[j];
+    if (it.d < 1){ it.d = Math.min(1, it.d + dt / .35); continue; }
+    it.x += BELT_V * dt;
+    if (it.x > ARCH - .015) it.g = Math.min(1, it.g + dt * 5);
+    if (it.x >= 1){ credit(Wd, it.val); Wd.items.splice(j, 1); Wd.ev.push({ type: "bank", belt: it.belt, v: it.val, i: it.i }); }
+  }
+  if (Wd.O && Wd.O.anim > 0) Wd.O.anim = Math.max(0, Wd.O.anim - dt * 3);
+}
+// LOGIC END
+
+/* ================= setup ================= */
+const cv = $("c"), view = K.fit(cv); let g = view.ctx;
+const hud = K.hud("Golden Tycoon");
+const DEBUG = /[?&]debug=1/.test(location.search);
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+const face = new Image(); face.src = "/art/midas-480.webp";
+const shopEl = $("shop"), listEl = $("list"), startEl = $("start"), goEl = $("go"), dailyEl = $("daily"), modalEl = $("modal");
+const URL_D = K.daily(), TODAY = URL_D.on ? URL_D : K.dailyFor(K.today());
+let D = URL_D, runDaily = false;
+function load(){
+  const s = K.get("save", null); if (!s || s.v !== 1) return null;
+  const P = fresh(), num = (v, d = 0) => Number.isFinite(+v) && +v >= 0 ? +v : d;
+  for (const k of ["gold", "earned", "life", "bless", "rebirths", "rushes", "taps"]) P[k] = num(s[k]);
+  if (Array.isArray(s.lv)) P.lv = P.lv.map((_, i) => Math.floor(num(s.lv[i])));
+  for (const k of UPK) P.up[k] = Math.min(UP[k].max, Math.floor(num(s.up?.[k])));
+  if (s.flags && typeof s.flags === "object") P.flags = Object.assign({}, s.flags);
+  P.at = num(s.at, Date.now());
+  return P;
+}
+const MAIN = load() || fresh();
+let W = newWorld(MAIN);
+W.O = newObj(W);
+function save(){ if (W.P.daily) return; MAIN.at = Date.now(); K.set("save", MAIN); }
+// Offline gold: half the helpers' rate for up to two hours away.
+let awayGold = 0;
+{ const away = (Date.now() - MAIN.at) / 1000;
+  if (MAIN.life > 0 && away > 60){ awayGold = totalRate(MAIN) * Math.min(away, OFFLINE_CAP) * OFFLINE_RATE; if (awayGold >= 1){ MAIN.gold += awayGold; MAIN.earned += awayGold; MAIN.life += awayGold; } else awayGold = 0; }
+  save(); }
+let phase = "intro", lastScore = 0, countedOver = false, endT = -1, mul = 1, tab = "h";
+
+/* ================= layout ================= */
+const L = {};
+function layout(){
+  const Wv = view.W, Hv = view.H, wide = Wv >= 760 && Wv > Hv * 1.05;
+  let hb = 46; try { const r = document.querySelector(".k-hud")?.getBoundingClientRect(); if (r && r.bottom > 0) hb = Math.max(40, r.bottom); } catch {}
+  L.wide = wide; L.top = hb + 6;
+  const s = shopEl.style;
+  if (wide){
+    const sw = Math.round(clamp(Wv * .32, 330, 420));
+    L.sx = 0; L.sy = 0; L.sw = Wv - sw; L.sh = Hv;
+    s.left = "auto"; s.right = "0px"; s.top = (hb + 8) + "px"; s.bottom = "0px"; s.width = sw + "px"; s.height = "auto"; shopEl.classList.add("side");
+  } else {
+    const h = Math.round(clamp(Hv * .4, 230, 380));
+    L.sx = 0; L.sy = 0; L.sw = Wv; L.sh = Hv - h;
+    s.left = "0px"; s.right = "0px"; s.top = "auto"; s.bottom = "0px"; s.width = "auto"; s.height = h + "px"; shopEl.classList.remove("side");
+  }
+  const u = L.u = clamp(Math.min(L.sw / 400, L.sh / 500), .7, 1.4);
+  L.statH = 60 * u; L.barY = L.top + L.statH;
+  L.b2 = L.sh - 24 * u; L.b1 = L.b2 - Math.max(56, (L.sh - L.top) * .2);
+  L.dh = (L.b2 - L.b1) * .5; L.is = clamp(9 * u, 7, 13);
+  L.objTop = L.barY + 22 * u; L.objBot = L.b1 - L.dh - L.is * 2 - 8;
+  L.R = clamp(Math.min((L.objBot - L.objTop) / 2 - 4, L.sw * .2), 24, 130);
+  L.ox = L.sx + L.sw / 2; L.oy = (L.objTop + L.objBot) / 2;
+  L.bx0 = L.sx + 12 * u; L.bx1 = L.sx + L.sw - Math.max(54, 66 * u);
+  L.hY = Math.min(L.oy + L.R * .5, L.b1 - L.dh - 6);
+  L.dw = Math.min((L.bx1 - L.bx0) * .15, 68 * u);
+}
+addEventListener("resize", () => { layout(); });
+layout();
+const slotX = i => L.bx0 + SLOT[i % 4] * (L.bx1 - L.bx0);
+const beltY = b => b ? L.b2 : L.b1;
+
+/* ================= drawing helpers ================= */
+const GOLD = { l: "#fff1a6", m: "#f4c542", d: "#b8801e", x: "#7d5310" };
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mixCache = new Map();
+function paint(nat, key, t){
+  if (t <= 0) return nat; const gold = GOLD[key] || key; if (t >= 1) return gold;
+  const ck = nat + gold + Math.round(t * 16); let v = mixCache.get(ck);
+  if (!v){ const a = hexRgb(nat), b = hexRgb(gold), q = Math.round(t * 16) / 16; v = "rgb(" + a.map((x, i) => Math.round(x + (b[i] - x) * q)).join(",") + ")"; if (mixCache.size > 600) mixCache.clear(); mixCache.set(ck, v); }
+  return v;
+}
+const TAU = Math.PI * 2;
+function circ(x, y, r){ g.beginPath(); g.arc(x, y, Math.max(.1, r), 0, TAU); g.fill(); }
+function ell(x, y, rx, ry, rot = 0){ g.beginPath(); g.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), rot, 0, TAU); g.fill(); }
+function rr(x, y, w, h, r){ g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+// One of the eight things, centred on 0,0, about s across from the middle. t: 0 its own colours, 1 solid gold.
+function drawItem(kind, s, t){
+  const c = (nat, k) => paint(nat, k, t);
+  g.lineCap = "round"; g.lineJoin = "round";
+  if (kind === 0){   // apple
+    g.fillStyle = c("#d63a2a", "m");
+    g.beginPath(); g.moveTo(0, -s * .55); g.bezierCurveTo(s * .5, -s * .95, s * 1.05, -s * .35, s * .85, s * .25); g.bezierCurveTo(s * .7, s * .8, s * .25, s * .95, 0, s * .78);
+    g.bezierCurveTo(-s * .25, s * .95, -s * .7, s * .8, -s * .85, s * .25); g.bezierCurveTo(-s * 1.05, -s * .35, -s * .5, -s * .95, 0, -s * .55); g.fill();
+    g.fillStyle = c("#9e2418", "d"); g.beginPath(); g.ellipse(s * .3, s * .3, s * .4, s * .3, -.6, 0, Math.PI); g.fill();
+    g.fillStyle = "rgba(255,255,255,.38)"; ell(-s * .38, -s * .18, s * .16, s * .26, .4);
+    g.strokeStyle = c("#6b4423", "x"); g.lineWidth = s * .1; g.beginPath(); g.moveTo(0, -s * .5); g.quadraticCurveTo(s * .02, -s * .8, s * .12, -s * .98); g.stroke();
+    g.fillStyle = c("#4f9a3a", "l"); ell(s * .34, -s * .82, s * .28, s * .12, -.5);
+  } else if (kind === 1){   // rose
+    g.strokeStyle = c("#3f7f34", "d"); g.lineWidth = s * .1; g.beginPath(); g.moveTo(0, s * .1); g.quadraticCurveTo(s * .1, s * .55, 0, s * 1); g.stroke();
+    g.fillStyle = c("#4f9a3a", "m"); ell(s * .22, s * .55, s * .24, s * .1, -.5); ell(-s * .2, s * .7, s * .22, s * .09, .5);
+    g.fillStyle = c("#b5244a", "d"); for (let k = 0; k < 5; k++){ const a = k / 5 * TAU - 1.2; circ(Math.cos(a) * s * .36, -s * .2 + Math.sin(a) * s * .3, s * .3); }
+    g.fillStyle = c("#e0476b", "m"); circ(0, -s * .22, s * .4);
+    g.strokeStyle = c("#93183a", "x"); g.lineWidth = s * .07;
+    g.beginPath(); g.arc(0, -s * .22, s * .24, 0, 4.6); g.stroke(); g.beginPath(); g.arc(s * .03, -s * .2, s * .1, 1, 5.5); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.28)"; ell(-s * .18, -s * .4, s * .12, s * .07, -.4);
+  } else if (kind === 2){   // statue on a plinth
+    g.fillStyle = c("#a39a8c", "d"); g.fillRect(-s * .5, s * .45, s, s * .5);
+    g.fillStyle = c("#c9c1b3", "m"); g.fillRect(-s * .6, s * .38, s * 1.2, s * .14); g.fillRect(-s * .6, s * .9, s * 1.2, s * .1);
+    g.fillStyle = c("#ddd6c8", "m"); ell(0, s * .3, s * .55, s * .24); g.fillRect(-s * .13, -s * .05, s * .26, s * .25);
+    g.fillStyle = c("#ece6da", "l"); circ(0, -s * .28, s * .32);
+    g.fillStyle = c("#b9b0a2", "d"); for (let k = 0; k < 5; k++) circ(-s * .26 + k * s * .13, -s * .52 + Math.abs(k - 2) * s * .04, s * .1);
+    g.fillStyle = "rgba(0,0,0,.18)"; circ(-s * .1, -s * .3, s * .035); circ(s * .1, -s * .3, s * .035);
+    g.fillStyle = "rgba(255,255,255,.3)"; ell(-s * .14, -s * .38, s * .08, s * .12, .3);
+  } else if (kind === 3){   // fountain
+    const wt = c("#7cc4f0", "l");
+    g.fillStyle = c("#8fa5b3", "d"); g.beginPath(); g.moveTo(-s * .9, s * .55); g.lineTo(s * .9, s * .55); g.lineTo(s * .7, s * .95); g.lineTo(-s * .7, s * .95); g.fill();
+    g.fillStyle = c("#b7c8d3", "m"); ell(0, s * .55, s * .9, s * .16);
+    g.fillStyle = wt; ell(0, s * .55, s * .75, s * .1);
+    g.fillStyle = c("#9fb3c0", "d"); g.fillRect(-s * .1, -s * .05, s * .2, s * .6);
+    g.fillStyle = c("#b7c8d3", "m"); g.beginPath(); g.moveTo(-s * .5, -s * .1); g.lineTo(s * .5, -s * .1); g.lineTo(s * .25, s * .1); g.lineTo(-s * .25, s * .1); g.fill();
+    g.strokeStyle = wt; g.lineWidth = s * .08;
+    g.beginPath(); g.moveTo(0, -s * .15); g.lineTo(0, -s * .8); g.stroke();
+    g.beginPath(); g.moveTo(0, -s * .8); g.quadraticCurveTo(s * .45, -s * .95, s * .5, -s * .15); g.stroke();
+    g.beginPath(); g.moveTo(0, -s * .8); g.quadraticCurveTo(-s * .45, -s * .95, -s * .5, -s * .15); g.stroke();
+    g.beginPath(); g.moveTo(s * .45, -s * .1); g.quadraticCurveTo(s * .75, s * .05, s * .7, s * .5); g.stroke();
+    g.beginPath(); g.moveTo(-s * .45, -s * .1); g.quadraticCurveTo(-s * .75, s * .05, -s * .7, s * .5); g.stroke();
+  } else if (kind === 4){   // peacock
+    for (let k = -4; k <= 4; k++){
+      const a = -Math.PI / 2 + k * .3, ex = Math.cos(a) * s * .78, ey = Math.sin(a) * s * .78 + s * .2;
+      g.fillStyle = c("#1f8a6a", "d"); ell(ex * .8, ey * .8 + s * .04, s * .16, s * .34, a + Math.PI / 2);
+      g.fillStyle = c("#2a6fd7", "m"); circ(ex, ey, s * .14); g.fillStyle = c("#f0d040", "l"); circ(ex, ey, s * .06);
+    }
+    g.fillStyle = c("#1f5fb8", "m"); ell(0, s * .45, s * .22, s * .38);
+    circ(s * .04, s * .02, s * .14);
+    g.fillStyle = c("#e8a23a", "d"); g.beginPath(); g.moveTo(s * .16, s * .0); g.lineTo(s * .3, s * .04); g.lineTo(s * .16, s * .08); g.fill();
+    g.fillStyle = c("#1f8a6a", "l"); for (let k = -1; k <= 1; k++) circ(s * .04 + k * s * .07, -s * .2 - Math.abs(k) * -s * .03, s * .04);
+    g.fillStyle = "#fff"; circ(s * .08, 0, s * .03);
+  } else if (kind === 5){   // chariot
+    g.fillStyle = c("#b8322a", "m"); g.beginPath(); g.moveTo(-s * .3, -s * .45); g.quadraticCurveTo(s * .9, -s * .5, s * .85, s * .25); g.lineTo(-s * .3, s * .25); g.closePath(); g.fill();
+    g.fillStyle = c("#e8c070", "l"); g.fillRect(-s * .3, -s * .48, s * 1.1, s * .1); g.fillRect(-s * .3, s * .18, s * 1.15, s * .08);
+    g.strokeStyle = c("#7a5a32", "d"); g.lineWidth = s * .08; g.beginPath(); g.moveTo(-s * .3, s * .1); g.lineTo(-s * .95, s * .35); g.stroke();
+    g.strokeStyle = c("#6b4423", "x"); g.lineWidth = s * .1; g.beginPath(); g.arc(s * .1, s * .45, s * .42, 0, TAU); g.stroke();
+    g.lineWidth = s * .05; for (let k = 0; k < 6; k++){ const a = k / 6 * TAU; g.beginPath(); g.moveTo(s * .1, s * .45); g.lineTo(s * .1 + Math.cos(a) * s * .4, s * .45 + Math.sin(a) * s * .4); g.stroke(); }
+    g.fillStyle = c("#e8c070", "l"); circ(s * .1, s * .45, s * .09);
+  } else if (kind === 6){   // palace wing
+    g.fillStyle = c("#efe2c6", "m"); g.fillRect(-s * .9, -s * .1, s * 1.8, s * .95);
+    g.fillStyle = c("#e2d0aa", "d"); g.fillRect(-s * .95, s * .8, s * 1.9, s * .14); g.fillRect(-s * .95, -s * .16, s * 1.9, s * .1);
+    g.fillStyle = c("#e8d3a8", "l"); g.beginPath(); g.arc(0, -s * .16, s * .42, Math.PI, 0); g.fill();
+    g.fillRect(-s * .03, -s * .82, s * .06, s * .26); circ(0, -s * .84, s * .06);
+    for (const x of [-.82, .82]){ g.fillStyle = c("#e6d6b4", "m"); g.fillRect(s * x - s * .09, -s * .55, s * .18, s * 1.4); g.fillStyle = c("#e8d3a8", "l"); g.beginPath(); g.arc(s * x, -s * .55, s * .13, Math.PI, 0); g.fill(); }
+    g.fillStyle = c("#6b4a2a", "x"); for (const x of [-.45, 0, .45]){ g.beginPath(); g.moveTo(s * x - s * .13, s * .8); g.lineTo(s * x - s * .13, s * .3); g.arc(s * x, s * .3, s * .13, Math.PI, 0); g.lineTo(s * x + s * .13, s * .8); g.fill(); }
+  } else {   // throne
+    g.fillStyle = c("#7a4a28", "d"); rr(-s * .5, -s * .95, s, s * 1.2, s * .3); g.fill();
+    g.fillStyle = c("#c23a3a", "m"); rr(-s * .36, -s * .8, s * .72, s * .95, s * .22); g.fill();
+    g.fillStyle = c("#e8c070", "l"); circ(0, -s * .95, s * .14); circ(-s * .5, -s * .7, s * .08); circ(s * .5, -s * .7, s * .08);
+    g.fillStyle = c("#8a5a30", "d"); g.fillRect(-s * .62, s * .1, s * 1.24, s * .22);
+    g.fillStyle = c("#c23a3a", "m"); rr(-s * .55, -s * .02, s * 1.1, s * .2, s * .08); g.fill();
+    g.fillStyle = c("#7a4a28", "x"); g.fillRect(-s * .55, s * .3, s * .14, s * .62); g.fillRect(s * .41, s * .3, s * .14, s * .62);
+    g.fillStyle = c("#e8c070", "l"); g.fillRect(-s * .62, s * .1, s * 1.24, s * .05);
+  }
+  if (t >= 1){ g.fillStyle = "rgba(255,255,255,.35)"; ell(-s * .3, -s * .35, s * .1, s * .22, .5); }
+}
+// Midas' touch: a glowing open hand, fingers down.
+function drawHand(x, y, s, glow){
+  g.save(); g.translate(x, y);
+  if (glow > 0){ const gr = g.createRadialGradient(0, 0, 1, 0, 0, s * 2.2); gr.addColorStop(0, "rgba(255,236,140," + (.55 * glow) + ")"); gr.addColorStop(1, "rgba(255,200,80,0)"); g.fillStyle = gr; circ(0, 0, s * 2.2); }
+  g.fillStyle = "#f4c542"; g.strokeStyle = "#8a5a12"; g.lineWidth = Math.max(1, s * .08);
+  g.beginPath(); rr(-s * .55, -s * .7, s * 1.1, s * .9, s * .3); g.fill(); g.stroke();
+  for (let k = 0; k < 4; k++){ const fx = -s * .42 + k * s * .28, fl = [.7, .85, .82, .62][k]; rr(fx - s * .12, 0, s * .24, s * fl, s * .12); g.fill(); g.stroke(); }
+  g.save(); g.translate(-s * .55, -s * .2); g.rotate(.7); rr(-s * .12, 0, s * .24, s * .6, s * .12); g.fill(); g.stroke(); g.restore();
+  g.fillStyle = "rgba(255,255,255,.45)"; ell(-s * .2, -s * .45, s * .22, s * .08);
+  g.restore();
+}
+function coin(x, y, r, rot = 0){
+  const w = Math.max(.15, Math.abs(Math.cos(rot)));
+  g.fillStyle = "#b8801e"; ell(x, y + r * .12, r * w, r);
+  g.fillStyle = "#f4c542"; ell(x, y, r * w, r);
+  g.fillStyle = "#fff1a6"; ell(x - r * .25 * w, y - r * .25, r * .35 * w, r * .35);
+}
+
+/* ================= juice ================= */
+const parts = [], texts = [], MAXP = 260, MAXT = 14;
+let shake = 0, flash = 0, flashCol = "255,236,170", goldPop = 0, midB = 0, objSq = 0, vaultB = 0, bankSfxT = 0, tickSec = -1;
+const squash = H.map(() => 0), archGlow = [0, 0];
+const bub = { who: "", text: "", t: 0, dur: 0 };
+function say(who, text, dur = 3.2){ bub.who = who; bub.text = text; bub.t = 0; bub.dur = dur; }
+function addPart(p){ if (parts.length < MAXP) parts.push(p); }
+function addText(text, x, y, color, size, life = 1){ if (texts.length >= MAXT) texts.shift(); texts.push({ text, x, y, color, size, life: 0, max: life }); }
+function sparks(x, y, n, sp = 220){ for (let i = 0; i < n; i++){ const a = Math.random() * TAU, v = sp * (.3 + Math.random()); addPart({ k: "spark", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: .4 + Math.random() * .5, r: 1.5 + Math.random() * 2.5 }); } }
+function coinsUp(x, y, n){ for (let i = 0; i < n; i++) addPart({ k: "coin", x, y, vx: (Math.random() - .5) * 220, vy: -180 - Math.random() * 220, life: 0, max: .9 + Math.random() * .4, r: 4 + Math.random() * 3, rot: Math.random() * 6 }); }
+function coinsFly(x, y, n){ for (let i = 0; i < n; i++) addPart({ k: "fly", x0: x + (Math.random() - .5) * L.R, y0: y + (Math.random() - .5) * L.R, life: -i * .03, max: .65, r: 5 }); }
+const counterXY = () => [L.ox, L.top + 18 * L.u];
+
+/* ================= story ================= */
+const OBJ = ["apple", "rose", "statue", "fountain", "peacock", "chariot", "palace wing", "throne"];
+const GIRL = "Marigold";
+const TIER_LINES = [
+  [GIRL, "Careful what you touch, Father!"],
+  [GIRL, "Golden roses! But do they still smell sweet?"],
+  [GIRL, "A golden statue. Please don't make me into one!"],
+  [GIRL, "The fountain sparkles. I'll keep my water plain, thanks."],
+  ["Midas", "Golden peacocks! They have never looked so proud."],
+  [GIRL, "A golden chariot? It's far too heavy to pull, Father."],
+  [GIRL, "A whole golden wing! Careful what you touch, Father!"],
+  [GIRL, "A golden throne. Now come and have lunch with me."]
+];
+const RUSH_LINES = ["Golden Rush! Tap everything!", "Three minutes. All the gold!", "Let's make the garden shine!", "My fingers are tingling. Go!"];
+const END_LINES = ["Gold is lovely. Hugs are lovelier.", "My treasury thanks you.", "Next rush, even shinier!", "Careful what you wish for. And keep tapping.", "The garden glitters. Marigold says it's too bright."];
+function checkStory(){
+  const P = W.P, f = P.flags; if (f.quiet) return;
+  if (!f.k1 && P.life >= 1000){ f.k1 = 1; say(GIRL, "A thousand gold! Careful what you touch, Father."); return; }
+  if (!f.m1 && P.life >= 1e6){ f.m1 = 1; say(GIRL, "A million gold! Is there any room left for me?"); return; }
+  if (!f.w1 && blessingsFor(P) >= 1){ f.w1 = 1; say(GIRL, "Father, you could wish it all undone. The garden would bloom again!", 4); setDot(); return; }
+}
+
+/* ================= flow ================= */
+function startRush(daily){
+  if (daily === undefined) daily = phase === "intro" ? URL_D.on : runDaily;
+  document.querySelector(".k-ov")?.remove(); closeModal();
+  startEl.hidden = true;
+  runDaily = !!daily; if (runDaily && !D.on) D = TODAY;
+  if (runDaily){ W = newWorld(dailyPalace(D.seed), mulberry(D.seed ^ 0x5bd1e995)); W.O = newObj(W); }
+  else if (W.P !== MAIN){ W = newWorld(MAIN); W.O = newObj(W); }
+  W.R = rushNew();
+  if (!runDaily) MAIN.rushes++;
+  phase = "play"; countedOver = false; endT = -1; tickSec = -1;
+  hud.set(runDaily ? "Daily #" + D.n : "Golden Rush");
+  K.count("start"); if (runDaily) K.count("daily"); K.sfx("whoosh");
+  if (runDaily) say("Midas", "Today's twists: " + W.P.mods.names.join(". ") + ".", 5);
+  else if (MAIN.rushes > 1 || MAIN.flags.taught) say("Midas", RUSH_LINES[MAIN.rushes % RUSH_LINES.length], 2.6);
+  tab = "h"; buildShop(); save();
+}
+function endRush(){
+  phase = "over"; endT = -1;
+  const R = W.R, score = Math.floor(R.gold); lastScore = score;
+  const prev = runDaily ? 0 : K.get("best", 0);
+  const b = runDaily ? null : K.best(score);
+  const db = runDaily ? K.dailyBest(D.day, score) : null;
+  if (!countedOver){ countedOver = true; K.count("over"); }
+  save();
+  const q = END_LINES[(MAIN.rushes + R.taps) % END_LINES.length];
+  const wish = !runDaily && blessingsFor(MAIN) >= 1 ? " Your wish is ready: undo it for " + blessingsFor(MAIN) + " Golden Blessing" + (blessingsFor(MAIN) > 1 ? "s" : "") + "." : "";
+  const bits = [R.frenzies ? R.frenzies + " frenz" + (R.frenzies > 1 ? "ies" : "y") : "", R.maxCombo >= 5 ? "best combo " + R.maxCombo : "", R.gilded ? R.gilded + " things gilded" : ""].filter(Boolean).join(" · ");
+  K.end({
+    title: score > prev && prev > 0 ? "Richest rush yet!" : "Time's up!",
+    big: fmt(score), face: "/art/midas-480.webp",
+    best: db ? { best: fmt(db.best), isNew: db.isNew, label: "Today's best" } : { best: fmt(b.best), isNew: b.isNew, label: "Best rush" },
+    sub: "Gold made in 3 minutes. Midas: \"" + q + "\"" + (bits ? " " + bits + "." : "") + wish,
+    primary: { label: runDaily ? "Try today's again" : "Another Golden Rush", fn: () => startRush() },
+    gameTitle: "Midas' Golden Tycoon",
+    ...(db ? { daily: D, shareText: "Daily #" + D.n + " in Midas' Golden Tycoon: I made " + fmt(score) + " gold in 3 minutes. Beat it:", shareUrl: K.dailyUrl(D.day) }
+      : { shareText: "I made " + fmt(score) + " gold in a 3-minute Golden Rush for King Midas. Beat that:" })
+  });
+  const img = document.querySelector(".k-ov img"); if (img) img.style.objectPosition = "50% 10%";
+  showBest();
+}
+function showBest(){
+  const b = K.get("best", 0), db = K.dailyBest(TODAY.day).best;
+  if (URL_D.on){ goEl.textContent = "Play Daily #" + URL_D.n; dailyEl.hidden = true; $("bst").textContent = "Same garden for everyone today" + (db ? " · Today's best: " + fmt(db) : ""); return; }
+  goEl.textContent = MAIN.life > 0 ? "Start a Golden Rush" : "Play";
+  $("bst").textContent = b ? "Best rush: " + fmt(b) + (MAIN.bless ? " · Blessings x" + blessMul(MAIN).toFixed(1) : "") : "";
+  dailyEl.hidden = false; dailyEl.textContent = "Today's challenge #" + TODAY.n + (db ? " · best " + fmt(db) : "");
+}
+if (awayGold >= 1){ const a = $("away"); a.textContent = "While you were away, the garden made " + fmt(awayGold) + " gold."; a.hidden = false; }
+showBest();
+
+/* ================= the shop ================= */
+const rows = [];
+let shopSig = "";
+function iconCanvas(draw){
+  const c = document.createElement("canvas"); c.width = 88; c.height = 88;
+  const x = c.getContext && c.getContext("2d");
+  if (x){ const old = g; g = x; try { g.save(); g.translate(44, 46); draw(); g.restore(); } catch {} g = old; }
+  return c;
+}
+function mkRow(icon, onBuy){
+  const r = document.createElement("div"); r.className = "row";
+  const info = document.createElement("div"), b = document.createElement("b"), sp = document.createElement("span"), btn = document.createElement("button");
+  info.appendChild(b); info.appendChild(sp); r.appendChild(icon); r.appendChild(info); r.appendChild(btn);
+  btn.addEventListener("click", e => { onBuy(r); if (e.detail > 0) btn.blur(); });
+  listEl.appendChild(r);
+  const o = { r, b, sp, btn }; rows.push(o); return o;
+}
+function setTxt(el, t){ if (el._t !== t){ el._t = t; el.textContent = t; } }
+function setHtml(el, t){ if (el._h !== t){ el._h = t; el.innerHTML = t; } }
+const priceHtml = c => '<i class="cz"></i>' + fmt(c);
+function buildShop(){
+  rows.length = 0; listEl.innerHTML = ""; shopSig = sig();
+  for (const b of shopEl.querySelectorAll(".tabs [data-t]")) b.classList.toggle("on", b.dataset.t === tab);
+  $("mul").hidden = tab !== "h"; $("mul").style.visibility = tab === "h" ? "visible" : "hidden";
+  const P = W.P;
+  if (tab === "h"){
+    for (let i = 0; i < H.length; i++){
+      if (!unlocked(P, i) && !(i > 0 && unlocked(P, i - 1))) break;
+      const lock = !unlocked(P, i);
+      const o = mkRow(iconCanvas(() => drawItem(i, 26, 0)), () => buyHelperUI(i));
+      o.kind = "h"; o.i = i; o.lock = lock; if (lock) o.r.classList.add("lock");
+    }
+  } else if (tab === "u"){
+    const icons = { tap: () => drawHand(0, -6, 26, 1), grip: () => { drawHand(-6, -10, 20, 0); coin(14, 14, 11); }, belt: () => { g.fillStyle = "#4a3020"; rr(-34, 4, 68, 16, 8); g.fill(); g.fillStyle = "#f4c542"; for (let k = 0; k < 4; k++){ g.beginPath(); g.moveTo(-26 + k * 16, 7); g.lineTo(-18 + k * 16, 12); g.lineTo(-26 + k * 16, 17); g.fill(); } drawItem(0, 12, 1); }, luck: () => star(0, 0, 28, "#fff1a6", "#f4c542") };
+    for (const k of UPK){ const o = mkRow(iconCanvas(icons[k]), () => buyUpUI(k)); o.kind = "u"; o.k = k; }
+  } else {
+    const box = document.createElement("div"); box.className = "wish"; listEl.appendChild(box);
+    const o = { kind: "w", box }; rows.push(o);
+    box.innerHTML = '<h3>Wish it undone</h3><p class="wt"></p><div class="pg"><i></i></div><p class="wn"></p><button class="wb"></button>';
+    o.wt = box.querySelector(".wt"); o.bar = box.querySelector(".pg i"); o.wn = box.querySelector(".wn"); o.btn = box.querySelector(".wb");
+    o.btn.addEventListener("click", askRebirth);
+  }
+  refreshShop(true);
+}
+// The shop's look changes when a new helper unlocks: rebuild then, otherwise only update the numbers.
+function sig(){ const P = W.P; return tab + ":" + P.lv.map((v, i) => unlocked(P, i) ? 1 : 0).join("") + (P.daily ? "d" : ""); }
+function star(x, y, r, c1, c2){ g.fillStyle = c2; g.beginPath(); for (let k = 0; k < 10; k++){ const a = k / 10 * TAU - Math.PI / 2, q = k % 2 ? r * .42 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); g.fillStyle = c1; circ(x, y, r * .3); }
+function refreshShop(force){
+  if (!force && sig() !== shopSig){ buildShop(); return; }
+  const P = W.P, n = mul === "max" ? null : mul;
+  for (const o of rows){
+    if (o.kind === "h"){
+      const i = o.i, lv = P.lv[i];
+      if (o.lock){ setTxt(o.b, "???"); setTxt(o.sp, "Own a " + H[i - 1].n + " to unlock"); setHtml(o.btn, priceHtml(H[i].c)); o.btn.disabled = true; continue; }
+      const cnt = n || Math.max(1, maxAfford(P, i)), cost = helperCost(P, i, cnt), nm = nextMile(lv);
+      setTxt(o.b, H[i].n + (lv ? "  ·  Lv " + lv : ""));
+      setTxt(o.sp, lv ? "+" + fmt(helperRate(P, i)) + "/s" + (nm ? " · x2 at Lv " + nm : "") : "Drops " + (H[i].one === "apple" ? "apples" : H[i].one + "s") + " · +" + fmt(helperGain(P, i)) + "/s");
+      setHtml(o.btn, (cnt > 1 ? "x" + cnt + " " : "") + priceHtml(cost)); o.btn.disabled = cost > P.gold;
+      o.r.classList.toggle("hot", i === 0 && !lv && !P.flags.taught && P.gold >= cost);
+    } else if (o.kind === "u"){
+      const k = o.k, l = P.up[k], c = upCost(P, k), max = l >= UP[k].max;
+      setTxt(o.b, UP[k].n + (l ? "  ·  Lv " + l : ""));
+      const d = k === "tap" ? "Each tap: " + fmt(tapBase(P)) + " → " + fmt(tapBase(P) * 1.75) + " gold"
+        : k === "grip" ? "Taps also earn " + (2 * l) + "% → " + (2 * l + 2) + "% of your gold/s"
+        : k === "belt" ? "All helpers x1.5 (now x" + fmt(Math.pow(1.5, l) * 10) / 10 + ")"
+        : "Lucky taps x" + LUCKY + ": " + Math.round(luckChance(P) * 100) + "% → " + Math.round((luckChance(P) + .02) * 100) + "% chance";
+      setTxt(o.sp, max ? UP[k].n + " is at its best." : d);
+      setHtml(o.btn, max ? "Max" : priceHtml(c)); o.btn.disabled = max || c > P.gold;
+    } else if (o.kind === "w"){
+      const b = blessingsFor(P), need = nextBlessAt(P), have = b >= 1;
+      if (P.daily){ setTxt(o.wt, "Wishes are not part of the daily challenge. Play a normal rush to undo the wish."); setTxt(o.wn, ""); o.btn.disabled = true; setTxt(o.btn, "Not in the daily"); o.bar.style.width = "0%"; continue; }
+      setTxt(o.wt, "Midas wished that all he touched would turn to gold. Undo the wish: the palace goes back to stone and flowers, and you keep Golden Blessings. Each one adds +20% gold forever.");
+      o.bar.style.width = Math.min(100, P.earned / need * 100) + "%";
+      setTxt(o.wn, "Blessings: " + P.bless + " (x" + blessMul(P).toFixed(1) + ")  ·  " + (have ? "Undo now for +" + b + ". Next one at " + fmt(need) + " gold earned." : "Earn " + fmt(Math.max(0, need - P.earned)) + " more gold in this palace for your first blessing."));
+      setTxt(o.btn, have ? "Undo the wish (+" + b + " blessing" + (b > 1 ? "s" : "") + ")" : "Not yet"); o.btn.disabled = !have;
+    }
+  }
+  setDot();
+}
+function setDot(){
+  const P = W.P, wb = shopEl.querySelector('[data-t="w"]'), ub = shopEl.querySelector('[data-t="u"]');
+  const showW = !P.daily && blessingsFor(P) >= 1 && tab !== "w", showU = tab !== "u" && UPK.some(k => upCost(P, k) <= P.gold);
+  for (const [b, on] of [[wb, showW], [ub, showU]]){ if (!b) continue; let d = b.querySelector(".dot"); if (on && !d){ d = document.createElement("i"); d.className = "dot"; b.appendChild(d); } else if (!on && d) d.remove(); }
+}
+function nope(i){ K.sfx("tap", .6); const o = rows.find(r => r.kind === "h" && r.i === i); if (o){ o.r.classList.remove("no"); void o.r.offsetWidth; o.r.classList.add("no"); } }
+function buyHelperUI(i){
+  if (phase !== "play") return;
+  const P = W.P, had = P.lv[i], n = buyHelper(P, i, mul === "max" ? "max" : mul);
+  if (!n){ nope(i); return; }
+  const x = slotX(i), y = beltY(i < 4 ? 0 : 1) - L.dh;
+  K.sfx("coin", 1 + i * .05); K.buzz(12); squash[i] = 1; sparks(x, y, 14); goldPop = Math.max(goldPop, .5);
+  addText(had ? "Lv " + P.lv[i] : "NEW!", x, y - L.dh * .7, "#ffe27a", 18 * L.u);
+  if (nextMile(had) && P.lv[i] >= nextMile(had)){ K.sfx("perfect"); addText("x2 SPEED!", x, y - L.dh * 1.3, "#7dffa8", 20 * L.u, 1.4); sparks(x, y, 20, 300); }
+  if (!had){
+    K.sfx("good", 1 + i * .06); shake = Math.max(shake, 4);
+    if (!P.flags.taught && i === 0){ P.flags.taught = 1; }
+    if (!P.daily){
+      const fk = "t" + i; if (!P.flags[fk]){ P.flags[fk] = 1; K.count("level", { tier: i + 1 }); if (!P.flags.quiet) say(TIER_LINES[i][0], TIER_LINES[i][1]); }
+    }
+  }
+  refreshShop(); save();
+}
+function buyUpUI(k){
+  if (phase !== "play") return;
+  const P = W.P;
+  if (!buyUp(P, k)){ K.sfx("tap", .6); return; }
+  K.sfx("perfect", 1 + P.up[k] * .02); K.buzz(15); goldPop = 1;
+  sparks(L.ox, L.oy, 18, 260); addText(UP[k].n + "!", L.ox, L.oy - L.R - 10, "#ffe27a", 18 * L.u, 1.2);
+  if (k === "tap" && P.up.tap === 1 && !P.flags.quiet) say("Midas", "My fingers feel heavier. Golder, even!");
+  refreshShop(); save();
+}
+function askRebirth(){
+  const P = W.P, b = blessingsFor(P); if (b < 1 || P.daily) return;
+  modalEl.innerHTML = "";
+  const h = document.createElement("h2"); h.textContent = "Undo the wish?";
+  const p = document.createElement("p"); p.textContent = "The palace goes back to plain stone and flowers: your gold, helpers and touch upgrades reset. You keep " + (P.bless + b) + " Golden Blessing" + (P.bless + b > 1 ? "s" : "") + ": x" + (1 + .2 * (P.bless + b)).toFixed(1) + " gold forever.";
+  const y = document.createElement("button"); y.textContent = "Undo the wish (+" + b + ")";
+  const n = document.createElement("button"); n.className = "g"; n.textContent = "Not yet";
+  modalEl.append(h, p, y, n); modalEl.hidden = false;
+  for (const ev of ["pointerdown", "keydown"]) modalEl.addEventListener(ev, e => e.stopPropagation());
+  n.addEventListener("click", closeModal);
+  y.addEventListener("click", async () => { closeModal(); await K.breakpoint("rebirth"); doRebirth(); });
+  setTimeout(() => y.focus?.(), 50);
+}
+function closeModal(){ modalEl.hidden = true; }
+function doRebirth(){
+  const P = W.P, b = rebirth(P); if (!b) return;
+  W.items.length = 0; W.timers = H.map(() => 0); W.O = newObj(W); W.O.anim = 1;
+  K.count("level", { rebirth: P.rebirths }); K.sfx("win"); K.buzz(90);
+  flash = .7; flashCol = "255,240,200"; shake = 10;
+  for (let i = 0; i < 4; i++) sparks(L.ox + (Math.random() - .5) * L.sw * .6, L.oy + (Math.random() - .5) * L.R * 2, 20, 320);
+  for (let i = 0; i < 8; i++) addPart({ k: "petal", x: Math.random() * L.sw, y: L.top - Math.random() * 60, vx: (Math.random() - .5) * 40, vy: 50 + Math.random() * 60, life: 0, max: 3 + Math.random() * 2, r: 4 + Math.random() * 3, rot: Math.random() * 6 });
+  say(GIRL, P.rebirths === 1 ? "You wished it undone! The roses smell like roses again. And now I can hug you!" : "The garden blooms again. Hello, flowers!", 4.5);
+  setTimeout(() => { if (P.rebirths === 1) say("Midas", "A hug is worth more than all my gold. Still... a little gold is nice.", 4); }, 4600);
+  tab = "h"; buildShop(); save();
+}
+shopEl.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "mul"){ mul = mul === 1 ? 10 : mul === 10 ? "max" : 1; b.textContent = mul === "max" ? "Max" : "x" + mul; K.sfx("tap", 1.2); refreshShop(true); }
+  else if (b.dataset.t && b.dataset.t !== tab){ tab = b.dataset.t; K.sfx("tap", 1.1); buildShop(); }
+  if (e.detail > 0) b.blur();
+});
+for (const ev of ["pointerdown", "touchstart", "mousedown"]) shopEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+buildShop();
+
+/* ================= events from the logic ================= */
+function handleEvents(){
+  const ox = L.ox, oy = L.oy;
+  for (const ev of W.ev){
+    if (ev.type === "tap"){
+      const x = ox + ev.gx * L.R, y = oy + ev.gy * L.R;
+      K.sfx("tap", 1 + Math.min(30, ev.combo) * .025);
+      sparks(x, y, ev.lucky ? 16 : 6, ev.lucky ? 320 : 180);
+      addText((ev.lucky ? "LUCKY! +" : "+") + fmt(ev.v), x + (Math.random() - .5) * 20, y - 14, ev.lucky ? "#7dffa8" : "#fff1a6", (ev.lucky ? 24 : 18) * L.u, ev.lucky ? 1.2 : .8);
+      if (ev.lucky){ K.sfx("combo", 1.3); K.buzz(30); shake = Math.max(shake, 4); }
+      objSq = 1; midB = Math.max(midB, .6); goldPop = Math.max(goldPop, .35);
+      if (ev.combo === 10) say("Midas", "Ha! Faster!", 1.6);
+      else if (ev.combo === 25) say("Midas", "My fingers are glowing!", 1.8);
+      else if (ev.combo === 50) say(GIRL, "Father, slow down! Careful what you touch!", 2.2);
+    } else if (ev.type === "gild"){
+      K.sfx("perfect", 1 + ev.kind * .04); K.buzz(25); shake = Math.max(shake, 5); flash = Math.max(flash, .15); flashCol = "255,236,170";
+      sparks(ox, oy, 26, 320); coinsFly(ox, oy, 8);
+      addText("GOLDEN " + OBJ[ev.kind].toUpperCase() + "!", ox, oy - L.R * .15, "#ffe27a", 24 * L.u, 1.3); addText("+" + fmt(ev.v), ox, oy + L.R * .3, "#ffffff", 20 * L.u, 1.3);
+    } else if (ev.type === "frenzy"){
+      K.sfx("win"); K.buzz(80); shake = 10; flash = .5; flashCol = "255,220,120";
+      say("Midas", "Everything I touch turns to gold!", 2.6);
+      addText("GOLDEN FRENZY x3!", ox, oy, "#fff1a6", 30 * L.u, 1.8);
+    } else if (ev.type === "frenzyEnd"){
+      K.sfx("pop", .8); say("Midas", "Phew. My fingers need a rest.", 2);
+    } else if (ev.type === "drop"){
+      squash[ev.i] = Math.max(squash[ev.i], .7);
+    } else if (ev.type === "bank"){
+      vaultB = 1; archGlow[ev.belt] = 1;
+      const vx = (L.bx1 + L.sx + L.sw) / 2, vy = L.b1 - L.dh * .4;
+      if (parts.length < 200) coinsUp(vx, vy, 1);
+      if (bankSfxT <= 0){ K.sfx("coin", 1.5 + Math.random() * .2); bankSfxT = .9; }
+    } else if (ev.type === "rushEnd"){
+      K.sfx("win"); K.buzz(60); flash = .45; flashCol = "255,240,200";
+      addText("TIME!", ox, oy, "#ffffff", 40 * L.u, 1.2);
+      endT = .9; phase = "over";
+    }
+  }
+  W.ev.length = 0;
+}
+
+/* ================= update ================= */
+const DT = 1 / 60;
+let storyT = 0, saveT = 0, shopT = 0, rainT = 0;
+function update(dt){
+  step(W, dt);
+  handleEvents();
+  if (endT > 0){ endT -= dt; if (endT <= 0){ endT = -1; endRush(); } }
+  const R = W.R;
+  if (phase === "play" && R && !R.done){
+    const left = Math.ceil(R.dur - R.t);
+    if (left <= 5 && left !== tickSec){ tickSec = left; K.sfx("tap", .8); }
+    if (R.frenzyT > 0 && (rainT += dt) > .05){ rainT = 0; addPart({ k: "rain", x: L.sx + Math.random() * L.sw, y: L.top, vx: 0, vy: 160 + Math.random() * 140, life: 0, max: 2.4, r: 3 + Math.random() * 3, rot: Math.random() * 6 }); }
+  }
+  if ((storyT += dt) > .5){ storyT = 0; checkStory(); }
+  if ((saveT += dt) > 5){ saveT = 0; save(); }
+  if ((shopT += dt) > .2){ shopT = 0; refreshShop(); }
+  shake *= Math.exp(-dt * 9); if (shake < .05) shake = 0;
+  flash = Math.max(0, flash - dt * 1.5);
+  goldPop = Math.max(0, goldPop - dt * 4); midB = Math.max(0, midB - dt * 3); objSq = Math.max(0, objSq - dt * 7); vaultB = Math.max(0, vaultB - dt * 4); bankSfxT -= dt;
+  for (let i = 0; i < squash.length; i++) squash[i] = Math.max(0, squash[i] - dt * 4);
+  archGlow[0] = Math.max(0, archGlow[0] - dt * 2.5); archGlow[1] = Math.max(0, archGlow[1] - dt * 2.5);
+  if (bub.dur){ bub.t += dt; if (bub.t > bub.dur) bub.dur = 0; }
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life += dt;
+    if (p.life >= p.max){ if (p.k === "fly") goldPop = 1; parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+    if (p.k === "spark"){ p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .97; }
+    else if (p.k === "coin"){ p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 9; }
+    else if (p.k === "rain" || p.k === "petal"){ p.x += (p.vx + Math.sin(p.life * 3 + p.rot) * 20) * dt; p.y += p.vy * dt; p.rot += dt * 4; }
+  }
+  for (let i = texts.length - 1; i >= 0; i--){ const t = texts[i]; t.life += dt; t.y -= dt * 34; if (t.life > t.max) texts.splice(i, 1); }
+}
+
+/* ================= drawing ================= */
+let beltHintAt = 0;
+const clouds = []; for (let i = 0; i < 4; i++) clouds.push({ x: Math.random(), y: .15 + Math.random() * .5, s: .6 + Math.random() * .6, v: .004 + Math.random() * .006 });
+function hintText(){
+  const P = W.P; if (phase !== "play" || P.daily) return "";
+  if (P.taps < 6) return "Tap the " + OBJ[W.O ? W.O.kind : 0] + " to turn it to gold!";
+  if (!P.lv[0]) return P.gold >= H[0].c ? "Buy an Apple Tree " + (L.wide ? "on the right →" : "below ↓") : "Keep tapping: " + fmt(P.gold) + " / " + H[0].c + " gold";
+  if (!P.flags.belt){ if (!beltHintAt) beltHintAt = W.t; if (W.t - beltHintAt > 6) P.flags.belt = 1; return "Midas' touch turns your apples to gold!"; }
+  if (W.R && !W.R.frenzies && P.rushes <= 2 && W.R.frenzy > .15 && W.R.t < 150) return "Tap fast to fill the frenzy bar!";
+  return "";
+}
+function draw(){
+  const Wv = view.W, Hv = view.H, u = L.u, now = W.t, P = W.P;
+  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  g.save();
+  if (shake && !RM) g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  drawBackdrop(now);
+  drawBelts(now);
+  drawObject(now);
+  drawPeople(now);
+  // particles
+  for (const p of parts){
+    const a = clamp(1 - p.life / p.max, 0, 1);
+    if (p.k === "spark"){ g.fillStyle = "rgba(255," + (200 + (p.r * 10 | 0)) + ",90," + a + ")"; circ(p.x, p.y, p.r * (.5 + a * .5)); }
+    else if (p.k === "coin" || p.k === "rain"){ g.globalAlpha = Math.min(1, a * 2); coin(p.x, p.y, p.r, p.rot); g.globalAlpha = 1; }
+    else if (p.k === "petal"){ g.globalAlpha = Math.min(1, a * 2); g.fillStyle = "#f07a9a"; ell(p.x, p.y, p.r, p.r * .5, p.rot); g.globalAlpha = 1; }
+    else if (p.k === "fly" && p.life > 0){ const e = p.life / p.max, [tx, ty] = counterXY(), q = e * e; const x = p.x0 + (tx - p.x0) * q, y = p.y0 + (ty - p.y0) * q - Math.sin(e * Math.PI) * 60; coin(x, y, p.r * (1 - e * .4), now * 10 + p.x0); }
+  }
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const t of texts){
+    const e = t.life / t.max, s = e < .12 ? .6 + e / .12 * .5 : 1.1 - Math.min(.1, e - .12);
+    g.globalAlpha = Math.min(1, (1 - e) * 2.4);
+    g.font = "900 " + Math.round(t.size * s) + "px ui-serif,Georgia,serif";
+    g.lineWidth = 4; g.strokeStyle = "rgba(40,20,0,.6)"; g.strokeText(t.text, t.x, t.y); g.fillStyle = t.color; g.fillText(t.text, t.x, t.y);
+  }
+  g.globalAlpha = 1;
+  g.restore();
+  if (flash > 0){ g.fillStyle = "rgba(" + flashCol + "," + (flash * .45) + ")"; g.fillRect(0, 0, Wv, Hv); }
+  if (W.R && W.R.frenzyT > 0 && phase === "play"){ const a = .25 + .15 * Math.sin(now * 8); const gr = g.createRadialGradient(L.ox, L.oy, L.R, L.ox, L.oy, Math.max(L.sw, L.sh)); gr.addColorStop(0, "rgba(255,210,80,0)"); gr.addColorStop(1, "rgba(255,190,40," + a + ")"); g.fillStyle = gr; g.fillRect(L.sx, L.sy, L.sw, L.sh); }
+  drawStats(now);
+  drawBubble(now);
+  const h = hintText();
+  if (h){
+    g.font = "800 " + Math.round(15 * u) + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    const tw = Math.min(L.sw - 20, g.measureText(h).width + 26), y = L.barY + 32 * u, a = .85 + .15 * Math.sin(now * 5);
+    g.fillStyle = "rgba(30,16,4," + (.72 * a) + ")"; rr(L.ox - tw / 2, y - 15 * u, tw, 30 * u, 15 * u); g.fill();
+    g.fillStyle = "#ffe7a6"; g.fillText(h, L.ox, y, L.sw - 30);
+  }
+}
+function drawBackdrop(now){
+  const { sx, sw, sh, hY, u } = L, P = W.P, top = 0;
+  const richness = clamp(Math.log10(P.life + 1) / 10, 0, 1);
+  const sk = g.createLinearGradient(0, top, 0, hY);
+  sk.addColorStop(0, "#5d8fc9"); sk.addColorStop(.6, "#f1c98f"); sk.addColorStop(1, richness > .5 ? "#ffd98a" : "#f7dba8");
+  g.fillStyle = sk; g.fillRect(sx - 20, top - 20, sw + 40, hY + 20);
+  // sun
+  const sunX = sx + sw * .82, sunY = L.top + (hY - L.top) * .25, sg = g.createRadialGradient(sunX, sunY, 4, sunX, sunY, 90 * u);
+  sg.addColorStop(0, "rgba(255,246,200,.95)"); sg.addColorStop(.3, "rgba(255,214,120,.5)"); sg.addColorStop(1, "rgba(255,200,100,0)");
+  g.fillStyle = sg; g.fillRect(sunX - 90 * u, sunY - 90 * u, 180 * u, 180 * u);
+  g.fillStyle = "rgba(255,255,255,.55)";
+  for (const c of clouds){ const x = sx + ((c.x + now * c.v) % 1.3 - .15) * sw, y = L.top + c.y * (hY - L.top) * .6; ell(x, y, 46 * c.s * u, 11 * c.s * u); ell(x + 22 * c.s * u, y - 7 * c.s * u, 28 * c.s * u, 10 * c.s * u); }
+  // the palace: its east wing and its great dome turn gold when you own those helpers
+  const pw = Math.min(sw * .9, 620 * u), px = sx + sw / 2, pb = hY, ph = Math.min(L.R * 1.1, (hY - L.top) * .55);
+  const stone = "#efe4cc", stoneD = "#d9c7a2";
+  const gw = P.lv[6] > 0, gd = P.lv[7] > 0;
+  const goldFill = (x0, y0, x1, y1) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, "#fff1a6"); gr.addColorStop(.5, "#f4c542"); gr.addColorStop(1, "#c8901e"); return gr; };
+  g.fillStyle = stoneD; g.fillRect(px - pw / 2, pb - ph * .55, pw, ph * .55);
+  // west wing, east wing
+  g.fillStyle = stone; g.fillRect(px - pw / 2, pb - ph * .62, pw * .3, ph * .62);
+  g.fillStyle = gw ? goldFill(px + pw * .2, pb - ph, px + pw / 2, pb) : stone; g.fillRect(px + pw * .2, pb - ph * .62, pw * .3, ph * .62);
+  for (const side of [-1, 1]){
+    const tx = px + side * pw * .46, gold = side > 0 && gw;
+    g.fillStyle = gold ? goldFill(tx, pb - ph, tx + 10, pb) : stone; g.fillRect(tx - pw * .03, pb - ph * .95, pw * .06, ph * .95);
+    g.beginPath(); g.arc(tx, pb - ph * .95, pw * .045, Math.PI, 0); g.fill();
+    g.fillRect(tx - 1, pb - ph * .95 - pw * .045 - 8 * u, 2, 8 * u);
+  }
+  // centre and dome
+  g.fillStyle = stone; g.fillRect(px - pw * .18, pb - ph * .75, pw * .36, ph * .75);
+  g.fillStyle = gd ? goldFill(px - pw * .14, pb - ph * 1.25, px + pw * .14, pb - ph * .7) : "#e6d6b4";
+  g.beginPath(); g.moveTo(px - pw * .15, pb - ph * .75); g.bezierCurveTo(px - pw * .15, pb - ph * 1.15, px - pw * .02, pb - ph * 1.2, px, pb - ph * 1.32); g.bezierCurveTo(px + pw * .02, pb - ph * 1.2, px + pw * .15, pb - ph * 1.15, px + pw * .15, pb - ph * .75); g.fill();
+  if (gd){ g.fillStyle = "rgba(255,255,255," + (.25 + .2 * Math.sin(now * 2)) + ")"; ell(px - pw * .06, pb - ph * 1.0, pw * .025, ph * .12, .3); }
+  // windows
+  g.fillStyle = "rgba(90,60,30,.55)";
+  for (let k = 0; k < 9; k++){ const wx = px - pw * .44 + k * pw * .11; if (Math.abs(wx - px) < pw * .2) continue; g.beginPath(); g.moveTo(wx - 4 * u, pb - ph * .12); g.lineTo(wx - 4 * u, pb - ph * .35); g.arc(wx, pb - ph * .35, 4 * u, Math.PI, 0); g.lineTo(wx + 4 * u, pb - ph * .12); g.fill(); }
+  g.beginPath(); g.moveTo(px - 9 * u, pb); g.lineTo(px - 9 * u, pb - ph * .4); g.arc(px, pb - ph * .4, 9 * u, Math.PI, 0); g.lineTo(px + 9 * u, pb); g.fill();
+  // lawn
+  const lg = g.createLinearGradient(0, hY, 0, sh);
+  lg.addColorStop(0, "#8dbb5e"); lg.addColorStop(.5, "#6c9c45"); lg.addColorStop(1, "#4b7433");
+  g.fillStyle = lg; g.fillRect(sx - 20, hY, sw + 40, sh - hY + 20);
+  g.fillStyle = "rgba(255,255,255,.06)"; for (let k = 0; k < 8; k++) if (k % 2) g.fillRect(sx + k * sw / 8, hY, sw / 8, sh - hY);
+  // hedge along the horizon
+  g.fillStyle = "#4f7d36"; for (let x = sx - 10; x < sx + sw + 20; x += 26 * u) circ(x, hY + 2, 15 * u);
+  g.fillStyle = "#5e9140"; for (let x = sx + 3; x < sx + sw + 20; x += 26 * u) circ(x, hY + 5, 10 * u);
+  // a path to the vault
+  g.fillStyle = "rgba(240,220,170,.35)"; g.beginPath(); g.moveTo(L.ox - L.R * .5, hY + 8); g.lineTo(L.ox + L.R * .5, hY + 8); g.lineTo(L.ox + L.R * 1.2, L.b1 - L.dh); g.lineTo(L.ox - L.R * 1.2, L.b1 - L.dh); g.fill();
+  // garden decor that appears as helpers are bought
+  const dy = hY + 4;
+  if (P.lv[0]) for (const fx of [.1, .9]) tree(sx + sw * fx, dy, 26 * u, P.lv[0] >= 10);
+  if (P.lv[1]) for (let k = 0; k < 6; k++){ const x = sx + sw * (.2 + k * .12); if (Math.abs(x - L.ox) < L.R * 1.1) continue; g.save(); g.translate(x, dy + 2); drawItem(1, 7 * u, P.lv[1] >= 10 ? 1 : 0); g.restore(); }
+  if (P.lv[2]) for (const fx of [.25, .75]){ g.save(); g.translate(sx + sw * fx, dy - 12 * u); drawItem(2, 13 * u, P.lv[2] >= 10 ? 1 : 0); g.restore(); }
+  if (P.lv[3]){ g.save(); g.translate(sx + sw * .06, dy - 8 * u); drawItem(3, 13 * u, P.lv[3] >= 10 ? 1 : 0); g.restore(); }
+  if (P.lv[4]){ const t = now * .15 % 2, x = sx + sw * (t < 1 ? .15 + t * .7 : .85 - (t - 1) * .7); g.save(); g.translate(x, dy + 18 * u); g.scale(t < 1 ? 1 : -1, 1); drawItem(4, 11 * u, P.lv[4] >= 10 ? 1 : 0); g.restore(); }
+}
+function tree(x, y, s, gold){
+  g.fillStyle = gold ? "#b8801e" : "#6b4423"; g.fillRect(x - s * .1, y - s * .8, s * .2, s * .8);
+  g.fillStyle = gold ? "#f4c542" : "#4f8f35"; circ(x, y - s * 1.1, s * .55); circ(x - s * .35, y - s * .85, s * .4); circ(x + s * .35, y - s * .85, s * .4);
+  g.fillStyle = gold ? "#fff1a6" : "#d63a2a"; for (const [a, b] of [[-.3, -1.1], [.2, -.9], [.1, -1.35], [-.15, -.75]]) circ(x + s * a, y + s * b, s * .08);
+}
+function drawBelts(now){
+  const P = W.P, { u, bx0, bx1, dh, dw, is } = L, len = bx1 - bx0;
+  // vault: the treasury where the gold lands
+  const vx0 = bx1 + 2, vx1 = L.sx + L.sw - 6, vy0 = L.b1 - dh - 14 * u, vy1 = L.b2 + 14 * u, vw = vx1 - vx0, vb = 1 + vaultB * .05;
+  g.save(); g.translate((vx0 + vx1) / 2, vy1); g.scale(vb, 1 / vb); g.translate(-(vx0 + vx1) / 2, -vy1);
+  g.fillStyle = "rgba(0,0,0,.25)"; ell((vx0 + vx1) / 2, vy1 + 2, vw * .6, 6 * u);
+  g.fillStyle = "#e9dcc0"; g.fillRect(vx0, vy0, vw, vy1 - vy0);
+  g.fillStyle = "#cdb88e"; g.fillRect(vx0, vy0, vw, 6 * u); g.fillRect(vx0 + vw * .1, vy0, vw * .12, vy1 - vy0); g.fillRect(vx1 - vw * .22, vy0, vw * .12, vy1 - vy0);
+  g.fillStyle = "#f4c542"; g.beginPath(); g.moveTo(vx0 - 5 * u, vy0); g.lineTo((vx0 + vx1) / 2, vy0 - vw * .45); g.lineTo(vx1 + 5 * u, vy0); g.fill();
+  g.fillStyle = "#b8801e"; g.fillRect(vx0 - 5 * u, vy0 - 2, vw + 10 * u, 4 * u);
+  // its window shows the pile
+  const wx0 = vx0 + vw * .26, wx1 = vx1 - vw * .26, wy0 = vy0 + 14 * u, wy1 = vy1 - 8 * u;
+  g.fillStyle = "#3a2410"; g.beginPath(); g.moveTo(wx0, wy1); g.lineTo(wx0, wy0 + (wx1 - wx0) / 2); g.arc((wx0 + wx1) / 2, wy0 + (wx1 - wx0) / 2, (wx1 - wx0) / 2, Math.PI, 0); g.lineTo(wx1, wy1); g.fill();
+  const pile = clamp(Math.log10(P.gold + 1) / 11, .05, 1), pyT = wy1 - (wy1 - wy0) * pile;
+  const pg = g.createLinearGradient(0, pyT, 0, wy1); pg.addColorStop(0, "#fff1a6"); pg.addColorStop(.4, "#f4c542"); pg.addColorStop(1, "#a8701a");
+  g.fillStyle = pg; g.beginPath(); g.moveTo(wx0, wy1); g.lineTo(wx0, pyT + 6 * u); g.quadraticCurveTo((wx0 + wx1) / 2, pyT - 6 * u, wx1, pyT + 6 * u); g.lineTo(wx1, wy1); g.fill();
+  g.fillStyle = "rgba(255,255,255," + (.5 + .5 * Math.sin(now * 5)) + ")"; circ(wx0 + (wx1 - wx0) * .3, pyT + 4 * u, 1.6 * u);
+  g.restore();
+  for (let b = 0; b < 2; b++){
+    const y = beltY(b), bh = 9 * u;
+    // legs, frame, moving surface
+    g.fillStyle = "#3a2616"; for (let k = 0; k <= 4; k++) g.fillRect(bx0 + k * len / 4 - 3 * u, y + bh, 6 * u, 10 * u);
+    g.fillStyle = "#5a3a20"; rr(bx0 - 6 * u, y - 2 * u, len + 12 * u, bh + 4 * u, bh); g.fill();
+    g.fillStyle = "#2c211c"; g.fillRect(bx0, y, len, bh * .7);
+    g.save(); g.beginPath(); g.rect(bx0, y, len, bh * .7); g.clip();
+    const off = (now * BELT_V * len) % (14 * u); g.fillStyle = "#4b3a30";
+    for (let x = bx0 - 14 * u + off; x < bx1; x += 14 * u){ g.beginPath(); g.moveTo(x, y); g.lineTo(x + 5 * u, y + bh * .35); g.lineTo(x, y + bh * .7); g.lineTo(x + 3 * u, y + bh * .7); g.lineTo(x + 8 * u, y + bh * .35); g.lineTo(x + 3 * u, y); g.fill(); }
+    g.restore();
+    g.fillStyle = "#c9952e"; circ(bx0 - 1, y + bh * .4, 4 * u); circ(bx1 + 1, y + bh * .4, 4 * u);
+    // droppers on this belt
+    for (let k = 0; k < 4; k++){
+      const i = b * 4 + k, x = slotX(i), lv = P.lv[i], top = y - is * 2.3 - dh * .8, bot = y - is * 2.3;
+      if (!lv){
+        if (!unlocked(P, i)) { g.fillStyle = "rgba(0,0,0,.12)"; ell(x, y - 2 * u, dw * .4, 3 * u); continue; }
+        g.save(); g.setLineDash([5 * u, 4 * u]); g.strokeStyle = "rgba(255,240,200," + (.45 + .25 * Math.sin(now * 4)) + ")"; g.lineWidth = 2 * u;
+        rr(x - dw / 2, top, dw, bot - top, 8 * u); g.stroke(); g.restore();
+        g.fillStyle = "rgba(255,240,200,.8)"; g.font = "900 " + Math.round(18 * u) + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("+", x, (top + bot) / 2);
+        continue;
+      }
+      const sq = squash[i], gold = lv >= 25;
+      // stand
+      g.fillStyle = "#5a3a20"; g.fillRect(x - dw * .42, bot - 2, 4 * u, y - bot + 2); g.fillRect(x + dw * .42 - 4 * u, bot - 2, 4 * u, y - bot + 2);
+      g.save(); g.translate(x, bot); g.scale(1 + sq * .08, 1 - sq * .1);
+      const bw = dw, bhh = bot - top;
+      const bg = g.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+      bg.addColorStop(0, gold ? "#b8801e" : shade(H[i].col, -.25)); bg.addColorStop(.4, gold ? "#fff1a6" : shade(H[i].col, .2)); bg.addColorStop(1, gold ? "#a8701a" : shade(H[i].col, -.3));
+      g.fillStyle = bg; rr(-bw / 2, -bhh * .82, bw, bhh * .82, 6 * u); g.fill();
+      // hopper on top, mouth at the bottom
+      g.fillStyle = gold ? "#c8901e" : "#6b4a2a"; g.beginPath(); g.moveTo(-bw * .55, -bhh); g.lineTo(bw * .55, -bhh); g.lineTo(bw * .4, -bhh * .8); g.lineTo(-bw * .4, -bhh * .8); g.fill();
+      g.fillStyle = "#f4c542"; g.fillRect(-bw / 2, -bhh * .82, bw, 2.5 * u);
+      g.fillStyle = "#2a1a0c"; g.fillRect(-bw * .18, -2 * u, bw * .36, 5 * u);
+      g.save(); g.translate(0, -bhh * .48); drawItem(i, Math.min(bw, bhh) * .26, gold ? 1 : 0); g.restore();
+      g.restore();
+      g.fillStyle = "rgba(20,10,0,.7)"; rr(x - 15 * u, top - 15 * u, 30 * u, 12 * u, 6 * u); g.fill();
+      g.fillStyle = "#ffe7a6"; g.font = "800 " + Math.round(9 * u) + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Lv " + lv, x, top - 9 * u);
+    }
+    // the golden arch: Midas' touch
+    const ax = bx0 + ARCH * len, aw = Math.max(22 * u, is * 3.2), ah = dh * .9, gl = archGlow[b];
+    g.fillStyle = "#c8901e"; g.fillRect(ax - aw / 2 - 3 * u, y - ah, 5 * u, ah + 2); g.fillRect(ax + aw / 2 - 2 * u, y - ah, 5 * u, ah + 2);
+    g.strokeStyle = "#f4c542"; g.lineWidth = 5 * u; g.beginPath(); g.arc(ax, y - ah, aw / 2, Math.PI, 0); g.stroke();
+    const ag = g.createLinearGradient(0, y - ah, 0, y); ag.addColorStop(0, "rgba(255,236,140," + (.35 + gl * .4) + ")"); ag.addColorStop(1, "rgba(255,236,140,0)");
+    g.fillStyle = ag; g.fillRect(ax - aw / 2, y - ah, aw, ah);
+    drawHand(ax, y - ah - aw / 2 - 4 * u, 9 * u, .5 + gl * .5 + .2 * Math.sin(now * 4 + b));
+  }
+  // items on the belts
+  for (const it of W.items){
+    const y = beltY(it.belt), x = bx0 + it.x * len;
+    let yy = y - is;
+    if (it.d < 1){ const top = y - is * 2.3; yy = top + (y - is - top) * it.d * it.d; }
+    g.save(); g.translate(x, yy); g.rotate(it.w * .5 + (it.d < 1 ? 0 : 0)); drawItem(it.i, is, it.g); g.restore();
+    if (it.g > 0 && it.g < 1){ g.fillStyle = "rgba(255,250,200," + (1 - it.g) + ")"; circ(x, yy, is * 1.3); }
+  }
+}
+function shade(hex, t){ const c = hexRgb(hex), to = t > 0 ? 255 : 0, a = Math.abs(t); return "rgb(" + c.map(v => Math.round(v + (to - v) * a)).join(",") + ")"; }
+function drawObject(now){
+  const O = W.O; if (!O) return;
+  const { ox, oy, R } = L, s = R * .82;
+  const pop = O.anim > 0 ? 1 - O.anim : 1, sc = (pop < 1 ? Math.min(1, pop * 1.25) * (1 + .15 * Math.sin(pop * Math.PI)) : 1) * (1 + objSq * .06), sy = 1 - objSq * .07;
+  // glow and shadow
+  const gr = g.createRadialGradient(ox, oy, R * .2, ox, oy, R * 1.25);
+  gr.addColorStop(0, "rgba(255,240,190," + (.35 + .25 * O.prog / O.need) + ")"); gr.addColorStop(1, "rgba(255,230,160,0)");
+  g.fillStyle = gr; circ(ox, oy, R * 1.25);
+  g.fillStyle = "rgba(40,60,20,.3)"; ell(ox, oy + R * .92, R * .7, R * .12);
+  g.save(); g.translate(ox, oy + R * .9); g.scale(sc, sc * sy); g.translate(0, -R * .9);
+  g.translate(0, Math.sin(now * 2) * 2);
+  drawItem(O.kind, s, 0);
+  if (O.prog > 0){
+    const f = O.prog / O.need, cx = O.gx * s, cy = O.gy * s;
+    g.save(); g.beginPath(); g.arc(cx, cy, s * (.3 + 1.75 * f), 0, TAU); g.clip(); drawItem(O.kind, s, 1); g.restore();
+    g.strokeStyle = "rgba(255,250,210,.55)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, s * (.3 + 1.75 * f), 0, TAU); g.stroke();
+  }
+  g.restore();
+  // progress ring
+  const f = O.prog / O.need;
+  g.lineWidth = 5 * L.u; g.strokeStyle = "rgba(40,20,0,.3)"; g.beginPath(); g.arc(ox, oy, R * 1.08, 0, TAU); g.stroke();
+  if (f > 0){ g.strokeStyle = "#f4c542"; g.beginPath(); g.arc(ox, oy, R * 1.08, -Math.PI / 2, -Math.PI / 2 + f * TAU); g.stroke(); }
+  // first taps: a pulsing ring says "here"
+  if (W.P.taps < 6 && phase === "play"){ const e = (now * 1.2) % 1; g.strokeStyle = "rgba(255,255,255," + (1 - e) + ")"; g.lineWidth = 3; g.beginPath(); g.arc(ox, oy, R * (.5 + e * .7), 0, TAU); g.stroke(); drawPointer(ox + R * .35, oy + R * .35 + Math.abs(Math.sin(now * 6)) * 8, 14 * L.u); }
+}
+function drawPointer(x, y, s){
+  g.save(); g.translate(x, y); g.rotate(-.5);
+  g.fillStyle = "#fff6e2"; g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 2.5;
+  rr(-s * .22, -s * 1.2, s * .44, s * 1.2, s * .22); g.fill(); g.stroke();
+  rr(-s * .55, -s * .2, s * 1.1, s * .9, s * .3); g.fill(); g.stroke();
+  g.restore();
+}
+function drawPeople(now){
+  const { u, ox, oy, R } = L;
+  // Midas: his portrait in a gold ring, a little crown on top
+  const r = clamp(26 * u, 20, 40), cx = L.sx + r + 10, cy = Math.max(L.objTop + r + 8, oy - R * .3), b = midB, s = 1 + .1 * Math.sin(b * Math.PI) * b;
+  L.mx = cx; L.my = cy; L.mr = r;
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = "rgba(0,0,0,.3)"; circ(2, 4, r + 5);
+  g.fillStyle = "#f2b33d"; circ(0, 0, r + 4);
+  g.save(); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
+  g.fillStyle = "#6b3f2a"; g.fillRect(-r, -r, r * 2, r * 2);
+  if (face.complete && face.naturalWidth) g.drawImage(face, 120, 70, 240, 240, -r, -r, r * 2, r * 2);
+  g.restore();
+  g.fillStyle = "#f4c542"; g.strokeStyle = "#8a5a12"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(-r * .55, -r * .85); g.lineTo(-r * .55, -r * 1.25); g.lineTo(-r * .27, -r * 1.05); g.lineTo(0, -r * 1.35); g.lineTo(r * .27, -r * 1.05); g.lineTo(r * .55, -r * 1.25); g.lineTo(r * .55, -r * .85); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+  // Marigold, his daughter: never gold
+  const dx = L.sx + L.sw - clamp(28 * u, 22, 40), dy = Math.max(L.objTop + 56 * u, oy + R * .2), ds = clamp(u, .75, 1.3), talk = bub.dur && bub.who === GIRL;
+  g.save(); g.translate(dx, dy); g.scale(ds, ds);
+  g.fillStyle = "rgba(0,0,0,.25)"; ell(0, 30, 16, 4);
+  g.fillStyle = "#e98fa8"; g.beginPath(); g.moveTo(-14, 28); g.lineTo(14, 28); g.lineTo(6, 0); g.lineTo(-6, 0); g.fill();
+  g.fillStyle = "#c96a86"; g.fillRect(-14, 25, 28, 3);
+  g.strokeStyle = "#f2c9a0"; g.lineWidth = 3.5; g.lineCap = "round";
+  const wave = talk ? Math.sin(now * 10) * .5 : 0;
+  g.beginPath(); g.moveTo(-5, 4); g.lineTo(-12, 15); g.stroke();
+  g.beginPath(); g.moveTo(5, 4); g.lineTo(5 + Math.cos(-1.2 + wave) * 12, 4 + Math.sin(-1.2 + wave) * 12); g.stroke();
+  g.fillStyle = "#5a3420"; circ(0, -9, 10.5); g.fillRect(-10, -9, 20, 14);
+  g.fillStyle = "#f2c9a0"; circ(0, -8, 8.5);
+  g.fillStyle = "#5a3420"; g.beginPath(); g.arc(0, -10, 9, Math.PI * 1.05, Math.PI * 1.95); g.fill();
+  g.fillStyle = "#2a1a10"; circ(-3, -8, 1.2); circ(3, -8, 1.2);
+  g.strokeStyle = "#a0523a"; g.lineWidth = 1.2; g.beginPath(); g.arc(0, -5, talk ? 2.4 : 2, .2, Math.PI - .2); g.stroke();
+  g.fillStyle = "#f4c542"; ell(-7, -17, 4, 2.5, -.4); ell(-3, -18, 4, 2.5, .4);
+  g.restore();
+  L.gx = dx; L.gy = dy - 20 * ds;
+}
+function drawBubble(now){
+  if (!bub.dur) return;
+  const u = L.u, a = Math.min(1, bub.t * 6, (bub.dur - bub.t) * 3), maxW = Math.min(250 * u, L.sw - 30);
+  g.font = "700 " + Math.round(14 * clamp(u, .9, 1.15)) + "px system-ui,sans-serif";
+  const lines = wrap(bub.text, maxW - 24), lh = 18 * clamp(u, .9, 1.15), bw = Math.min(maxW, Math.max(...lines.map(l => g.measureText(l).width)) + 24), bh = lines.length * lh + 16;
+  const girl = bub.who === GIRL;
+  const ax = girl ? L.gx : L.mx, ay = girl ? L.gy - 8 : L.my - L.mr - 14;
+  // above the speaker when there is room under the timer row, else below with the tail pointing up
+  const roof = L.barY + 20 * u, below = ay - bh - 10 < roof;
+  const fy = girl ? L.gy + 52 * clamp(u, .75, 1.3) : L.my + L.mr + 12;
+  let bx = girl ? ax - bw + 18 : ax - 16, by = below ? fy + 10 + (1 - a) * 8 : ay - bh - 10 - (1 - a) * 8;
+  bx = clamp(bx, L.sx + 8, L.sx + L.sw - bw - 8);
+  g.globalAlpha = a;
+  g.fillStyle = girl ? "rgba(255,236,242,.97)" : "rgba(255,248,226,.97)";
+  rr(bx, by, bw, bh, 12); g.fill();
+  if (below){ g.beginPath(); g.moveTo(ax - 7, by + 1); g.lineTo(ax + 7, by + 1); g.lineTo(ax, by - 9); g.fill(); }
+  else { g.beginPath(); g.moveTo(ax - 7, by + bh - 1); g.lineTo(ax + 7, by + bh - 1); g.lineTo(ax, by + bh + 9); g.fill(); }
+  g.fillStyle = girl ? "#8a2f4a" : "#6b4210"; g.textAlign = "left"; g.textBaseline = "top";
+  g.font = "800 " + Math.round(10 * clamp(u, .9, 1.15)) + "px system-ui,sans-serif"; g.fillText(girl ? "MARIGOLD" : "MIDAS", bx + 12, by + 5);
+  g.fillStyle = "#2a1a10"; g.font = "700 " + Math.round(14 * clamp(u, .9, 1.15)) + "px system-ui,sans-serif";
+  lines.forEach((l, i) => g.fillText(l, bx + 12, by + 17 + i * lh));
+  g.globalAlpha = 1;
+}
+function wrap(text, maxW){
+  const words = text.split(" "), out = []; let line = "";
+  for (const w of words){ const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+function drawStats(now){
+  const P = W.P, R = W.R, u = L.u, [cx, cy] = counterXY();
+  const s = 1 + goldPop * .14;
+  const txt = fmt(P.gold);
+  g.font = "900 " + Math.round(30 * u) + "px ui-serif,Georgia,serif"; g.textAlign = "left"; g.textBaseline = "middle";
+  const tw = g.measureText(txt).width, cr = 11 * u, total = tw + cr * 2 + 8 * u;
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = "rgba(30,16,4,.55)"; rr(-total / 2 - 14 * u, -20 * u, total + 28 * u, 40 * u, 20 * u); g.fill();
+  coin(-total / 2 + cr, 0, cr, 0);
+  g.lineWidth = 4; g.strokeStyle = "rgba(60,30,0,.5)"; g.strokeText(txt, -total / 2 + cr * 2 + 8 * u, 2);
+  g.fillStyle = "#ffe27a"; g.fillText(txt, -total / 2 + cr * 2 + 8 * u, 2);
+  g.restore();
+  const rate = totalRate(P) * fMul(W);
+  g.font = "800 " + Math.round(12 * u) + "px system-ui,sans-serif"; g.textAlign = "center";
+  const sub = (rate ? "+" + fmt(rate) + "/s" : "") + (P.bless ? (rate ? "  ·  " : "") + "Blessed x" + blessMul(P).toFixed(1) : "") + (P.daily ? "  ·  Daily" : "");
+  if (sub){ g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.45)"; g.strokeText(sub, cx, cy + 30 * u); g.fillStyle = "#fff6e2"; g.fillText(sub, cx, cy + 30 * u); }
+  if (!R || phase !== "play" && !(R.done && endT > 0)) return;
+  // timer, rush gold, frenzy bar
+  const y = L.barY + 6 * u, left = R.dur - R.t, warn = left <= 10;
+  const pill = (x, w, text, col, align) => { g.fillStyle = "rgba(30,16,4,.65)"; rr(x, y - 13 * u, w, 26 * u, 13 * u); g.fill(); g.fillStyle = col; g.textAlign = "center"; g.fillText(text, x + w / 2, y + 1); };
+  g.font = "900 " + Math.round(15 * u) + "px system-ui,sans-serif";
+  const pw = 64 * u;
+  pill(L.sx + 10, pw, fmtT(left), warn ? (Math.sin(now * 12) > 0 ? "#ff8a6a" : "#fff") : "#fff6e2");
+  const rt = "Rush " + fmt(R.gold), rw = Math.max(pw, g.measureText(rt).width + 20 * u);
+  pill(L.sx + L.sw - 10 - rw, rw, rt, "#ffe27a");
+  const bx = L.sx + 20 + pw, bw = L.sw - 40 - pw - rw, bh = 10 * u;
+  if (bw > 30){
+    g.fillStyle = "rgba(30,16,4,.6)"; rr(bx, y - bh / 2, bw, bh, bh / 2); g.fill();
+    const f = R.frenzyT > 0 ? R.frenzyT / FRENZY : R.frenzy;
+    if (f > 0){ const fg = g.createLinearGradient(bx, 0, bx + bw, 0); fg.addColorStop(0, "#f2b33d"); fg.addColorStop(1, R.frenzyT > 0 ? "#ffffff" : "#fff1a6"); g.fillStyle = fg; rr(bx, y - bh / 2, Math.max(bh, bw * f), bh, bh / 2); g.fill(); }
+    g.font = "800 " + Math.round(9 * u) + "px system-ui,sans-serif"; g.fillStyle = R.frenzyT > 0 ? "#3a2000" : "#fff6e2"; g.textAlign = "center";
+    g.fillText(R.frenzyT > 0 ? "FRENZY x3" : R.combo >= 3 ? "COMBO x" + R.combo + "  ·  +" + Math.round((comboMul(R) - 1) * 100) + "%" : "FRENZY", bx + bw / 2, y + 1);
+  }
+}
+
+/* ================= loop and input ================= */
+let last = 0, acc = 0, wall = Date.now();
+function frame(ts){
+  // A long gap (a hidden tab) still earns the helpers' gold, up to two hours, but not rush gold.
+  const nowW = Date.now(), gap = (nowW - wall) / 1000; wall = nowW;
+  if (gap > 3 && !W.P.daily){ const n = totalRate(W.P) * Math.min(gap, OFFLINE_CAP); if (n >= 1){ W.P.gold += n; W.P.earned += n; W.P.life += n; addText("+" + fmt(n) + " while you were away", L.ox, L.oy, "#ffe27a", 18 * L.u, 2.4); } }
+  const dt = Math.min(.1, last ? (ts - last) / 1000 : 0); last = ts;
+  acc += dt;
+  while (acc >= DT){ update(DT); acc -= DT; }
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+let lastTapAt = 0;
+function playerTap(x, y){
+  if (phase !== "play" || !W.R || W.R.done) return;
+  const t = performance.now(); if (t - lastTapAt < 45) return; lastTapAt = t;   // about 20 taps a second at most
+  let gx = 0, gy = 0;
+  if (x != null){ gx = clamp((x - L.ox) / L.R, -.9, .9); gy = clamp((y - L.oy) / L.R, -.9, .9); }
+  else { gx = (Math.random() - .5) * 1.2; gy = (Math.random() - .5) * 1.2; }
+  tap(W, gx, gy);
+  handleEvents();
+}
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  const x = e.clientX, y = e.clientY;
+  if (y < L.barY + 18 * L.u || x > L.sx + L.sw || y > L.sy + L.sh) return;   // the top bar, the gold counter, the timer row and the shop are not the garden
+  playerTap(x, y);
+});
+goEl.addEventListener("click", () => startRush());
+dailyEl.addEventListener("click", () => startRush(true));
+modalEl.addEventListener("click", e => { if (e.target === modalEl) closeModal(); });
+addEventListener("keydown", e => {
+  if (e.target.closest?.("textarea,input,.k-sheet")) return;
+  if (document.querySelector(".k-ov")){ if (e.code === "KeyR"){ e.preventDefault(); startRush(); } return; }
+  if (!modalEl.hidden){ if (e.code === "Escape") closeModal(); return; }
+  if (phase === "intro"){ if ((e.code === "Enter" || e.code === "Space") && e.target.tagName !== "BUTTON"){ e.preventDefault(); startRush(); } return; }
+  if (phase !== "play") return;
+  if (e.target.tagName === "BUTTON" && (e.code === "Enter" || e.code === "Space")) return;
+  if (e.code === "Space" || e.code === "Enter"){ e.preventDefault(); if (!e.repeat) playerTap(null, null); return; }
+  const d = /^Digit([1-8])$/.exec(e.code); if (d){ e.preventDefault(); buyHelperUI(+d[1] - 1); return; }
+  if (e.code === "KeyU"){ e.preventDefault(); buyUpUI("tap"); }
+});
+addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+setTimeout(() => { try { goEl.focus({ preventScroll: true }); } catch {} }, 50);
+
+/* ================= for reviewers: read-only state ================= */
+window.__game = {
+  get phase(){ return phase; },
+  get score(){ return W.R ? Math.floor(W.R.gold) : lastScore; },
+  get wave(){ return W.P.daily ? 1 : MAIN.rushes; },
+  get level(){ return W.P.lv.filter(v => v > 0).length; },
+  get gold(){ return W.P.gold; },
+  get goldText(){ return fmt(W.P.gold); },
+  get rate(){ return totalRate(W.P); },
+  get tapValue(){ return tapValue(W.P); },
+  get timeLeft(){ return W.R && phase === "play" ? Math.max(0, W.R.dur - W.R.t) : 0; },
+  get combo(){ return W.R ? W.R.combo : 0; },
+  get frenzy(){ return W.R ? W.R.frenzy : 0; },
+  get frenzyOn(){ return fMul(W) > 1; },
+  get helpers(){ return H.map((h, i) => ({ name: h.n, lv: W.P.lv[i], rate: helperRate(W.P, i), next: helperCost(W.P, i) })); },
+  get upgrades(){ return Object.assign({}, W.P.up); },
+  get blessings(){ return W.P.bless; },
+  get wishReady(){ return blessingsFor(W.P); },
+  get rebirths(){ return W.P.rebirths; },
+  get earnedThisPalace(){ return W.P.earned; },
+  get lifetime(){ return W.P.life; },
+  get object(){ return W.O ? { kind: OBJ[W.O.kind], taps: W.O.prog, need: W.O.need } : null; },
+  get items(){ return W.items.length; },
+  get daily(){ return W.P.daily ? { n: D.n, day: D.day, twists: W.P.mods.names.slice() } : null; },
+  get awayGold(){ return awayGold; },
+  fmt
+};
+if (DEBUG) Object.assign(window.__game, {
+  tick(seconds, policy){ const n = Math.round(seconds * 60); for (let i = 0; i < n; i++){ if (policy) policy(window.__game); update(DT); } draw(); return window.__game.score; },
+  start: d => startRush(d), tap: () => playerTap(null, null), buy: i => buyHelperUI(i), up: k => buyUpUI(k), rebirth: doRebirth, give(n){ credit(W, n); }, draw, setTab(t){ tab = t; buildShop(); }, logic: { H, UP, helperCost, blessingsFor, totalRate, tapValue }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en" data-game="sort">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ali Baba's Treasure Sort · Kirdaar Play</title>
+<meta name="description" content="Sort the thieves' gems into jars, one kind per jar, and open the cave. Endless levels, one thumb.">
+<meta property="og:title" content="Ali Baba's Treasure Sort">
+<meta property="og:description" content="Sort the gems. Seal the jars. Open Sesame!">
+<meta name="theme-color" content="#140d12">
+<style>
+html,body{margin:0;height:100%;background:var(--bg,#140d12);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+[hidden]{display:none!important}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.ov{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 32%,rgba(40,22,10,.55),rgba(14,9,12,.95) 72%)}
+.ov[hidden]{display:none}
+.ov h1{font:900 42px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}
+.ov h1 em{font-style:normal;color:var(--accent,#f2b33d);display:block;font-size:.86em}
+.ov p{margin:0;max-width:30ch;color:#d9cdb8;font-size:16px;line-height:1.45}
+.frame{width:176px;height:208px;border-radius:88px 88px 18px 18px;padding:6px;background:linear-gradient(160deg,#ffe08a,#b9781c 45%,#ffd36b 70%,#8a5410);box-shadow:0 14px 50px rgba(0,0,0,.7),0 0 60px rgba(242,179,61,.25);animation:glow 2.4s ease-in-out infinite}
+.frame img{width:100%;height:100%;object-fit:cover;border-radius:82px 82px 13px 13px;display:block;background:#2a1a10}
+@keyframes glow{50%{box-shadow:0 14px 50px rgba(0,0,0,.7),0 0 90px rgba(242,179,61,.45)}}
+.btn{border:0;border-radius:999px;padding:16px 28px;font:800 18px system-ui,sans-serif;background:linear-gradient(var(--accent-hi,#ffd166),var(--accent,#f2b33d));color:var(--ink,#1b1408);min-width:220px;cursor:pointer;box-shadow:0 6px 0 #9a6514,0 10px 30px rgba(0,0,0,.5)}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #9a6514}
+.small{font-size:12px;color:#9e927d}
+.tag{font-size:15px;color:#f6efe2;font-weight:700}
+.comm{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9e927d;border:1px solid #3a3426;border-radius:999px;padding:4px 10px}
+.medal{position:fixed;z-index:4;top:calc(54px + env(safe-area-inset-top));left:12px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+.medal img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:3px solid var(--accent,#f2b33d);box-shadow:0 4px 16px rgba(0,0,0,.6);background:#2a1a10;transition:transform .2s}
+.medal img.hop{animation:hop .5s ease-out}
+@keyframes hop{30%{transform:translateY(-8px) rotate(-8deg) scale(1.08)}60%{transform:translateY(0) rotate(4deg)}}
+.bubble{max-width:min(52vw,240px);background:#fff6e2;color:#2a1a0c;font:700 13px/1.3 system-ui,sans-serif;padding:8px 11px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;transform:translateY(-4px) scale(.9);transform-origin:left top;transition:opacity .18s,transform .18s;margin-top:6px}
+.bubble.on{opacity:1;transform:none}
+.stats{position:fixed;z-index:4;top:calc(60px + env(safe-area-inset-top));right:12px;text-align:right;font:800 13px system-ui,sans-serif;color:#f6efe2;text-shadow:0 2px 8px #000;pointer-events:none;line-height:1.5}
+.stats b{font-size:18px;color:var(--accent-hi,#ffd166)}
+.stats .par{color:#c9b89a;font-weight:700}
+.bar{position:fixed;z-index:4;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;pointer-events:none}
+.tool{pointer-events:auto;position:relative;width:86px;height:64px;border-radius:18px;border:1px solid #8a6a32;background:linear-gradient(#4a3218,#2a1a0c);color:#f6efe2;font:800 12px system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 #140c06,0 8px 20px rgba(0,0,0,.5);touch-action:manipulation}
+.tool:active{transform:translateY(2px);box-shadow:0 2px 0 #140c06}
+.tool i{font-style:normal;font-size:22px;line-height:1;color:var(--accent-hi,#ffd166)}
+.tool .n{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--accent,#f2b33d);color:var(--ink,#1b1408);font:900 12px/22px system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.tool.off{opacity:.38}
+.tool.pulse{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.1);box-shadow:0 0 0 4px rgba(242,179,61,.6),0 8px 20px rgba(0,0,0,.5)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="medal" id="medal" hidden><img id="aliFace" src="/art/alibaba-96.webp" alt="Ali Baba"><div class="bubble" id="say"></div></div>
+<div class="stats" id="stats" hidden></div>
+<div class="bar" id="bar" hidden>
+  <button class="tool" id="bUndo" aria-label="Undo"><i>&#8630;</i>Undo<span class="n" id="nUndo">3</span></button>
+  <button class="tool" id="bJar" aria-label="Extra jar"><i>+</i>Extra jar<span class="n" id="nJar">1</span></button>
+  <button class="tool" id="bRestart" aria-label="Restart level"><i>&#10227;</i>Restart</button>
+</div>
+<div class="ov" id="start">
+  <div class="frame"><img id="heroArt" src="/art/alibaba-480.webp" alt="Ali Baba"></div>
+  <h1 id="startH">Ali Baba's <em>Treasure Sort</em></h1>
+  <p class="tag" id="tagline" hidden></p>
+  <p id="startLine">Tap a jar, then tap another to pour. Fill every jar with one kind of gem.</p>
+  <button class="btn" id="go">Play</button>
+  <span class="small">Characters from public-domain stories · Made with AI</span>
+  <span class="comm" id="comm" hidden>Made by the community</span>
+</div>
+<script src="/play/kit.js"></script>
+<script>
+"use strict";
+// LOGIC START
+const CAP = 4;
+const TUNE = { d: 3, seed: 0 };    // a creator recipe's difficulty (1-5, 3 = ours) and seed (0 = ours)
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function levelSpec(n){
+  n = Math.max(1, n | 0);
+  const k = Math.max(-2, Math.min(2, Math.round(TUNE.d - 3) || 0));   // harder: more colours sooner and longer routes
+  const colors = Math.min(12, Math.max(3, 3 + Math.floor((n - 1 + k * 2) / 3)));
+  const tier = (n - 1) % 3;                       // 0,1,2 inside each colour step: the third is the hardest
+  const minLen = Math.round(colors * (2.5 + 0.2 * tier + k * 0.15));
+  return { n, colors, empties: 2, minLen, walk: 80 + colors * (60 + 15 * tier) };
+}
+const topOf = j => j[j.length - 1];
+function runLen(j){ if (!j.length) return 0; const c = topOf(j); let k = 0; for (let i = j.length - 1; i >= 0 && j[i] === c; i--) k++; return k; }
+const isFull = j => j.length === CAP && runLen(j) === CAP;
+function isSolved(jars){ return jars.every(j => j.length === 0 || isFull(j)); }
+// How many gems a pour from a to b moves; 0 means the move is illegal.
+function canMove(jars, a, b){
+  if (a === b || a < 0 || b < 0 || a >= jars.length || b >= jars.length) return 0;
+  const A = jars[a], B = jars[b];
+  if (!A.length || isFull(A) || B.length >= CAP) return 0;
+  if (B.length && topOf(B) !== topOf(A)) return 0;
+  return Math.min(runLen(A), CAP - B.length);
+}
+function applyMove(jars, a, b){
+  const k = canMove(jars, a, b); if (!k) return null;
+  const out = jars.map(j => j.slice());
+  for (let i = 0; i < k; i++) out[b].push(out[a].pop());
+  return out;
+}
+const keyOf = jars => jars.map(j => j.join(",")).sort().join("|");
+function solverMoves(jars){
+  const ms = []; let emptySeen = false;
+  for (let b = 0; b < jars.length; b++) {
+    const B = jars[b];
+    if (!B.length) { if (emptySeen) continue; emptySeen = true; }
+    for (let a = 0; a < jars.length; a++) {
+      if (!canMove(jars, a, b)) continue;
+      if (!B.length && runLen(jars[a]) === jars[a].length) continue;   // a lone colour into an empty jar goes nowhere
+      ms.push([a, b]);
+    }
+  }
+  return ms;
+}
+function heur(jars){
+  let h = 0; const bottoms = {};
+  for (const j of jars) {
+    if (!j.length) continue;
+    let runs = 1; for (let i = 1; i < j.length; i++) if (j[i] !== j[i - 1]) runs++;
+    h += runs - 1;
+    if (bottoms[j[0]]) h++; else bottoms[j[0]] = 1;            // two jars that share a bottom colour must be merged
+  }
+  return h;
+}
+// Weighted best-first search with state hashing. Returns {moves, nodes} or null when it hits the cap.
+function solve(start, cap = 150000, weight = 1.6){
+  if (isSolved(start)) return { moves: [], nodes: 0 };
+  const heap = [], seen = new Set([keyOf(start)]);
+  const push = n => { heap.push(n); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p].f <= n.f) break; heap[i] = heap[p]; i = p; } heap[i] = n; };
+  const pop = () => { const r = heap[0], last = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1].f < heap[c].f) c++; if (heap[c].f >= last.f) break; heap[i] = heap[c]; i = c; } heap[i] = last; } return r; };
+  push({ jars: start, g: 0, f: weight * heur(start), parent: null, move: null });
+  let nodes = 0;
+  while (heap.length) {
+    const cur = pop(); nodes++;
+    if (nodes > cap) return null;
+    for (const [a, b] of solverMoves(cur.jars)) {
+      const nj = applyMove(cur.jars, a, b), k = keyOf(nj);
+      if (seen.has(k)) continue; seen.add(k);
+      const node = { jars: nj, g: cur.g + 1, f: 0, parent: cur, move: [a, b] };
+      if (isSolved(nj)) { const moves = []; for (let x = node; x.parent; x = x.parent) moves.unshift(x.move); return { moves, nodes }; }
+      node.f = node.g + weight * heur(nj);
+      push(node);
+    }
+  }
+  return null;
+}
+// Reverse of a legal pour: lift k gems off b's top run and set them on a, so that pouring a->b moves exactly k back.
+function reverseMoves(jars){
+  const out = [];
+  for (let b = 0; b < jars.length; b++) {
+    const B = jars[b], r = runLen(B); if (!r) continue;
+    for (let k = 1; k <= r; k++) {
+      if (k === r && B.length !== r) continue;          // the pour needs b's top to match, or b empty
+      for (let a = 0; a < jars.length; a++) if (a !== b && jars[a].length + k <= CAP) out.push([b, a, k]);
+    }
+  }
+  return out;
+}
+function mixScore(jars){ let same = 0; for (const j of jars) for (let i = 1; i < j.length; i++) if (j[i] === j[i - 1]) same++; return same; }
+function shapeScore(jars){ return jars.filter(j => j.length === 0 || j.length === CAP).length; }
+function generateLevel(n, seed){
+  const spec = levelSpec(n), C = spec.colors, N = C + spec.empties;
+  const base = (seed == null ? Math.imul(n, 2654435761) ^ 0x5bd1e995 : seed) >>> 0;
+  let best = null;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const R = rng(base + attempt * 104729);
+    let jars = []; for (let c = 0; c < C; c++) jars.push([c, c, c, c]); for (let e = 0; e < spec.empties; e++) jars.push([]);
+    let last = null, pick = null, pickScore = -Infinity;
+    for (let step = 0; step < spec.walk; step++) {
+      const all = reverseMoves(jars);
+      let ms = all.filter(m => !(last && m[0] === last[1] && m[1] === last[0]));
+      if (!ms.length) ms = all;
+      if (step > spec.walk * 0.4) {                      // keep the tidiest-looking mixed state from the late walk
+        const s = shapeScore(jars) * 6 - mixScore(jars) * 8 + (jars.some(isFull) ? -60 : 0);
+        if (s > pickScore) { pickScore = s; pick = jars; }
+      }
+      // Reverse pours alone leave colours in clumps and dead-end in states nothing pours into, so now and then one
+      // loose gem is lifted across instead. The solver below is what guarantees the result can be solved.
+      if (!ms.length || R() < 0.3) {
+        ms = [];
+        for (let b = 0; b < jars.length; b++) if (jars[b].length) for (let a = 0; a < jars.length; a++) if (a !== b && jars[a].length < CAP) ms.push([b, a, 1]);
+      }
+      if (!ms.length) break;
+      let tot = 0; const w = ms.map(([b, a, k]) => { const A = jars[a]; let x = k === 1 ? 3 : 1; x *= !A.length ? 0.6 : topOf(A) === topOf(jars[b]) ? 0.3 : 3; tot += x; return x; });
+      let r = R() * tot, i = 0; while (i < w.length - 1 && r > w[i]) r -= w[i++];
+      const [b, a, k] = ms[i];
+      jars = jars.map(j => j.slice()); for (let t = 0; t < k; t++) jars[a].push(jars[b].pop());
+      last = [b, a];
+    }
+    if (!pick || isSolved(pick) || pick.some(isFull)) continue;
+    if (mixScore(pick) > Math.ceil(C * 4 * 0.2)) continue;
+    // shuffle jar order so colours are not where they started
+    const order = pick.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const jarsOut = order.map(i => pick[i]);
+    const sol = solve(jarsOut, 60000, 1) || solve(jarsOut, 150000, 1.6);   // shortest route first; a quick one if that runs long
+    if (!sol) continue;
+    const cand = { n, seed: base, attempt, colors: C, jars: jarsOut, par: sol.moves.length, solution: sol.moves, nodes: sol.nodes };
+    if (sol.moves.length >= spec.minLen) return cand;
+    if (!best || cand.par > best.par) best = cand;
+  }
+  return best;
+}
+// The seed a level is built from: ours by default, the recipe's seed mixed with the level number otherwise.
+function levelSeed(n){ return TUNE.seed ? (Math.imul(TUNE.seed >>> 0, 2246822519) ^ Math.imul(Math.max(1, n | 0), 2654435761)) >>> 0 : undefined; }
+// LOGIC END
+
+/* ---------- creator recipe (docs/recipe.md): null plays our original. The server validated it; we clamp again here
+   and only ever draw its text as text (textContent, fillText). */
+// RECIPE START
+const Recipe = (() => {
+  const str = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max).trim() : "";
+  const lines = (a, n = 12, max = 80) => Array.isArray(a) ? a.slice(0, 50).map(s => str(s, max)).filter(Boolean).slice(0, n) : [];
+  const col = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  const art = v => typeof v === "string" && /^\/art\/[a-z0-9][a-z0-9_-]{0,63}\.(webp|jpg|png)$/i.test(v) ? v : null;
+  const int = (v, lo, hi, d) => { const n = typeof v === "number" || typeof v === "string" ? Math.round(Number(v)) : NaN; return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  function clean(R){
+    if (!R || typeof R !== "object" || Array.isArray(R)) return null;
+    const h = obj(R.hero), r = obj(R.rival), p = obj(R.palette), w = obj(R.words), it = obj(R.items), t = str(R.title, 40);
+    const palette = {}; for (const k of ["sky", "ground", "accent"]) { const c = col(p[k]); if (c) palette[k] = c; }
+    const items = {}; for (const k of ["good", "bad", "collect"]) { const s = str(it[k], 20); if (s) items[k] = s; }
+    return { title: t.length >= 3 ? t : "", tagline: str(R.tagline, 80),
+      hero: { name: str(h.name, 24), art: art(h.art) }, rival: { name: str(r.name, 24), art: art(r.art) }, palette,
+      words: { start: str(w.start, 80), win: lines(w.win), lose: lines(w.lose), quips: lines(w.quips) }, items,
+      difficulty: int(R.difficulty, 1, 5, 3), seed: int(R.seed, 0, 2147483647, 0) };
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+  const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  // push c toward black or white (whichever is away from `bg`) until the pair reads at `ratio`
+  const readable = (c, bg, ratio = 4.5) => { let x = c; const to = lum(bg) > .18 ? "#000000" : "#ffffff"; for (let i = 0; i < 24 && contrast(x, bg) < ratio; i++) x = mix(x, to, .15); return x; };
+  const darkTo = (c, maxL) => { let x = c; for (let i = 0; i < 30 && lum(x) > maxL; i++) x = mix(x, "#000000", .12); return x; };
+  const lightTo = (c, minL) => { let x = c; for (let i = 0; i < 30 && lum(x) < minL; i++) x = mix(x, "#ffffff", .12); return x; };
+  const inkOn = bg => contrast("#1b1408", bg) >= contrast("#ffffff", bg) ? "#1b1408" : "#ffffff";
+  const pick = (a, i) => a[((i % a.length) + a.length) % a.length];
+  return { clean, mix, lum, contrast, readable, darkTo, lightTo, inkOn, pick, str };
+})();
+// What the game calls things and how it looks. theme(null) is our original, word for word. Gem colours never change.
+function theme(R){
+  const C = Recipe, P = R?.palette || {}, gems = R?.items?.collect || R?.items?.good || "gems";
+  const t = { recipe: !!R, title: R?.title || "Ali Baba's Treasure Sort", hud: R?.title || "Treasure Sort", tagline: R?.tagline || "", hero: R?.hero?.name || "Ali Baba",
+    art: R?.hero?.art || "/art/alibaba-480.webp", medal: R?.hero?.art || "/art/alibaba-96.webp", gems,
+    start: R?.words?.start || (R ? `Tap a jar, then tap another to pour. Sort the ${gems}: one kind per jar.` : "Tap a jar, then tap another to pour. Fill every jar with one kind of gem."),
+    banner: R ? "Sorted!" : "Open Sesame!", darkLine: R ? `Dark cave: hidden ${gems}` : "Dark cave: hidden gems",
+    win: R?.words?.win || [], lose: R?.words?.lose || [], quips: R?.words?.quips || [], d: R?.difficulty || 3, seed: R?.seed || 0,
+    bg0: "#0e0a12", bg1: "#22140f", bg2: "#2c1a0c", page: "#140d12", glow: "255,170,70", heap: null, door0: "#3a2c20", door1: "#6a5440",
+    accent: "#f2b33d", accentHi: "#ffd166", ink: "#1b1408" };
+  if (P.sky) { const s = C.darkTo(P.sky, .035); t.bg1 = s; t.bg0 = C.mix(s, "#000000", .55); t.bg2 = C.mix(s, "#000000", .2); t.page = C.mix(s, "#000000", .4); }
+  if (P.ground) { const gr = C.darkTo(P.ground, .2); t.heap = C.lightTo(gr, .08); t.door0 = C.mix(C.darkTo(gr, .05), "#000000", .3); t.door1 = C.darkTo(gr, .1); if (!P.sky) t.bg2 = C.mix(C.darkTo(gr, .03), "#000000", .3); }
+  if (P.accent) {
+    t.accent = C.readable(C.lightTo(P.accent, .2), t.bg0, 4.5); t.accentHi = C.mix(t.accent, "#ffffff", .3); t.ink = C.inkOn(t.accent);
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(t.accent.slice(i, i + 2), 16)); t.glow = `${r},${g},${b}`;
+  }
+  return t;
+}
+// Ali Baba's lines, with a recipe's own lines mixed in or in place of ours.
+function linesFor(t, base){
+  if (!t.recipe) return base;
+  const L = { ...base }, q = t.quips;
+  L.start = q.length ? q : ["Same kind in each jar.", "Sort it, then we go home."];
+  L.win = t.win.length ? t.win : q.length ? q : ["Every jar sealed.", "Tidy work.", "All sorted."];
+  L.combo = q.length ? [...base.combo.slice(0, 1), ...q] : ["Two at once! Show-off."];
+  L.stuck = [...base.stuck, ...t.lose];
+  L.dark = [`It's dark in here. ${t.gems.charAt(0).toUpperCase() + t.gems.slice(1)} show when they reach the top.`, "Torch is low. Uncover them one by one."];
+  return L;
+}
+function endTitle(t){ return t.recipe ? `${t.hero} sorts it!` : "Open Sesame!"; }
+function shareText(t, level){ return t.recipe ? `I sorted level ${level} of ${t.title}. Your turn:` : `I opened the cave on level ${level} of Ali Baba's Treasure Sort. Your turn:`; }
+// RECIPE END
+
+// ---------------------------------------------------------------- the game (browser only)
+(function(){
+const $ = id => document.getElementById(id);
+const cv = $("c"), F = Kit.fit(cv), X = F.ctx;
+const hud = Kit.hud("Treasure Sort");
+let TH = theme(null);
+const RID = Kit.recipeId;
+const key = k => RID && TH.recipe ? k + "_r_" + RID : k;     // a creator's game keeps its own progress and best
+const DEBUG = /debug/.test(location.search);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const easeIn = t => Math.pow(clamp(t, 0, 1), 3);
+const easeInOut = t => { t = clamp(t, 0, 1); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const backOut = t => { t = clamp(t, 0, 1); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pickOf = a => a[Math.floor(Math.random() * a.length)];
+
+const KINDS = [
+  { name: "Ruby",      c: "#e8173c", l: "#ff9aac", d: "#6a0314", shape: "hex" },
+  { name: "Emerald",   c: "#13b765", l: "#9bf7c6", d: "#044424", shape: "emerald" },
+  { name: "Sapphire",  c: "#2e6cff", l: "#a9c7ff", d: "#0a2470", shape: "diamond" },
+  { name: "Topaz",     c: "#ff8a1c", l: "#ffd79a", d: "#7a3200", shape: "tri" },
+  { name: "Amethyst",  c: "#a052ff", l: "#e0c2ff", d: "#3c0f72", shape: "heart" },
+  { name: "Pearl",     c: "#efe8dc", l: "#ffffff", d: "#9a8e7c", shape: "pearl" },
+  { name: "Gold coin", c: "#f4c13a", l: "#fff3b0", d: "#8a5c06", shape: "coin" },
+  { name: "Turquoise", c: "#1ccfc4", l: "#b2fff8", d: "#055d58", shape: "oval" },
+  { name: "Rose",      c: "#ff6db3", l: "#ffd0e8", d: "#85154e", shape: "star" },
+  { name: "Onyx",      c: "#3b4150", l: "#aab3c8", d: "#0c0e13", shape: "onyx" },
+  { name: "Jade",      c: "#94d64a", l: "#e6ffc0", d: "#335a0c", shape: "kite" },
+  { name: "Amber",     c: "#c0702e", l: "#ffc994", d: "#4e2406", shape: "drop" }
+];
+const POLY = {
+  hex: Array.from({ length: 6 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [Math.cos(a) * 1.02, Math.sin(a) * 1.02]; }),
+  oct: Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + i * Math.PI / 4; return [Math.cos(a) * .98, Math.sin(a) * .98]; }),
+  emerald: [[-.52, -.84], [.52, -.84], [.84, -.54], [.84, .54], [.52, .84], [-.52, .84], [-.84, .54], [-.84, -.54]],
+  diamond: [[-.98, -.28], [-.56, -.8], [.56, -.8], [.98, -.28], [0, .96]],
+  tri: [[0, -.92], [.98, .74], [-.98, .74]],
+  star: Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? .47 : 1.02; return [Math.cos(a) * R, Math.sin(a) * R + .08]; }),
+  kite: [[0, -1], [.8, -.08], [0, 1], [-.8, -.08]]
+};
+let LINES = {
+  win: [
+    "Forty thieves, zero order. Not anymore.",
+    "Tidy treasure is happy treasure.",
+    "Rubies with rubies. My mother would be proud.",
+    "I only came out here for firewood. Honest.",
+    "Sorted faster than a thief can sneeze.",
+    "Shh. Not a word to my brother.",
+    "One more haul and I need a second donkey.",
+    "Those thieves never labelled a single jar.",
+    "The door opens for tidy hands.",
+    "Every jar sealed. Every thief baffled.",
+    "Morgiana counts twice. You only needed once.",
+    "That sparkle is the sound of good order.",
+    "Pearls in a row. Like my excuses.",
+    "If anyone asks, we were never here."
+  ],
+  seal: ["Shiny!", "Sealed!", "One down!", "Lovely.", "Look at that glow.", "Into the jar you go.", "Nice and snug."],
+  start: ["Quick, before the thieves get back!", "Sort the loot, then we go home.", "Same kind in each jar. Easy... ish.", "The door only opens for tidy treasure.", "Mind the gold coins. They roll."],
+  dark: ["It's dark in here. Gems show when they reach the top.", "Torch is low. Uncover the gems one by one."],
+  stuck: ["Hmm, the jars are jammed. Try Undo.", "We're stuck. Undo, or grab a spare jar."],
+  undo: ["Let's pretend that never happened.", "Back it goes.", "Nobody saw that."],
+  extra: ["I keep a spare jar up my sleeve.", "One more jar, as a treat."],
+  combo: ["Two at once! Show-off.", "A double! The thieves will weep."],
+  sealed: ["That jar's sealed tight.", "Leave that one. It's done."],
+  noUndo: ["No undos left. Think, then pour."]
+};
+
+// ---------------------------------------------------------------- state
+let level = 1, L = null, jars = [], hid = [], par = 0, moves = 0, undos = 3, extraUsed = false, hist = [];
+let sel = -1, phase = "menu", T = 0, winT = 0, winPending = false, endShown = false, sealStreak = 0, bannerT = 9, dark = false, stuckShown = false;
+let vis = [], flights = [], parts = [], floats = [], shake = 0, lay = null;
+const isDark = n => n >= 8 && n % 3 === 2;
+
+// ---------------------------------------------------------------- layout
+function computeLayout(n){
+  const W = F.W, H = F.H, topY = 120, botY = H - 98;
+  const availW = Math.min(W - 16, 620), availH = Math.max(200, botY - topY);
+  let best = null;
+  for (let rows = 1; rows <= 5; rows++) {
+    const per = Math.ceil(n / rows), cw = availW / per, ch = availH / rows;
+    const s = Math.min(cw / 1.5, ch / 5.9, 66);
+    if (!best || s > best.s + .01) best = { rows, per, s, cw, ch };
+  }
+  const { rows, per, s, cw, ch } = best, p = s * .96, jw = s * 1.32, jh = 4 * p + s * .42, lift = s * 1.08;
+  const rowH = Math.min(ch, jh + lift + s * .7), y0 = topY + (availH - rowH * rows) / 2;
+  const rects = [];
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / per), c = i % per, inRow = Math.min(per, n - r * per), x0 = (W - inRow * cw) / 2;
+    const cx = x0 + c * cw, cy = y0 + r * rowH;
+    rects.push({ x: cx + (cw - jw) / 2, y: cy + rowH - jh - s * .35, hx: cx, hy: cy, hw: cw, hh: rowH });
+  }
+  return { s, p, jw, jh, lift, rects };
+}
+function relayout(snap){
+  lay = computeLayout(jars.length); buildGems(lay.s);
+  jars.forEach((_, i) => { const v = vis[i] || (vis[i] = newVis()), r = lay.rects[i]; v.tx = r.x; v.ty = r.y; if (snap) { v.x = r.x; v.y = r.y; } });
+}
+const newVis = () => ({ x: 0, y: -400, tx: 0, ty: 0, vy: 0, lift: 0, lv: 0, shake: 0, lid: 1, lidOn: false, sc: 1, delay: 0, squash: [0, 0, 0, 0], hop: 0, glow: 0 });
+
+// ---------------------------------------------------------------- gem art (pre-rendered per size)
+let gemImg = [], mysteryImg = null, gemSize = 0;
+function shapePath(g, sh, r){
+  g.beginPath();
+  if (POLY[sh]) { POLY[sh].forEach(([x, y], i) => i ? g.lineTo(x * r, y * r) : g.moveTo(x * r, y * r)); g.closePath(); return; }
+  if (sh === "heart") { g.moveTo(0, .9 * r); g.bezierCurveTo(-1.3 * r, .02 * r, -.78 * r, -1.08 * r, 0, -.42 * r); g.bezierCurveTo(.78 * r, -1.08 * r, 1.3 * r, .02 * r, 0, .9 * r); g.closePath(); }
+  else if (sh === "pearl") g.arc(0, 0, .86 * r, 0, TAU);
+  else if (sh === "coin") g.arc(0, 0, .93 * r, 0, TAU);
+  else if (sh === "oval") g.ellipse(0, 0, 1 * r, .72 * r, 0, 0, TAU);
+  else if (sh === "onyx") { const a = .8 * r, q = .3 * r; g.moveTo(-a + q, -a); g.arcTo(a, -a, a, a, q); g.arcTo(a, a, -a, a, q); g.arcTo(-a, a, -a, -a, q); g.arcTo(-a, -a, a, -a, q); g.closePath(); }
+  else if (sh === "drop") { g.moveTo(0, -1 * r); g.bezierCurveTo(.3 * r, -.55 * r, .82 * r, -.15 * r, .82 * r, .16 * r); g.arc(0, .16 * r, .82 * r, 0, Math.PI); g.bezierCurveTo(-.82 * r, -.15 * r, -.3 * r, -.55 * r, 0, -1 * r); g.closePath(); }
+}
+function renderGem(k, s){
+  const K = KINDS[k], box = s * 1.2, c = document.createElement("canvas"), dpr = F.dpr;
+  c.width = c.height = Math.ceil(box * dpr); const g = c.getContext("2d"); g.scale(dpr, dpr); g.translate(box / 2, box / 2);
+  const r = s * .45, sh = K.shape;
+  g.save(); g.translate(0, r * .14); shapePath(g, sh, r * 1.02); g.fillStyle = "rgba(0,0,0,.4)"; g.fill(); g.restore();
+  const gr = g.createRadialGradient(-r * .35, -r * .42, r * .05, 0, 0, r * 1.25);
+  gr.addColorStop(0, K.l); gr.addColorStop(.42, K.c); gr.addColorStop(1, K.d);
+  shapePath(g, sh, r); g.fillStyle = gr; g.fill();
+  g.save(); shapePath(g, sh, r); g.clip();
+  g.lineWidth = Math.max(.8, r * .05);
+  if (POLY[sh]) {
+    const v = POLY[sh], inner = v.map(([x, y]) => [x * .52, y * .52 - .06]);
+    for (let i = 0; i < v.length; i++) {
+      const j = (i + 1) % v.length;
+      g.beginPath(); g.moveTo(v[i][0] * r, v[i][1] * r); g.lineTo(v[j][0] * r, v[j][1] * r); g.lineTo(inner[j][0] * r, inner[j][1] * r); g.lineTo(inner[i][0] * r, inner[i][1] * r); g.closePath();
+      g.fillStyle = i % 2 ? "rgba(255,255,255,.13)" : "rgba(0,0,0,.16)"; g.fill();
+    }
+    g.beginPath(); inner.forEach(([x, y], i) => i ? g.lineTo(x * r, y * r) : g.moveTo(x * r, y * r)); g.closePath();
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.stroke();
+    g.fillStyle = "rgba(255,255,255,.08)"; g.fill();
+  } else if (sh === "coin") {
+    g.strokeStyle = K.d; g.lineWidth = r * .09; g.beginPath(); g.arc(0, 0, .72 * r, 0, TAU); g.stroke();
+    g.fillStyle = "rgba(120,70,0,.55)"; g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, R = (i % 2 ? .2 : .48) * r; i ? g.lineTo(Math.cos(a) * R, Math.sin(a) * R) : g.moveTo(Math.cos(a) * R, Math.sin(a) * R); }
+    g.closePath(); g.fill();
+  } else if (sh === "pearl") {
+    const sg = g.createRadialGradient(r * .25, r * .35, 0, r * .25, r * .35, r * .8); sg.addColorStop(0, "rgba(255,190,220,.45)"); sg.addColorStop(1, "rgba(255,190,220,0)");
+    g.fillStyle = sg; g.fillRect(-r, -r, 2 * r, 2 * r);
+  } else if (sh === "onyx") {
+    g.fillStyle = "rgba(235,240,255,.55)"; g.beginPath(); g.moveTo(-r, -.1 * r); g.quadraticCurveTo(0, -.35 * r, r, -.1 * r); g.lineTo(r, .08 * r); g.quadraticCurveTo(0, -.17 * r, -r, .08 * r); g.closePath(); g.fill();
+  } else {
+    g.fillStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.ellipse(0, r * .1, r * .55, r * .4, 0, 0, TAU); g.fill();
+  }
+  g.restore();
+  shapePath(g, sh, r); g.lineWidth = Math.max(1, r * .07); g.strokeStyle = sh === "onyx" ? "#aab3c8" : K.d; g.stroke();
+  g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.ellipse(-r * .34, -r * .42, r * .2, r * .1, -.6, 0, TAU); g.fill();
+  g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(r * .3, -r * .22, r * .05, 0, TAU); g.fill();
+  return c;
+}
+function renderMystery(s){
+  const box = s * 1.2, c = document.createElement("canvas"), dpr = F.dpr;
+  c.width = c.height = Math.ceil(box * dpr); const g = c.getContext("2d"); g.scale(dpr, dpr); g.translate(box / 2, box / 2);
+  const r = s * .45, gr = g.createRadialGradient(-r * .3, -r * .3, 0, 0, 0, r);
+  gr.addColorStop(0, "#5a4a66"); gr.addColorStop(1, "#1c1422");
+  g.beginPath(); g.arc(0, 0, r * .9, 0, TAU); g.fillStyle = gr; g.fill(); g.lineWidth = r * .08; g.strokeStyle = "#8a6a32"; g.stroke();
+  g.fillStyle = "#f2b33d"; g.font = `900 ${Math.round(r * 1.1)}px ui-serif,Georgia,serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", 0, r * .06);
+  return c;
+}
+function buildGems(s){
+  if (Math.abs(s - gemSize) < .5 && gemImg.length) return;
+  gemSize = s; gemImg = KINDS.map((_, k) => renderGem(k, s)); mysteryImg = renderMystery(s);
+}
+function drawGem(k, x, y, s, scaleX = 1, scaleY = 1, alpha = 1, hidden = false){
+  const box = s * 1.2, img = hidden ? mysteryImg : gemImg[k];
+  if (!img) return;
+  X.save(); X.globalAlpha = alpha; X.translate(x, y); X.scale(scaleX, scaleY); X.drawImage(img, -box / 2, -box / 2, box, box); X.restore();
+}
+
+// ---------------------------------------------------------------- background (cave)
+let bg = null;
+function buildBg(){
+  const W = F.W, H = F.H, c = document.createElement("canvas"); c.width = W * F.dpr; c.height = H * F.dpr;
+  const g = c.getContext("2d"); g.scale(F.dpr, F.dpr);
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, TH.bg0); gr.addColorStop(.45, TH.bg1); gr.addColorStop(1, TH.bg2);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const R = rng(77);
+  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${90 + R() * 40},${60 + R() * 30},${40 + R() * 20},${.03 + R() * .05})`; g.beginPath(); g.ellipse(R() * W, R() * H, 20 + R() * 90, 14 + R() * 60, R() * 3, 0, TAU); g.fill(); }
+  const glow = g.createRadialGradient(W / 2, H * .42, 10, W / 2, H * .42, Math.max(W, H) * .6);
+  glow.addColorStop(0, `rgba(${TH.glow},.16)`); glow.addColorStop(1, `rgba(${TH.glow},0)`); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#07050a";                                   // stalactites
+  for (let x = -10; x < W + 20; x += 14 + R() * 26) { const w = 16 + R() * 30, h = 18 + R() * 60; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.quadraticCurveTo(x + w * .55, h * .6, x + w * .45, h); g.quadraticCurveTo(x + w * .3, h * .5, x, 0); g.fill(); }
+  for (let i = 0; i < 220; i++) {                            // treasure heap along the floor
+    const x = R() * W, y = H - R() * R() * 70, rr = 4 + R() * 7;
+    if (R() < .8) { const a = R(), b = R(), c = R(); g.fillStyle = TH.heap ? Recipe.mix(TH.heap, b < .5 ? "#000000" : "#ffffff", a * .3 + c * .25) : `hsl(${40 + a * 10},${80 + b * 15}%,${40 + c * 25}%)`; }
+    else g.fillStyle = pickOfR(R, ["#c0283c", "#1a9a5a", "#2e5cd0", "#8a3ad0"]);
+    g.beginPath(); g.ellipse(x, y, rr, rr * .55, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(255,240,180,.35)"; g.beginPath(); g.ellipse(x - rr * .3, y - rr * .2, rr * .35, rr * .15, 0, 0, TAU); g.fill();
+  }
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  bg = c;
+}
+const pickOfR = (R, a) => a[Math.floor(R() * a.length)];
+const motes = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(.004, .016), p: rnd(0, TAU), r: rnd(.8, 2.2) }));
+function drawTorch(x, y, s){
+  const f = .8 + .2 * Math.sin(T * 13 + x) * Math.sin(T * 7.3 + y);
+  const g = X.createRadialGradient(x, y, 2, x, y, 160 * f);
+  g.addColorStop(0, `rgba(255,170,60,${.32 * f})`); g.addColorStop(1, "rgba(255,140,40,0)");
+  X.fillStyle = g; X.fillRect(x - 170, y - 170, 340, 340);
+  X.fillStyle = "#3a2414"; X.fillRect(x - 3 * s, y + 6 * s, 6 * s, 26 * s);
+  X.save(); X.translate(x, y + 6 * s); X.scale(s * (1 + .08 * Math.sin(T * 17)), s * f);
+  X.fillStyle = "#ff7a1a"; X.beginPath(); X.moveTo(0, -24); X.quadraticCurveTo(12, -6, 8, 2); X.quadraticCurveTo(0, 8, -8, 2); X.quadraticCurveTo(-12, -6, 0, -24); X.fill();
+  X.fillStyle = "#ffd36b"; X.beginPath(); X.moveTo(0, -14); X.quadraticCurveTo(6, -3, 4, 2); X.quadraticCurveTo(0, 5, -4, 2); X.quadraticCurveTo(-6, -3, 0, -14); X.fill();
+  X.restore();
+}
+
+// ---------------------------------------------------------------- particles and text
+function burst(x, y, color, n, power = 1, kind = "spark"){
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, TAU), v = rnd(60, 260) * power;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (kind === "coin" ? 220 * power : 40), life: 0, max: rnd(.5, 1.1) * (kind === "coin" ? 2 : 1), color, r: rnd(2, 5) * (kind === "coin" ? 1.8 : 1), kind, rot: rnd(0, TAU), vr: rnd(-12, 12) });
+  }
+}
+function ring(x, y, color, r0 = 10, r1 = 90){ parts.push({ x, y, vx: 0, vy: 0, life: 0, max: .45, color, r0, r1, kind: "ring" }); }
+function floatText(x, y, text, color = "#ffd166", size = 22){ floats.push({ x, y, text, color, size, t: 0 }); }
+function stepParts(dt){
+  for (const p of parts) {
+    p.life += dt; if (p.kind === "ring") continue;
+    p.vy += (p.kind === "coin" ? 900 : 260) * dt; p.vx *= Math.pow(.25, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    if (p.kind === "coin" && p.y > F.H - 20 && p.vy > 0) { p.y = F.H - 20; p.vy *= -.35; p.vx *= .6; }
+  }
+  parts = parts.filter(p => p.life < p.max);
+  for (const f of floats) f.t += dt; floats = floats.filter(f => f.t < 1.1);
+}
+function drawParts(){
+  X.save(); X.globalCompositeOperation = "lighter";
+  for (const p of parts) {
+    const k = 1 - p.life / p.max;
+    if (p.kind === "ring") { const t = p.life / p.max; X.strokeStyle = p.color; X.globalAlpha = 1 - t; X.lineWidth = 4 * (1 - t) + 1; X.beginPath(); X.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * easeOut(t), 0, TAU); X.stroke(); continue; }
+    if (p.kind === "spark") {
+      X.globalAlpha = k; X.fillStyle = p.color; const r = p.r * (.5 + k);
+      X.beginPath(); X.moveTo(p.x, p.y - r * 2); X.lineTo(p.x + r * .5, p.y - r * .5); X.lineTo(p.x + r * 2, p.y); X.lineTo(p.x + r * .5, p.y + r * .5); X.lineTo(p.x, p.y + r * 2); X.lineTo(p.x - r * .5, p.y + r * .5); X.lineTo(p.x - r * 2, p.y); X.lineTo(p.x - r * .5, p.y - r * .5); X.closePath(); X.fill();
+    }
+  }
+  X.restore();
+  for (const p of parts) if (p.kind === "coin") {
+    const k = 1 - p.life / p.max; X.save(); X.globalAlpha = Math.min(1, k * 3); X.translate(p.x, p.y); X.scale(Math.cos(p.rot), 1);
+    X.fillStyle = "#f4c13a"; X.beginPath(); X.arc(0, 0, p.r, 0, TAU); X.fill(); X.strokeStyle = "#8a5c06"; X.lineWidth = 1.2; X.stroke();
+    X.fillStyle = "#fff3b0"; X.beginPath(); X.arc(-p.r * .3, -p.r * .3, p.r * .3, 0, TAU); X.fill(); X.restore();
+  }
+  for (const f of floats) {
+    const t = f.t / 1.1, sc = backOut(Math.min(1, f.t / .25));
+    X.save(); X.globalAlpha = 1 - easeIn(t); X.translate(f.x, f.y - 50 * easeOut(t)); X.scale(sc, sc);
+    X.font = `900 ${f.size}px ui-serif,Georgia,serif`; X.textAlign = "center"; X.textBaseline = "middle";
+    X.lineWidth = 5; X.strokeStyle = "rgba(30,15,5,.85)"; X.strokeText(f.text, 0, 0); X.fillStyle = f.color; X.fillText(f.text, 0, 0); X.restore();
+  }
+}
+
+// ---------------------------------------------------------------- Ali Baba speaks
+let sayTimer = 0, lastSay = -9;
+function say(kind, force){
+  const pool = LINES[kind] || [kind]; if (!force && T - lastSay < 1.6) return; lastSay = T;
+  const b = $("say"); b.textContent = pickOf(pool); b.classList.add("on");
+  const f = $("aliFace"); f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop");
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => b.classList.remove("on"), 2600);
+}
+
+// ---------------------------------------------------------------- geometry of a jar
+function slotXY(i, slot){
+  const v = vis[i], s = lay.s;
+  return { x: v.x + lay.jw / 2, y: v.y + lay.jh - s * .2 - lay.p * (slot + .5) };
+}
+function liftedXY(i, slot){
+  const q = slotXY(i, slot), v = vis[i], J = jars[i];
+  const run = runLen(J), inRun = slot >= J.length - run;
+  if (inRun) q.y -= lay.lift * v.lift + Math.sin(T * 7 + i) * lay.s * .04 * clamp(v.lift, 0, 1);
+  return q;
+}
+
+// ---------------------------------------------------------------- level flow
+function startLevel(n){
+  level = Math.max(1, n | 0);
+  const g = generateLevel(level, levelSeed(level));
+  jars = g.jars.map(j => j.slice()); par = g.par; moves = 0; undos = 3; extraUsed = false; hist = []; sel = -1;
+  dark = isDark(level);
+  hid = jars.map(j => j.map((_, i) => dark && i < j.length - 1));
+  flights = []; parts = []; floats = []; winPending = false; endShown = false; winT = 0; sealStreak = 0; stuckShown = false;
+  vis = jars.map((_, i) => { const v = newVis(); v.delay = i * .045; return v; });
+  relayout(false);
+  vis.forEach(v => { v.x = v.tx; v.y = v.ty - F.H * .7 - Math.random() * 80; v.vy = 0; });
+  phase = "play"; bannerT = 0;
+  document.querySelector(".k-ov")?.remove();
+  $("start").hidden = true; $("medal").hidden = false; $("stats").hidden = false; $("bar").hidden = false;
+  hud.set("Level " + level);
+  Kit.count("start");
+  Kit.sfx("whoosh");
+  setTimeout(() => say(dark ? "dark" : "start", true), 450);
+  updateUI();
+}
+function updateUI(){
+  $("stats").innerHTML = `Moves <b>${moves}</b><br><span class="par">Par ${par}</span>`;
+  $("nUndo").textContent = undos; $("bUndo").classList.toggle("off", undos <= 0 || !hist.length);
+  $("nJar").textContent = extraUsed ? 0 : 1; $("bJar").classList.toggle("off", extraUsed);
+}
+function starsFor(){
+  let s = moves <= par + 2 ? 3 : moves <= Math.ceil(par * 1.3) + 3 ? 2 : 1;
+  if (extraUsed) s = Math.min(s, 2);
+  return s;
+}
+function finishFlights(){
+  for (const f of flights) if (!f.done) land(f, true);
+  flights = [];
+}
+function land(f, quiet){
+  f.done = true;
+  const v = vis[f.jar]; v.squash[f.slot] = 1;
+  if (!quiet) { Kit.sfx("pop", 1 + f.slot * .14 + f.idx * .05); const q = slotXY(f.jar, f.slot); burst(q.x, q.y, KINDS[f.kind].l, 3, .4); }
+  if (f.last) {
+    if (isFull(jars[f.jar]) && !v.lidOn) seal(f.jar);
+    if (!quiet) Kit.buzz(8);
+  }
+}
+function seal(i){ const v = vis[i]; v.lidOn = true; v.lid = 0; v.glow = 1; }   // the lid drops; sealFx fires as it lands
+function sealFx(i){
+  const v = vis[i], c = KINDS[jars[i][0]], cx = v.x + lay.jw / 2, cy = v.y + lay.jh * .5;
+  burst(cx, v.y, "#ffd166", 16, .9); burst(cx, cy, c.l, 18, 1.1); ring(cx, cy, c.l, lay.s * .3, lay.s * 2.4);
+  Kit.sfx("perfect", 1 + Math.min(4, sealStreak) * .06); Kit.buzz(25); shake = Math.max(shake, 4); v.hop = 1;
+  floatText(cx, v.y - lay.s * .4, sealStreak > 1 ? `Combo x${sealStreak}!` : c.name + "!", sealStreak > 1 ? "#7dffa8" : "#ffd166", Math.round(lay.s * .55 + 6));
+  if (sealStreak > 1) { Kit.sfx("combo", 1 + sealStreak * .08); say("combo", true); } else say("seal");
+}
+function pour(a, b){
+  const k = canMove(jars, a, b); if (!k) return false;
+  hist.push({ jars: jars.map(j => j.slice()), hid: hid.map(h => h.slice()), moves });
+  const from = jars[a], startSlot = jars[b].length, wasFull = jars.filter(isFull).length;
+  for (let g = 0; g < k; g++) {
+    const slot = from.length - 1 - g, p0 = liftedXY(a, slot);
+    flights.push({ kind: from[slot], x0: p0.x, y0: p0.y, jar: b, slot: startSlot + g, t: -g * .065, dur: .34, idx: g, last: g === k - 1, done: false, hidden: hid[a][slot] });
+  }
+  for (let g = 0; g < k; g++) { jars[b].push(jars[a].pop()); hid[a].pop(); hid[b].push(false); }
+  revealTops();
+  moves++; sel = -1; vis[a].lift = 0; vis[a].lv = 0;
+  const sealedNow = jars.filter(isFull).length > wasFull;
+  sealStreak = sealedNow ? sealStreak + 1 : 0;
+  Kit.sfx("tap", 1.35);
+  if (isSolved(jars)) winPending = true;
+  else checkStuck();
+  updateUI();
+  return true;
+}
+function revealTops(){
+  jars.forEach((j, i) => { const t = j.length - 1; if (t >= 0 && hid[i][t]) { hid[i][t] = false; vis[i].squash[t] = 1; const q = slotXY(i, t); burst(q.x, q.y, KINDS[j[t]].l, 8, .6); Kit.sfx("coin", 1.2); } });
+}
+function anyMove(){ for (let a = 0; a < jars.length; a++) for (let b = 0; b < jars.length; b++) if (canMove(jars, a, b)) return true; return false; }
+function checkStuck(){
+  if (!anyMove()) { stuckShown = true; setTimeout(() => { if (phase === "play" && !anyMove()) { say("stuck", true); for (const id of ["bUndo", "bJar"]) { const e = $(id); e.classList.remove("pulse"); void e.offsetWidth; e.classList.add("pulse"); } } }, 500); }
+}
+function badJar(i, msg){
+  vis[i].shake = 1; Kit.sfx("bad"); Kit.buzz(30);
+  if (msg) say(msg);
+}
+function tapJar(i){
+  if (phase !== "play" || i < 0 || i >= jars.length) return;
+  finishFlights();
+  if (sel < 0) {
+    if (!jars[i].length) { vis[i].shake = .5; Kit.sfx("tap", .7); return; }
+    if (isFull(jars[i])) { badJar(i, "sealed"); return; }
+    sel = i; vis[i].lv = 9; Kit.sfx("tap", 1.15); Kit.buzz(6);
+  } else if (sel === i) { sel = -1; Kit.sfx("tap", .85); }
+  else if (!pour(sel, i)) { badJar(i); sel = -1; }
+}
+function undo(){
+  if (phase !== "play") return;
+  if (!hist.length) { Kit.sfx("tap", .7); return; }
+  if (undos <= 0) { Kit.sfx("bad"); say("noUndo", true); return; }
+  finishFlights();
+  const h = hist.pop(); jars = h.jars; hid = h.hid; moves = h.moves; undos--; sel = -1; winPending = false; sealStreak = 0;
+  vis.forEach((v, i) => { v.lidOn = isFull(jars[i]); v.lid = 1; v.lift = 0; v.lv = 0; v.hop = .6; });
+  Kit.sfx("whoosh"); say("undo"); updateUI();
+}
+async function extraJar(){
+  if (phase !== "play") return;
+  if (extraUsed) { Kit.sfx("bad"); return; }
+  extraUsed = true; updateUI();
+  await Kit.breakpoint("continue");
+  if (phase !== "play") return;
+  finishFlights();
+  jars.push([]); hid.push([]); for (const h of hist) { h.jars.push([]); h.hid.push([]); }
+  const v = newVis(); vis.push(v); relayout(false); v.x = v.tx; v.y = v.ty; v.sc = 0;
+  Kit.sfx("whoosh"); Kit.sfx("good"); say("extra", true);
+  burst(v.x + lay.jw / 2, v.y + lay.jh / 2, "#ffd166", 20, .9);
+  updateUI();
+}
+function restart(){
+  if (phase !== "play") return;
+  Kit.count("over"); startLevel(level);
+}
+function startWin(){
+  phase = "win"; winT = 0; sel = -1;
+  Kit.count("level");
+  const best = Kit.best(level, key("best"));
+  Kit.set(key("level"), level + 1);
+  const stars = starsFor(), solved = level;
+  const line = pickOf(LINES.win);
+  startWin.payload = { best, stars, solved, line };
+}
+function showEnd(){
+  $("bar").hidden = true; $("stats").hidden = true;
+  const { best, stars, solved, line } = startWin.payload;
+  Kit.end({
+    title: endTitle(TH),
+    big: "★".repeat(stars) + "☆".repeat(3 - stars),
+    face: TH.art,
+    sub: `"${line}" Level ${solved} in ${moves} moves (par ${par}).${stars < 3 ? (extraUsed ? " Skip the extra jar for 3 stars." : ` ${par + 2} or fewer for 3 stars.`) : ""}`,
+    best: { best: best.best, isNew: best.isNew, label: TH.recipe ? "Best level" : "Deepest cave" },
+    primary: { label: "Next level", fn: () => startLevel(solved + 1) },
+    retry: () => startLevel(solved),
+    shareText: shareText(TH, solved),
+    ...(RID && TH.recipe ? { shareUrl: location.origin + "/play/sort.html?r=" + RID } : {})
+  });
+}
+
+// ---------------------------------------------------------------- simulation
+function step(dt){
+  T += dt;
+  for (const p of motes) { p.y -= p.v * dt; p.x += Math.sin(T * .6 + p.p) * .0006; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } }
+  if (phase === "menu") return;
+  bannerT += dt; shake *= Math.pow(.02, dt);
+  vis.forEach((v, i) => {
+    if (v.delay > 0) { v.delay -= dt; return; }
+    // drop-in and relayout: a springy fall into place
+    v.x += (v.tx - v.x) * Math.min(1, dt * 14);
+    if (v.y < v.ty || Math.abs(v.vy) > 1 || Math.abs(v.ty - v.y) > .5) {
+      v.vy += (v.ty - v.y) * 260 * dt; v.vy *= Math.pow(.004, dt); v.y += v.vy * dt;
+      if (v.y > v.ty + 1 && v.vy > 400 && !v.landed) { v.landed = true; Kit.sfx("land", 1.4 + i * .03); }
+    }
+    const target = sel === i ? 1 : 0;                      // lift spring with a little overshoot
+    v.lv += ((target - v.lift) * 420 - v.lv * 24) * dt; v.lift += v.lv * dt;
+    if (target === 0 && v.lift < 0) { v.lift = 0; v.lv = 0; }
+    v.shake = Math.max(0, v.shake - dt * 2.6); v.sc += (1 - v.sc) * Math.min(1, dt * 10); v.hop = Math.max(0, v.hop - dt * 2.2); v.glow = Math.max(0, v.glow - dt * .8);
+    for (let s = 0; s < 4; s++) v.squash[s] = Math.max(0, v.squash[s] - dt * 5);
+    if (v.lidOn && v.lid < 1) { const was = v.lid; v.lid = Math.min(1, v.lid + dt / .3); if (was < .72 && v.lid >= .72) sealFx(i); }
+  });
+  for (const f of flights) { if (f.done) continue; f.t += dt; if (f.t >= f.dur) land(f, false); }
+  flights = flights.filter(f => !f.done);
+  stepParts(dt);
+  if (phase === "play" && winPending && !flights.length && vis.every(v => v.lid >= 1)) { winT = -.35; startWin(); }
+  if (phase === "win") {
+    const w0 = winT; winT += dt;
+    const at = x => w0 < x && winT >= x;
+    if (at(0)) vis.forEach(v => { v.hop = 1; });
+    if (at(.45)) { Kit.sfx("land", .55); Kit.buzz(40); shake = 12; burst(F.W / 2, F.H * .5, "#c9a27a", 26, .8); }
+    if (at(.6)) Kit.sfx("coin", .9);
+    if (at(1.25)) { Kit.sfx("whoosh"); Kit.sfx("win"); burst(F.W / 2, F.H * .45, "#ffd166", 40, 1.6); burst(F.W / 2, F.H * .45, "#f4c13a", 46, 1.4, "coin"); ring(F.W / 2, F.H * .45, "#ffd166", 20, Math.max(F.W, F.H) * .7); Kit.buzz(30); }
+    if (at(1.5) || at(1.75)) { Kit.sfx("coin", rnd(1, 1.4)); burst(rnd(F.W * .2, F.W * .8), F.H * .35, "#f4c13a", 14, 1, "coin"); }
+    if (at(2.35) && !endShown) { endShown = true; showEnd(); }
+  }
+}
+
+// ---------------------------------------------------------------- drawing
+function jarPath(x, y, w, h){
+  const r = w * .34;
+  X.beginPath(); X.moveTo(x, y); X.lineTo(x, y + h - r); X.quadraticCurveTo(x, y + h, x + r, y + h); X.lineTo(x + w - r, y + h); X.quadraticCurveTo(x + w, y + h, x + w, y + h - r); X.lineTo(x + w, y);
+}
+function drawJar(i){
+  const v = vis[i], J = jars[i], s = lay.s, w = lay.jw, h = lay.jh;
+  const sx = v.shake > 0 ? Math.sin(v.shake * 34) * s * .16 * v.shake : 0;
+  const hopY = -Math.sin(v.hop * Math.PI) * s * .25;
+  const x = v.x + sx, y = v.y + hopY;
+  X.save();
+  if (v.sc !== 1) { X.translate(x + w / 2, y + h); X.scale(v.sc, v.sc); X.translate(-(x + w / 2), -(y + h)); }
+  const full = isFull(J), selected = sel === i;
+  // glow under selected or freshly sealed jars
+  if (selected || v.glow > 0 || (full && v.lidOn)) {
+    const col = full ? KINDS[J[0]].c : TH.accentHi, a = selected ? .45 : full ? .22 + v.glow * .5 : 0;
+    const g = X.createRadialGradient(x + w / 2, y + h * .6, 2, x + w / 2, y + h * .6, h * .8);
+    g.addColorStop(0, hexA(col, a)); g.addColorStop(1, hexA(col, 0)); X.fillStyle = g; X.fillRect(x - h, y - h * .4, w + 2 * h, h * 1.9);
+  }
+  // shadow
+  X.fillStyle = "rgba(0,0,0,.35)"; X.beginPath(); X.ellipse(x + w / 2, y + h + s * .08, w * .55, s * .14, 0, 0, TAU); X.fill();
+  // glass back
+  jarPath(x, y, w, h);
+  const gg = X.createLinearGradient(x, 0, x + w, 0); gg.addColorStop(0, "rgba(255,235,200,.16)"); gg.addColorStop(.5, "rgba(255,235,200,.05)"); gg.addColorStop(1, "rgba(255,235,200,.12)");
+  X.fillStyle = gg; X.fill();
+  if (full) { X.fillStyle = hexA(KINDS[J[0]].c, .16); X.fill(); }
+  // gems
+  const inFlight = new Set(flights.filter(f => f.jar === i).map(f => f.slot));
+  for (let sl = 0; sl < J.length; sl++) {
+    if (inFlight.has(sl)) continue;
+    const q = liftedXY(i, sl), sq = v.squash[sl];
+    drawGem(J[sl], q.x + sx, q.y + hopY, s, 1 + sq * .16, 1 - sq * .14, 1, hid[i][sl]);
+  }
+  // glass front: outline and shine
+  jarPath(x, y, w, h); X.lineWidth = Math.max(1.5, s * .05); X.strokeStyle = selected ? "rgba(255,214,120,.95)" : "rgba(255,225,170,.5)"; X.stroke();
+  X.fillStyle = "rgba(255,255,255,.14)"; X.beginPath(); X.roundRect ? X.roundRect(x + w * .12, y + s * .3, w * .1, h * .7, w * .05) : X.rect(x + w * .12, y + s * .3, w * .1, h * .7); X.fill();
+  // brass rim
+  const rimH = s * .2, rg = X.createLinearGradient(0, y - rimH / 2, 0, y + rimH / 2);
+  rg.addColorStop(0, "#ffe08a"); rg.addColorStop(.5, "#c98a22"); rg.addColorStop(1, "#7a4a0c");
+  X.fillStyle = rg; rr(x - s * .08, y - rimH / 2, w + s * .16, rimH, rimH / 2); X.fill();
+  // lid once sealed: drops in with a bounce
+  if (v.lidOn) {
+    const t = v.lid, drop = t < .72 ? -s * 2.2 * (1 - easeIn(t / .72)) : -Math.sin((t - .72) / .28 * Math.PI) * s * .12;
+    const ly = y - rimH / 2 + drop, cx = x + w / 2;
+    const lg = X.createLinearGradient(0, ly - s * .5, 0, ly); lg.addColorStop(0, "#fff0b0"); lg.addColorStop(.5, "#e0a030"); lg.addColorStop(1, "#8a5410");
+    X.fillStyle = lg; X.beginPath(); X.ellipse(cx, ly, w * .56, s * .42, 0, Math.PI, TAU); X.closePath(); X.fill();
+    X.strokeStyle = "#6a3e08"; X.lineWidth = 1.2; X.stroke();
+    X.fillStyle = "#ffe08a"; X.beginPath(); X.arc(cx, ly - s * .46, s * .12, 0, TAU); X.fill();
+    drawGem(J[0], cx, ly - s * .2, s * .36);
+  }
+  X.restore();
+}
+function rr(x, y, w, h, r){ X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
+function hexA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${clamp(a, 0, 1)})`; }
+function drawFlights(){
+  for (const f of flights) {
+    if (f.done) continue;
+    const t = easeInOut(f.t / f.dur), end = slotXY(f.jar, f.slot);
+    if (f.t < 0) { drawGem(f.kind, f.x0, f.y0, lay.s, 1, 1, 1, f.hidden); continue; }
+    const cy = Math.min(f.y0, end.y) - lay.s * 1.6 - Math.abs(end.x - f.x0) * .12;
+    const x = (1 - t) * (1 - t) * f.x0 + 2 * (1 - t) * t * ((f.x0 + end.x) / 2) + t * t * end.x;
+    const y = (1 - t) * (1 - t) * f.y0 + 2 * (1 - t) * t * cy + t * t * end.y;
+    const spin = Math.sin(t * Math.PI) * .25;
+    X.save(); X.translate(x, y); X.rotate(spin * (end.x > f.x0 ? 1 : -1)); drawGem(f.kind, 0, 0, lay.s * (1 + .12 * Math.sin(t * Math.PI))); X.restore();
+    if (Math.random() < .5) parts.push({ x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: rnd(-20, 20), vy: rnd(-10, 30), life: 0, max: .35, color: KINDS[f.kind].l, r: rnd(1.2, 2.4), kind: "spark", rot: 0, vr: 0 });
+  }
+}
+function drawDoors(open, glowA){
+  const W = F.W, H = F.H, half = W / 2, off = open * (half + 20);
+  if (glowA > 0) {
+    X.save(); X.globalAlpha = glowA;
+    const g = X.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, Math.max(W, H) * .7);
+    g.addColorStop(0, "rgba(255,236,160,.95)"); g.addColorStop(.35, "rgba(255,190,70,.55)"); g.addColorStop(1, "rgba(255,150,40,0)");
+    X.fillStyle = g; X.fillRect(0, 0, W, H);
+    X.translate(W / 2, H * .45); X.rotate(T * .25); X.fillStyle = "rgba(255,230,150,.22)";
+    for (let i = 0; i < 12; i++) { X.rotate(TAU / 12); X.beginPath(); X.moveTo(0, 0); X.lineTo(-40, -Math.max(W, H)); X.lineTo(40, -Math.max(W, H)); X.closePath(); X.fill(); }
+    X.restore();
+  }
+  if (open >= 1) return;
+  for (const side of [-1, 1]) {
+    X.save();
+    const x0 = side < 0 ? -off : half + off;
+    X.translate(x0, 0);
+    const g = X.createLinearGradient(0, 0, half, 0);
+    g.addColorStop(0, side < 0 ? TH.door0 : TH.door1); g.addColorStop(1, side < 0 ? TH.door1 : TH.door0);
+    X.fillStyle = g;
+    X.beginPath();
+    const edge = side < 0 ? half : 0;
+    X.moveTo(side < 0 ? 0 : half, 0); X.lineTo(edge, 0);
+    for (let y = 0; y <= H; y += 26) X.lineTo(edge + Math.sin(y * .7) * 5, y);
+    X.lineTo(side < 0 ? 0 : half, H); X.closePath(); X.fill();
+    X.strokeStyle = "rgba(0,0,0,.32)"; X.lineWidth = 2;                         // rough-cut stone blocks
+    const bh = 56;
+    for (let k = 0; k * bh < H; k++) {
+      const yy = k * bh; X.beginPath(); X.moveTo(0, yy); X.lineTo(half, yy + (k % 2 ? 3 : -3)); X.stroke();
+      const bx = (k % 2 ? .3 : .62) * half; X.beginPath(); X.moveTo(bx, yy); X.lineTo(bx + 4, yy + bh); X.stroke();
+      X.fillStyle = "rgba(255,230,190,.05)"; X.fillRect(0, yy + 2, half, 6);
+    }
+    X.fillStyle = side < 0 ? "rgba(0,0,0,.35)" : "rgba(0,0,0,0)"; X.fillRect(side < 0 ? half - 10 : 0, 0, 10, H);
+    const cx = side < 0 ? half - 46 : 46, cy = H * .45;
+    X.strokeStyle = `rgba(255,200,90,${.25 + .6 * clamp((winT - .5) / .6, 0, 1)})`; X.lineWidth = 4;
+    X.beginPath(); X.arc(cx, cy, 30, 0, TAU); X.stroke(); X.beginPath(); X.arc(cx, cy, 16, 0, TAU); X.stroke();
+    X.restore();
+  }
+}
+function draw(){
+  const W = F.W, H = F.H;
+  X.setTransform(F.dpr, 0, 0, F.dpr, 0, 0);
+  if (!bg || bg.width !== Math.round(W * F.dpr) || bg.height !== Math.round(H * F.dpr)) buildBg();
+  X.drawImage(bg, 0, 0, W, H);
+  drawTorch(18, H * .3, .9); drawTorch(W - 18, H * .3, .9);
+  X.fillStyle = "rgba(255,210,120,.5)";
+  for (const p of motes) { X.globalAlpha = .3 + .3 * Math.sin(T * 2 + p.p); X.beginPath(); X.arc(p.x * W, p.y * H, p.r, 0, TAU); X.fill(); }
+  X.globalAlpha = 1;
+  if (phase === "menu" || !lay) return;
+  X.save();
+  if (shake > .3) X.translate(rnd(-shake, shake), rnd(-shake, shake));
+  if (dark) { const g = X.createRadialGradient(W / 2, H * .5, 40, W / 2, H * .5, Math.max(W, H) * .65); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.5)"); X.fillStyle = g; X.fillRect(0, 0, W, H); }
+  for (let i = 0; i < jars.length; i++) if (i !== sel) drawJar(i);
+  if (sel >= 0) drawJar(sel);
+  drawFlights();
+  drawParts();
+  // level banner
+  if (bannerT < 1.8 && phase === "play") {
+    const a = bannerT < .25 ? bannerT / .25 : 1 - clamp((bannerT - 1.2) / .6, 0, 1), sc = backOut(Math.min(1, bannerT / .3));
+    X.save(); X.globalAlpha = a; X.translate(W / 2, H * .5); X.scale(sc, sc); X.textAlign = "center"; X.textBaseline = "middle";
+    X.font = "900 46px ui-serif,Georgia,serif"; X.lineWidth = 7; X.strokeStyle = "rgba(30,15,5,.9)"; X.strokeText("Level " + level, 0, 0); X.fillStyle = TH.accentHi; X.fillText("Level " + level, 0, 0);
+    if (dark) { X.font = "800 16px system-ui,sans-serif"; X.lineWidth = 5; X.strokeText(TH.darkLine, 0, 38); X.fillStyle = "#e0c2ff"; X.fillText(TH.darkLine, 0, 38); }
+    X.restore();
+  }
+  X.restore();
+  if (phase === "win") {
+    const close = easeIn(winT / .45), open = winT < 1.25 ? 1 - close : easeOut((winT - 1.25) / .7);
+    const glow = winT < 1.25 ? 0 : clamp(1 - (winT - 1.9) / 1.8, .25, 1);
+    if (winT > 0) {
+      X.save(); if (shake > .3) X.translate(rnd(-shake, shake), rnd(-shake, shake));
+      drawDoors(open, glow);
+      if (winT > .5 && winT < 2.4) {
+        const t = winT - .5, sc = backOut(Math.min(1, t / .35)) * (winT > 1.25 ? 1 + (winT - 1.25) * .25 : 1), a = winT > 1.9 ? 1 - (winT - 1.9) / .5 : 1;
+        X.globalAlpha = clamp(a, 0, 1); X.translate(W / 2, H * .45); X.scale(sc, sc); X.textAlign = "center"; X.textBaseline = "middle";
+        X.font = `900 ${Math.min(54, W / 7.5)}px ui-serif,Georgia,serif`; X.lineWidth = 9; X.strokeStyle = "rgba(40,20,5,.92)";
+        X.strokeText(TH.banner, 0, 0); X.fillStyle = TH.accentHi; X.fillText(TH.banner, 0, 0);
+      }
+      X.restore();
+      drawParts();
+    }
+  }
+}
+
+// ---------------------------------------------------------------- input and loop
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (phase !== "play" || !lay) return;
+  const x = e.clientX, y = e.clientY;
+  let hit = -1;
+  lay.rects.forEach((r, i) => { if (x >= r.hx && x < r.hx + r.hw && y >= r.hy && y < r.hy + r.hh) hit = i; });
+  if (hit < 0) { if (sel >= 0) { sel = -1; Kit.sfx("tap", .85); } return; }
+  tapJar(hit);
+});
+$("bUndo").addEventListener("click", e => { e.stopPropagation(); undo(); });
+$("bJar").addEventListener("click", e => { e.stopPropagation(); extraJar(); });
+$("bRestart").addEventListener("click", e => { e.stopPropagation(); restart(); });
+addEventListener("resize", () => { if (lay) relayout(true); });
+addEventListener("keydown", e => { if (e.key === "z" && (e.metaKey || e.ctrlKey)) undo(); });
+
+const playLabel = () => { const saved = Math.max(1, Kit.get(key("level"), 1) | 0); $("go").textContent = saved > 1 ? `Play level ${saved}` : "Play"; };
+playLabel();
+$("go").addEventListener("click", () => { Kit.sfx("good"); startLevel(Math.max(1, Kit.get(key("level"), 1) | 0)); });
+
+// A creator's recipe: the start screen is already up; this re-dresses it when the recipe lands (never waits past ~2 s).
+const ORIGINAL_LINES = LINES;
+function applyRecipe(raw){
+  const R = Recipe.clean(raw); if (!R) return false;
+  TH = theme(R); TUNE.d = TH.d; TUNE.seed = TH.seed; LINES = linesFor(TH, ORIGINAL_LINES);
+  $("heroArt").src = TH.art; $("heroArt").alt = TH.hero; $("aliFace").src = TH.medal; $("aliFace").alt = TH.hero;
+  $("startH").textContent = TH.title; $("tagline").textContent = TH.tagline; $("tagline").hidden = !TH.tagline;
+  $("startLine").textContent = TH.start; $("comm").hidden = !RID;
+  document.title = TH.title + " · Kirdaar Play"; if (phase === "menu") hud.set(TH.hud);
+  const st = document.documentElement.style;
+  st.setProperty("--accent", TH.accent); st.setProperty("--accent-hi", TH.accentHi); st.setProperty("--ink", TH.ink); st.setProperty("--bg", TH.page);
+  bg = null; playLabel();
+  return true;
+}
+const recipeLoad = Promise.race([Promise.resolve().then(() => Kit.recipe ? Kit.recipe() : null).catch(() => null), new Promise(res => setTimeout(() => res(null), 2000))]);
+(async () => { const R = await recipeLoad; if (R) applyRecipe(R); })();
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  step(dt); draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+if (DEBUG) window.__game = {
+  startLevel,
+  tap: tapJar,
+  move(a, b){ if (phase !== "play") return false; finishFlights(); sel = -1; return pour(a, b); },
+  solve(){
+    if (phase !== "play") return false;
+    finishFlights(); const r = solve(jars, 200000, 1.6); if (!r) return false;
+    for (const [a, b] of r.moves) pour(a, b);
+    finishFlights(); vis.forEach((v, i) => { if (isFull(jars[i])) { v.lidOn = true; v.lid = 1; } });
+    return r.moves.length;
+  },
+  undo, extraJar, restart,
+  tick(sec){ const n = Math.round(sec * 60); for (let i = 0; i < n; i++) step(1 / 60); draw(); },
+  get state(){ return jars.map(j => j.slice()); },
+  get hidden(){ return hid.map(h => h.slice()); },
+  get level(){ return level; }, get par(){ return par; }, get moves(){ return moves; }, get phase(){ return phase; },
+  get selected(){ return sel; }, get undos(){ return undos; }, get extraUsed(){ return extraUsed; },
+  get layout(){ return lay && lay.rects.map(r => ({ x: r.hx + r.hw / 2, y: r.hy + r.hh / 2, w: r.hw, h: r.hh })); },
+  recipe(R){ return applyRecipe(R); }, get theme(){ return TH; }, get lines(){ return LINES; },
+  generateLevel, solveState: (j, cap) => solve(j, cap), isSolved, canMove
+};
+})();
+</script>
+</body>
+</html>

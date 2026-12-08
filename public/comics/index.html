@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" data-game="comics-home"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirdaar Comics · Free comics of timeless tales</title>
+<meta name="description" content="Free illustrated comics of the world's timeless stories and characters, in English and Hindi.">
+<link rel="canonical" href="https://kirdaar-studio.netlify.app/comics/"><meta property="og:title" content="Kirdaar Comics"><meta property="og:description" content="Free comics of timeless tales, in English and Hindi."><meta property="og:image" content="https://kirdaar-studio.netlify.app/comics/birbal-tenali/1/cover.jpg">
+<style>*{box-sizing:border-box}body{margin:0;background:#1b1410;color:#fbf4e6;font:16px/1.4 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+html[data-lang=en] [lang=hi],html[data-lang=hi] [lang=en]{display:none}
+header{display:flex;align-items:center;gap:10px;padding:14px}header a{color:#fbf4e6;text-decoration:none;font-weight:600;font-size:14px}header .sp{flex:1}
+.lang{display:flex;border:1px solid #5a4a3a;border-radius:999px;overflow:hidden}.lang button{background:none;border:0;color:#cbb;padding:6px 12px;font:600 13px system-ui;cursor:pointer}.lang button[aria-pressed=true]{background:#e8b04a;color:#1b1410}
+h1{font:900 34px Georgia,serif;margin:6px 16px 4px}main>p{margin:0 16px 18px;color:#d9c9b0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:0 16px 40px;max-width:980px}
+.card{display:block;background:#2e241c;border:1px solid #5a4a3a;border-radius:16px;overflow:hidden;color:#fbf4e6;text-decoration:none}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.ct{display:block;padding:12px}.ct b{display:block;font-size:17px}.ct small{color:#d9c9b0}.adtag{display:inline-block;background:#fbf4e6;color:#1b1410;font:800 11px system-ui;border-radius:4px;padding:2px 6px;margin-bottom:6px}</style></head>
+<body><header><a href="/play/">← Kirdaar Play</a><span class="sp"></span><div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">English</button><button data-l="hi" aria-pressed="false">हिंदी</button></div></header>
+<main><h1><span lang="en">Kirdaar Comics</span><span lang="hi">किरदार कॉमिक्स</span></h1><p><span lang="en">Timeless tales, new adventures. Free to read.</span><span lang="hi">पुरानी कहानियाँ, नए कारनामे। मुफ़्त पढ़ें।</span></p>
+<div class="grid"><a class="card" href="/comics/birbal-tenali/2/"><img src="/comics/birbal-tenali/2/1.webp" alt="" loading="lazy"><span class="ct"><b><span lang="en">Birbal vs Tenali: The Battle of Wits</span><span lang="hi">बीरबल बनाम तेनाली: बुद्धि का महायुद्ध</span></b><small><span lang="en">Episode 2 · Something the Sun Has Never Seen</span><span lang="hi">भाग 2 · जिसे सूरज ने कभी नहीं देखा</span></small></span></a>
+<a class="card" href="/comics/birbal-tenali/1/"><img src="/comics/birbal-tenali/1/1.webp" alt="" loading="lazy"><span class="ct"><b><span lang="en">Birbal vs Tenali: The Battle of Wits</span><span lang="hi">बीरबल बनाम तेनाली: बुद्धि का महायुद्ध</span></b><small><span lang="en">Episode 1 · The Mango Seller</span><span lang="hi">भाग 1 · आम वाला</span></small></span></a>
+<a class="card" href="/comics/branded/kite-truce/"><img src="/comics/branded/kite-truce/1.webp" alt="" loading="lazy"><span class="ct"><span class="adtag">Ad · Sample</span><b><span lang="en">The Kite Truce</span><span lang="hi">पतंग वाली सुलह</span></b><small><span lang="en">A Makar Sankranti comic · with Lumen Chai</span><span lang="hi">मकर संक्रांति की कॉमिक · Lumen Chai के साथ</span></small></span></a></div></main>
+<script src="/play/kit.js"></script>
+<script>(function(){const H=document.documentElement;let l=localStorage.getItem("castly_comic_lang")||((navigator.language||"").startsWith("hi")?"hi":"en");const set=x=>{l=x;H.dataset.lang=x;H.lang=x;try{localStorage.setItem("castly_comic_lang",x)}catch{}document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===x)))};set(l);document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>set(b.dataset.l)));})();</script>
+</body></html>

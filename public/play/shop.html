@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en" data-game="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Scrooge's Corner Shop · Kirdaar Play</title>
+<meta name="description" content="Run Ebenezer Scrooge's Victorian corner shop: fetch stock, fill the shelves, work the till, and maybe learn a little kindness.">
+<meta property="og:title" content="Scrooge's Corner Shop">
+<meta property="og:description" content="Fill the shelves, work the till, and warm old Scrooge's heart.">
+<meta name="theme-color" content="#1d2333">
+<style>
+html,body{margin:0;height:100%;background:#1d2333;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.st{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:12px;padding:64px 18px 24px;box-sizing:border-box;overflow:auto;text-align:center;background:radial-gradient(circle at 50% 34%,rgba(40,26,16,.45),rgba(16,12,10,.93) 72%)}
+.st[hidden]{display:none}
+.st .fr{flex:none;width:124px;height:166px;border-radius:66px 66px 18px 18px;border:4px solid #f2b33d;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 7px rgba(242,179,61,.18);animation:rise .5s ease-out}
+.st .fr img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.st h1{font:900 36px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}
+.st h1 em{font-style:normal;color:#f2b33d;display:block;font-size:44px}
+.st p{margin:0;max-width:32ch;color:#e6d9c2;font-size:16px;line-height:1.4}
+.mood{display:flex;flex-direction:column;gap:3px;align-items:center;background:rgba(0,0,0,.35);border:1px solid #5a4a36;border-radius:14px;padding:8px 14px;max-width:34ch}
+.mood b{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#ff9d8a}
+.mood i{font:italic 15px/1.35 ui-serif,Georgia,serif;color:#f6efe2}
+.mood .gb{width:180px;height:6px;border-radius:9px;background:#3a2e22;overflow:hidden}.mood .gb span{display:block;height:100%;background:linear-gradient(90deg,#c0392b,#ff8a7a)}
+.st .bst{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b8a98f;min-height:1em}
+#go{border:0;border-radius:999px;padding:16px 30px;font:800 18px system-ui,sans-serif;background:#f2b33d;color:#1b1408;min-width:230px;cursor:pointer;box-shadow:0 8px 24px rgba(242,179,61,.35)}
+.st .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dl{border:2px solid #f2b33d;border-radius:999px;background:rgba(0,0,0,.3);color:#f6efe2;padding:11px 18px;font:800 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.dl[hidden]{display:none}
+@media (max-height:740px){.st{gap:9px;padding-top:58px}.st .fr{width:92px;height:122px}.st h1{font-size:30px}.st h1 em{font-size:36px}.st p{font-size:15px}}
+#top{position:fixed;top:calc(50px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:6px;justify-content:center;pointer-events:none;z-index:4}
+#top[hidden]{display:none}
+.pill{background:rgba(24,18,10,.72);border-radius:999px;padding:6px 12px;font:800 15px system-ui,sans-serif;text-shadow:0 1px 4px #000;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:transform .15s}
+.pill.pop{transform:scale(1.2)}
+.ht{color:#ff7a6a}
+.cz{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe39a,#f6c453 45%,#c8922e);box-shadow:inset 0 0 0 2px #d9a12c;flex:none}
+.ck{display:inline-block;width:.9em;height:.9em;border-radius:50%;border:2px solid #f6efe2;position:relative;box-sizing:border-box;flex:none}
+.ck:after{content:"";position:absolute;left:45%;top:15%;width:2px;height:40%;background:#f6efe2}
+#pT.late{color:#ff9d7a}
+#say{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,6px);display:flex;width:max-content;align-items:center;gap:8px;max-width:min(92vw,440px);box-sizing:border-box;background:rgba(255,248,232,.96);color:#2a1a10;border-radius:16px;padding:5px 12px 5px 5px;font:700 14px/1.3 system-ui,sans-serif;pointer-events:none;z-index:5;opacity:0;transition:opacity .25s,transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#say.on{opacity:1;transform:translate(-50%,0)}
+#say img,#card img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 14%;border:2px solid #f2b33d;flex:none}
+#card{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,440px);box-sizing:border-box;background:rgba(255,248,232,.97);color:#2a1a10;border-radius:18px;padding:10px 12px 12px;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.5);display:grid;gap:8px;animation:up .2s ease-out}
+#card[hidden]{display:none}
+#card .q{display:flex;gap:9px;align-items:center;font:700 15px/1.3 system-ui,sans-serif;text-align:left}
+#card .b{display:flex;gap:8px}
+#card button{flex:1;min-height:48px;border:0;border-radius:14px;font:800 15px/1.15 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#card button small{display:block;font-size:12px;font-weight:700;opacity:.85}
+#cA{background:#b8322a;color:#fff}#cB{background:#3a2e22;color:#f6efe2}
+#card .tm{height:4px;border-radius:9px;background:#e2d2b2;overflow:hidden}#card .tm span{display:block;height:100%;width:100%;background:#b8322a}
+@keyframes up{from{transform:translate(-50%,30px)}}
+#shopM{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,7,6,.6)}
+#shopM[hidden]{display:none}
+#shopM .in{width:min(520px,100%);max-height:88vh;overflow:auto;box-sizing:border-box;background:#1f1a12;border:1px solid #4a3a26;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:up2 .2s ease-out}
+@keyframes up2{from{transform:translateY(30px)}}
+#shopM h3{margin:0;font:800 22px ui-serif,Georgia,serif;color:#f2b33d;display:flex;align-items:center;gap:8px}
+#shopM p{margin:4px 0 10px;color:#b5a993;font-size:13px;line-height:1.4}
+.it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #3a2d1e;text-align:left}
+.it b{display:block;font-size:15px}.it span{font-size:13px;color:#b5a993}
+.it button{border:0;border-radius:999px;padding:10px 14px;font:800 14px system-ui,sans-serif;background:#f2b33d;color:#1b1408;cursor:pointer;min-width:84px;min-height:44px;display:flex;align-items:center;gap:5px;justify-content:center}
+.it button:disabled{background:#4a3d2c;color:#9e927d;cursor:default}
+.tg{display:flex;gap:6px}.tg button{background:transparent;border:2px solid #6a5a40;color:#f6efe2;min-width:70px}.tg button[aria-pressed=true]{background:#f2b33d;color:#1b1408;border-color:#f2b33d}
+#shopM .cl{margin-top:10px;width:100%;border:1px solid #6a5a40;background:transparent;color:#f6efe2;border-radius:999px;padding:12px;font:800 15px system-ui,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion: reduce){.st .fr{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top" hidden><span class="pill" id="pT"><i class="ck"></i><b id="tv">9:00</b></span><span class="pill" id="pC"><i class="cz"></i><b id="cv">0</b></span><span class="pill" id="pG"><span class="ht">♥</span><b id="gv">Miser</b></span></div>
+<div id="say"><img src="/art/scrooge-480.webp" alt=""><span id="sayT"></span></div>
+<div id="card" hidden><div class="q"><img src="/art/scrooge-480.webp" alt=""><span id="cardQ"></span></div><div class="b"><button id="cA"></button><button id="cB"></button></div><div class="tm"><span id="cardT"></span></div></div>
+<div class="st" id="start">
+  <div class="fr"><img src="/art/scrooge-480.webp" alt="Ebenezer Scrooge"></div>
+  <h1>Scrooge's <em>Corner Shop</em></h1>
+  <p id="line">Fetch stock from the back room, fill the shelves, then stand at the till to take the coins.</p>
+  <div class="mood" id="mood"></div>
+  <button id="go">Play</button>
+  <div class="row"><button id="daily" class="dl" hidden></button><button id="led" class="dl">Ledger</button></div>
+  <div class="bst" id="bst"></div>
+</div>
+<div id="shopM" hidden><div class="in" id="shopIn"></div></div>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const TITLE = "Scrooge's Corner Shop", ART = "/art/scrooge-480.webp";
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- the shop */
+const WW = 360, DAY = 180, DT = 1 / 60;
+const GOODS = [
+  { id: "bread", name: "Bread", price: 2, cost: 0 },
+  { id: "apples", name: "Apples", price: 3, cost: 0 },
+  { id: "candles", name: "Candles", price: 4, cost: 40 },
+  { id: "coal", name: "Coal", price: 5, cost: 100 },
+  { id: "tea", name: "Tea", price: 7, cost: 180 },
+  { id: "toys", name: "Toys", price: 10, cost: 300 }];
+const SLOT = [[62, 215], [182, 215], [62, 322], [182, 322], [305, 215], [305, 322]];
+const CRATE_X = [35, 92, 149, 211, 268, 325];
+const TILL = { x: 100, y: 450 }, BOBTILL = { x: 44, y: 450 }, DOOR = { x: 295, y: 616 };
+const qPos = i => ({ x: 100 + Math.min(i, 7) * 30, y: 528 });
+const CARRY = [4, 5, 6, 8, 10], CARRY_C = [40, 100, 200, 350];
+const SPD = [1, 1.12, 1.25, 1.38, 1.5], SPD_C = [30, 90, 180, 320];
+const SHCAP = [5, 7, 9], SHCAP_C = [60, 180];
+const BOB_C = [120, 220, 360], BOB_SP = [0, 1, 1.25, 1.5];
+const EXP_C = 260;
+const TIERS = [[0, "Miser", "Bah! Humbug! Every coin is mine."], [8, "Grumbler", "Hmph. A kind word costs nothing, I suppose."], [20, "Softening", "Perhaps the shop could use a wreath."], [40, "Kindly", "Bob shall have coal for his fire!"], [65, "Generous", "A merry Christmas to you, one and all!"], [100, "Merriest in London", "I am as light as a feather, as merry as a schoolboy!"]];
+const tierOf = gw => { let t = 0; for (let i = 0; i < TIERS.length; i++) if (gw >= TIERS[i][0]) t = i; return t; };
+const EVENTS = {
+  tim: { text: "Tiny Tim limps in. \"Please, sir, could you spare a loaf?\"", a: "Give it free", b: "That's 2 coins", ga: 6, payB: 2, look: "tim" },
+  carol: { text: "Carollers sing at your door, cheeks red with cold.", a: "Tip them 3", b: "Bah! Humbug!", ga: 4, costA: 3, look: "carol" },
+  charity: { text: "Two gentlemen are collecting for the poor.", a: "Give 15 coins", b: "Are there no workhouses?", ga: 8, costA: 15, look: "gent" },
+  widow: { text: "A widow can't afford coal for her fire tonight.", a: "Give a sack free", b: "Full price: 5", ga: 5, payB: 5, look: "widow" },
+  fred: { text: "Your nephew Fred invites you to Christmas dinner.", a: "I'd be delighted!", b: "Bah! Humbug!", ga: 5, bonus: 3, look: "fred" },
+  urchin: { text: "A shivering boy asks to warm his hands by your stove.", a: "Come in, lad", b: "Out! No loitering!", ga: 3, look: "urchin" },
+  bob: { text: "Bob asks for Christmas Day off, to be with his family.", a: "Of course, with pay", b: "Be here all the earlier!", ga: 6, look: "bob", need: "bob" }
+};
+
+let PR = Object.assign({ day: 1, purse: 0, gw: 0, own: 2, carry: 0, spd: 0, shelf: 0, bob: 0, bobMode: "stock", exp: 0, taught: 0, days: 0 }, Kit.get("prog", null) || {});
+const save = () => Kit.set("prog", PR);
+
+/* ---------- walk grid: 6-unit cells, obstacles grown by a body's radius */
+const CELL = 6, GC = 60, GR = 104;
+const blk = new Uint8Array(GC * GR), prev = new Int32Array(GC * GR), qq = new Int32Array(GC * GR);
+const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
+function buildGrid(own, exp){
+  const R = [[0, 0, WW, 80], [0, 126, 120, 144], [240, 126, WW, 144], [0, 468, 170, 494], [0, 590, 262, 640], [328, 590, WW, 640]];
+  for (let i = 0; i < own; i++){ const [x, y] = SLOT[i]; R.push([x - 40, y - 11, x + 40, y + 13]); }
+  if (!exp) R.push([244, 144, WW, 404]);
+  const r = 7;
+  for (let j = 0; j < GR; j++) for (let i = 0; i < GC; i++){
+    const x = i * CELL + CELL / 2, y = j * CELL + CELL / 2; let b = x < r || x > WW - r || y > 621;
+    if (!b) for (const q of R) if (x > q[0] - r && x < q[2] + r && y > q[1] - r && y < q[3] + r){ b = true; break; }
+    blk[i + j * GC] = b ? 1 : 0;
+  }
+}
+const walk = (x, y) => x >= 0 && x < WW && y >= 0 && y < GR * CELL && !blk[Math.floor(x / CELL) + Math.floor(y / CELL) * GC];
+function nearestOpen(ci, cj){
+  ci = clamp(ci, 0, GC - 1); cj = clamp(cj, 0, GR - 1);
+  if (!blk[ci + cj * GC]) return [ci, cj];
+  for (let r = 1; r < 14; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++){
+    if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+    const i = ci + di, j = cj + dj; if (i >= 0 && j >= 0 && i < GC && j < GR && !blk[i + j * GC]) return [i, j];
+  }
+  return [ci, cj];
+}
+function los(x0, y0, x1, y1){ const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 1; i <= n; i++){ const t = i / n; if (!walk(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false; } return true; }
+function findPath(x0, y0, x1, y1){
+  const [si, sj] = nearestOpen(Math.floor(x0 / CELL), Math.floor(y0 / CELL)), [ti, tj] = nearestOpen(Math.floor(x1 / CELL), Math.floor(y1 / CELL));
+  const s = si + sj * GC, t = ti + tj * GC;
+  prev.fill(-1); prev[s] = s; let h = 0, tl = 0; qq[tl++] = s;
+  while (h < tl){
+    const c = qq[h++]; if (c === t) break; const ci = c % GC, cj = (c / GC) | 0;
+    for (let d = 0; d < 8; d++){
+      const di = DI[d], dj = DJ[d], i = ci + di, j = cj + dj;
+      if (i < 0 || j < 0 || i >= GC || j >= GR) continue;
+      const n = i + j * GC; if (blk[n] || prev[n] >= 0) continue;
+      if (di && dj && (blk[ci + di + cj * GC] || blk[ci + (cj + dj) * GC])) continue;
+      prev[n] = c; qq[tl++] = n;
+    }
+  }
+  if (prev[t] < 0) return [];
+  const pts = []; for (let c = t; c !== s; c = prev[c]) pts.push({ x: (c % GC) * CELL + CELL / 2, y: ((c / GC) | 0) * CELL + CELL / 2 });
+  pts.reverse();
+  if (walk(x1, y1) && (!pts.length || los(pts[pts.length - 1].x, pts[pts.length - 1].y, x1, y1))) pts.push({ x: x1, y: y1 });
+  const out = []; let cx = x0, cy = y0, k = 0;
+  while (k < pts.length){
+    let far = k;
+    for (let m = Math.min(pts.length - 1, k + 45); m > k; m--) if (los(cx, cy, pts[m].x, pts[m].y)){ far = m; break; }
+    out.push(pts[far]); cx = pts[far].x; cy = pts[far].y; k = far + 1;
+  }
+  return out;
+}
+function follow(o, dt, sp){
+  if (!o.path || !o.path.length){ o.moving = false; return true; }
+  const p = o.path[0], dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy), mv = sp * dt;
+  if (Math.abs(dx) > .5) o.face = dx > 0 ? 1 : -1;
+  if (d <= mv){ o.x = p.x; o.y = p.y; o.path.shift(); } else { o.x += dx / d * mv; o.y += dy / d * mv; }
+  o.walkT += dt * sp / 14; o.moving = true;
+  return !o.path.length;
+}
+
+/* ---------- a day */
+const URL_D = Kit.daily(), TODAY = URL_D.on ? URL_D : Kit.dailyFor(Kit.today());
+let D = TODAY;
+const COATS = ["#7a2e2e", "#2e4a7a", "#4f6b3a", "#6b4a7a", "#8a6a3a", "#3a6b6b", "#5a5a6a", "#8a3a5a"];
+const SKINS = ["#f1c9a5", "#e8b98f", "#d09a6c", "#a56e48", "#7a4e33"];
+const HAIRS = ["#3a2a1e", "#6b4a2a", "#a07a4a", "#d8c8a8", "#1e1a18", "#8a3a1e"];
+function makeLook(r){ const f = r() < .5; return { coat: COATS[r() * 8 | 0], skin: SKINS[r() * 5 | 0], hair: HAIRS[r() * 6 | 0], hat: f ? (r() < .6 ? "bonnet" : "shawl") : ["cap", "bowler", "top", "none"][r() * 4 | 0], dress: f, hatc: COATS[r() * 8 | 0], s: .92 + r() * .14 }; }
+const LOOKS = {
+  scrooge: { kind: "scrooge", coat: "#34323d", skin: "#efcfb0", hair: "#d6d0c4", hat: "top", hatc: "#1c1a20", s: 1.1 },
+  bob: { kind: "bob", coat: "#5e4a34", skin: "#f0c8a2", hair: "#7a5434", hat: "cap", hatc: "#4a3b2c", s: .98, scarf: "#efe8da" },
+  tim: { kind: "tim", coat: "#4a5a7a", skin: "#f3d0b0", hair: "#9a6a3a", hat: "cap", hatc: "#6a4a2a", s: .72 },
+  carol: { coat: "#2e6a4a", skin: "#f1c9a5", hair: "#6b4a2a", hat: "bonnet", hatc: "#b8322a", dress: true, s: .85, scarf: "#e8d070" },
+  gent: { coat: "#2a2a34", skin: "#e8b98f", hair: "#d8c8a8", hat: "top", hatc: "#2a2420", s: 1.04 },
+  widow: { coat: "#3a3440", skin: "#e8c0a0", hair: "#8a8a8a", hat: "shawl", hatc: "#5a4a6a", dress: true, s: .96 },
+  fred: { coat: "#3a6a3a", skin: "#f1c9a5", hair: "#6b4a2a", hat: "top", hatc: "#2a3a2a", s: 1.02, scarf: "#c8322b" },
+  urchin: { coat: "#6a5a4a", skin: "#e0b089", hair: "#3a2a1e", hat: "cap", hatc: "#4a4a4a", s: .76 }
+};
+let S = null, phase = "intro", T = 0, card = null, teach = 0, hintAt = {}, lastTier = 0;
+function newDay(o = {}){
+  const daily = !!o.daily, seed = daily ? D.seed : (Math.random() * 2147483646 | 0) + 1;
+  const cfg = daily
+    ? { own: 4, carry: 5, spd: SPD[1], cap: SHCAP[1], bob: 0, bobMode: "stock", exp: 0, gw: 20, purse: 0, day: D.n }
+    : { own: PR.own, carry: CARRY[PR.carry], spd: SPD[PR.spd], cap: SHCAP[PR.shelf], bob: PR.bob, bobMode: PR.bobMode, exp: PR.exp, gw: PR.gw, purse: PR.purse, day: PR.day };
+  const rA = mulberry(seed), rB = mulberry(seed ^ 0x5bd1e995);
+  const s = Object.assign({ daily, rA, rB, t: 0, take: 0, served: 0, lost: 0, kind: 0, cust: [], queue: [], spawnT: 3.5, bonus: 0, bonusT: 0, evI: 0, padP: 0, padNo: 0 }, cfg);
+  s.sc = { x: 182, y: 420, path: null, face: 1, walkT: 0, moving: false, stack: [], pickT: 0, putT: 0 };
+  s.shelves = SLOT.map((p, i) => ({ x: p[0], y: p[1], g: i, n: Math.max(1, s.cap - 2), pop: 0 }));
+  s.bobO = s.bob ? { x: 40, y: 400, path: null, face: 1, walkT: 0, moving: false, stack: [], st: "idle", t: 0, g: 0 } : null;
+  const pool = ["tim", "carol", "charity", "widow", "fred", "urchin"]; if (s.bob) pool.push("bob");
+  const picks = []; while (picks.length < 3){ const k = pool.splice(rA() * pool.length | 0, 1)[0]; picks.push(k); }
+  if (!daily && PR.day <= 1){ picks[0] = "tim"; picks[1] = picks[1] === "tim" ? "carol" : picks[1]; picks[2] = picks[2] === "tim" ? "charity" : picks[2]; }
+  s.events = [{ at: 38, k: picks[0] }, { at: 92, k: picks[1] }, { at: 140, k: picks[2] }];
+  return s;
+}
+const maxCust = () => 8 + (S.exp ? 3 : 0) + (tierOf(S.gw) >= 4 ? 1 : 0);
+function interval(){
+  const p = S.t / DAY, rush = Math.exp(-(((p - .55) / .22) ** 2));
+  const base = 6 - 2.6 * rush;
+  const mult = (1 + .5 * Math.min(100, S.gw) / 100) * (S.exp ? 1.2 : 1) * (1 + .07 * (S.own - 2)) * (S.daily ? 1 : Math.min(1.25, .74 + .08 * S.day));
+  return base / mult;
+}
+function spawn(){
+  const r = S.rA, n = r() < .62 ? 1 : r() < .8 ? 2 : 3, wants = [];
+  for (let i = 0; i < n; i++) wants.push(Math.floor(r() * S.own));
+  wants.sort((a, b) => SLOT[a][1] - SLOT[b][1] || a - b);
+  const c = { x: DOOR.x + (S.rB() - .5) * 24, y: DOOR.y, face: -1, walkT: 0, moving: false, path: null, wants, items: [], st: "go", pat: 0, take: 0, srv: 0, look: makeLook(S.rB), spd: 46 + S.rB() * 14, missed: 0 };
+  S.cust.push(c); goShelf(c);
+}
+function goShelf(c){
+  const sh = S.shelves[c.wants[0]];
+  c.tx = sh.x + (S.rB() - .5) * 50; c.ty = sh.y + 27; c.path = findPath(c.x, c.y, c.tx, c.ty); c.st = "go"; c.pat = 0; c.take = 0;
+}
+function nextWant(c){
+  if (c.wants.length) goShelf(c);
+  else if (c.items.length){ S.queue.push(c); c.st = "queue"; c.pat = 0; c.qi = -1; }
+  else leave(c, false, "Empty shelves!");
+}
+function leave(c, happy, why){
+  c.st = "out"; c.happy = happy; c.path = findPath(c.x, c.y, DOOR.x + (S.rB() - .5) * 20, DOOR.y + 4);
+  const qi = S.queue.indexOf(c); if (qi >= 0) S.queue.splice(qi, 1);
+  if (!happy && c.kind !== "visit"){
+    S.lost++; addText(why || "Humbug!", c.x, c.y - 52, "#ff9d7a", 11); burst(c.x, c.y - 40, 6, "puff", 30);
+    snd("bad", 1.2); Kit.buzz(30); shake = Math.max(shake, 3);
+  }
+}
+
+/* ---------- canvas, layout */
+const cv = $("c"), view = Kit.fit(cv), ctx = view.ctx;
+let g = ctx;
+const hud = Kit.hud("Corner Shop");
+let sc = 1, ox = 0, oy = 0;
+function layout(){
+  const W = view.W, H = view.H, top = 90 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0), bot = 12;
+  sc = Math.min((W - 10) / 372, (H - top - bot) / 656);
+  ox = (W - 360 * sc) / 2; oy = top + 28 * sc;
+  layerKey = "";
+}
+const layer = document.createElement("canvas"); let layerKey = "";
+const tier = () => tierOf(S.gw);
+
+/* ---------- drawing helpers */
+const ell = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, Math.PI * 2); g.fill(); };
+const circ = (x, y, r) => ell(x, y, r, r);
+function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); }
+function icon(id, x, y, s){
+  g.save(); g.translate(x, y);
+  switch (id){
+    case 0: g.fillStyle = "#b8762f"; ell(0, 0, s * 1.2, s * .78); g.fillStyle = "#e0a85c"; ell(-s * .1, -s * .18, s * .98, s * .5);
+      g.strokeStyle = "#8a5520"; g.lineWidth = s * .16; g.beginPath(); for (let k = -1; k <= 1; k++){ g.moveTo(k * s * .45 - s * .14, -s * .45); g.lineTo(k * s * .45 + s * .14, s * .08); } g.stroke(); break;
+    case 1: g.fillStyle = "#c8322b"; circ(0, s * .12, s * .82); g.fillStyle = "rgba(255,255,255,.4)"; circ(-s * .3, -s * .1, s * .22);
+      g.strokeStyle = "#5a3a1a"; g.lineWidth = s * .16; g.beginPath(); g.moveTo(0, -s * .55); g.lineTo(s * .1, -s * .95); g.stroke(); g.fillStyle = "#4c8a2e"; ell(s * .32, -s * .78, s * .3, s * .15); break;
+    case 2: g.fillStyle = "#f3ead2"; g.fillRect(-s * .32, -s * .45, s * .64, s * 1.3); g.fillStyle = "#d4c8a6"; g.fillRect(s * .1, -s * .45, s * .22, s * 1.3);
+      g.fillStyle = "#ffcf4a"; ell(0, -s * .82, s * .24, s * .4); g.fillStyle = "#fff4c0"; ell(0, -s * .74, s * .1, s * .18); break;
+    case 3: g.fillStyle = "#8a6a44"; rr(-s * .85, -s * .55, s * 1.7, s * 1.35, s * .3); g.fillStyle = "#2b2622"; circ(-s * .35, -s * .55, s * .42); circ(s * .3, -s * .6, s * .45); circ(0, -s * .85, s * .35);
+      g.fillStyle = "rgba(255,255,255,.25)"; circ(s * .2, -s * .78, s * .12); break;
+    case 4: g.fillStyle = "#2f6a4a"; rr(-s * .7, -s * .7, s * 1.4, s * 1.5, s * .2); g.fillStyle = "#d9a12c"; g.fillRect(-s * .7, -s * .2, s * 1.4, s * .4); g.fillStyle = "#1f4a32"; g.fillRect(-s * .75, -s * .85, s * 1.5, s * .25); break;
+    case 5: g.fillStyle = "#c0392b"; g.fillRect(-s * .8, -s * .5, s * 1.6, s * 1.1); g.fillStyle = "#e6c060"; ell(0, -s * .5, s * .8, s * .28); g.fillRect(-s * .8, s * .48, s * 1.6, s * .18);
+      g.strokeStyle = "#fff"; g.lineWidth = s * .14; g.beginPath(); g.moveTo(-s * .8, -s * .3); for (let k = 0; k < 4; k++) g.lineTo(-s * .8 + (k + .5) * s * .4, k % 2 ? -s * .3 : s * .4); g.lineTo(s * .8, s * .4); g.stroke(); break;
+  }
+  g.restore();
+}
+function coin(x, y, r){ g.fillStyle = "#c8922e"; circ(x, y + r * .15, r); g.fillStyle = "#f6c453"; circ(x, y, r); g.fillStyle = "#ffe39a"; circ(x - r * .25, y - r * .25, r * .4); }
+function heart(x, y, s, col){ g.fillStyle = col || "#e0483a"; g.beginPath(); g.moveTo(x, y + s * .9); g.bezierCurveTo(x - s * 1.4, y - s * .1, x - s * .6, y - s * 1.1, x, y - s * .35); g.bezierCurveTo(x + s * .6, y - s * 1.1, x + s * 1.4, y - s * .1, x, y + s * .9); g.fill(); }
+function label(t, x, y, size, col, al){ g.font = "800 " + size + "px system-ui,sans-serif"; g.textAlign = al || "center"; g.textBaseline = "middle"; g.lineWidth = size * .28; g.strokeStyle = "rgba(30,16,8,.85)"; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
+
+/* ---------- people */
+function person(x, y, L, face, walkT, moving, carry){
+  g.save(); g.translate(x, y);
+  g.fillStyle = "rgba(30,15,5,.28)"; ell(0, 0, 9 * L.s, 3.3 * L.s);
+  g.scale(face < 0 ? -L.s : L.s, L.s);
+  const ph = walkT * 2.2, sw = moving ? Math.sin(ph) : 0, bb = moving ? Math.abs(Math.sin(ph)) * 1.3 : 0;
+  if (L.kind === "tim"){ g.strokeStyle = "#7a5230"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-7, 0); g.lineTo(-5, -17); g.lineTo(-8, -17); g.stroke(); }
+  g.fillStyle = "#241c18";
+  if (!L.dress){ g.fillRect(-4 + sw * 2, -8, 3.2, 8); g.fillRect(.8 - sw * 2, -8, 3.2, 8); }
+  else { g.fillRect(-3 + sw * 1.2, -3, 2.6, 3); g.fillRect(.6 - sw * 1.2, -3, 2.6, 3); }
+  g.translate(0, -bb);
+  g.fillStyle = L.coat;
+  if (L.dress){ g.beginPath(); g.moveTo(-5, -23); g.lineTo(5, -23); g.lineTo(9, -2); g.quadraticCurveTo(0, 1, -9, -2); g.closePath(); g.fill(); }
+  else { rr(-6.5, -23.5, 13, 17, 4); if (L.kind === "scrooge"){ g.beginPath(); g.moveTo(-6.5, -12); g.lineTo(-8, -4); g.lineTo(-1, -6); g.fill(); } }
+  g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(-6.5, -14, 13, 1.6);
+  if (L.kind === "scrooge"){ g.fillStyle = "#e8e2d4"; g.beginPath(); g.moveTo(-2, -23.5); g.lineTo(3.5, -23.5); g.lineTo(1, -18); g.fill(); }
+  if (L.scarf){ g.fillStyle = L.scarf; g.fillRect(-5.5, -24.5, 11, 3.2); g.fillRect(-5, -22, 3, 9); }
+  g.save(); g.translate(2.5, -21);
+  g.rotate(carry ? -2.4 : -sw * .5); g.fillStyle = L.coat; rr(-1.9, 0, 3.8, 10, 1.9); g.fillStyle = "rgba(0,0,0,.18)"; rr(-1.9, 0, 3.8, 10, 1.9); g.fillStyle = L.skin; circ(0, 10.5, 1.9);
+  g.restore();
+  g.fillStyle = L.skin; circ(0, -29, 6.2);
+  g.fillStyle = L.hair; g.beginPath(); g.arc(0, -29, 6.4, Math.PI * .55, Math.PI * 1.45); g.fill();
+  if (L.kind === "scrooge"){ g.fillRect(-1, -28, 2.2, 5); }
+  g.fillStyle = "#1e1410"; circ(3.2, -30, .95);
+  g.fillStyle = "rgba(160,70,50,.5)"; circ(5.6, -28, 1.4);
+  if (L.kind === "scrooge"){
+    g.strokeStyle = "#5a3a2a"; g.lineWidth = .9; g.beginPath();
+    if (tier() >= 2) g.arc(3.4, -26.6, 1.8, .2, Math.PI - .2); else { g.moveTo(2, -24.6); g.lineTo(5.2, -25.3); }
+    g.stroke(); g.fillStyle = "#e8b898"; ell(6.6, -28.4, 1.6, 1.1);
+    if (tier() >= 3){ g.fillStyle = "#c0392b"; g.fillRect(-5.5, -24.5, 11, 3); g.fillRect(-6, -22, 3, 8); }
+  }
+  switch (L.hat){
+    case "top": g.fillStyle = L.hatc; g.fillRect(-5, -45, 10, 11.5); g.fillRect(-7.6, -35, 15.2, 2.4); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(-5, -38, 10, 1.6); break;
+    case "bonnet": g.fillStyle = L.hatc; g.beginPath(); g.arc(-.5, -29.5, 7.6, Math.PI * .62, Math.PI * 2.08); g.closePath(); g.fill(); g.fillStyle = "#f6efe2"; g.fillRect(-1, -24, 2, 3); break;
+    case "cap": g.fillStyle = L.hatc; g.beginPath(); g.ellipse(0, -33.5, 6.6, 3.6, 0, Math.PI, 0); g.fill(); g.fillRect(2, -34, 6.5, 1.9); break;
+    case "bowler": g.fillStyle = "#2a2420"; g.beginPath(); g.arc(0, -33.5, 5.6, Math.PI, 0); g.fill(); g.fillRect(-7.2, -34, 14.4, 2); break;
+    case "shawl": g.fillStyle = L.hatc; g.beginPath(); g.arc(-.5, -29.5, 7.4, Math.PI * .8, Math.PI * 2.15); g.lineTo(5.5, -21); g.lineTo(-7, -21); g.closePath(); g.fill(); break;
+    default: g.fillStyle = L.hair; g.beginPath(); g.arc(0, -30, 6.4, Math.PI * 1.02, Math.PI * 1.98); g.fill();
+  }
+  g.restore();
+}
+function drawStack(o, s){
+  for (let i = 0; i < o.stack.length; i++) icon(o.stack[i], o.x, o.y - 50 * s - i * 8.5, 5.4);
+}
+
+/* ---------- the static picture: street, floors, walls, crates, counter */
+function buildLayer(){
+  const W = view.W, H = view.H, dpr = view.dpr, tr = tier();
+  layer.width = cv.width; layer.height = cv.height;
+  const L = layer.getContext("2d"); const keep = g; g = L;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#151b29"); bg.addColorStop(1, "#2a3248"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const rnd = mulberry(7);
+  for (let y = 0; y < H; y += 16) for (let x = ((y / 16) % 2) * 12 - 12; x < W; x += 24){ g.fillStyle = `rgba(${150 + rnd() * 40 | 0},${160 + rnd() * 40 | 0},${190 + rnd() * 30 | 0},${.05 + rnd() * .05})`; rr(x + 1, y + 1, 22, 14, 5); }
+  g.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+  // lamp posts outside on wide screens
+  for (const lx of [-70, WW + 70]){ if ((ox + lx * sc) < 0 || (ox + lx * sc) > W) continue;
+    const gl = g.createRadialGradient(lx, 120, 4, lx, 120, 110); gl.addColorStop(0, "rgba(255,210,130,.35)"); gl.addColorStop(1, "rgba(255,210,130,0)"); g.fillStyle = gl; g.fillRect(lx - 110, 10, 220, 220);
+    g.fillStyle = "#1a1a1e"; g.fillRect(lx - 2.5, 120, 5, 260); g.fillRect(lx - 8, 372, 16, 8); g.fillStyle = "#ffd98a"; rr(lx - 8, 104, 16, 20, 3); g.fillStyle = "#1a1a1e"; g.fillRect(lx - 10, 100, 20, 4); }
+  // snow along the outside walls
+  g.fillStyle = "rgba(235,240,250,.85)"; for (let y = -20; y < 640; y += 22){ ell(-9, y, 6 + rnd() * 5, 8); ell(WW + 9, y, 6 + rnd() * 5, 8); }
+  g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 30 * sc; g.fillStyle = "#3a2618"; g.fillRect(-6, -28, WW + 12, 636); g.shadowBlur = 0;
+  // back room floor
+  g.fillStyle = "#6e6253"; g.fillRect(0, 0, WW, 130);
+  for (let y = 0; y < 130; y += 22) for (let x = (y / 22 % 2) * 15 - 15; x < WW; x += 30){ g.fillStyle = `rgba(${rnd() < .5 ? "0,0,0" : "255,240,220"},${.04 + rnd() * .06})`; g.fillRect(x + 1, y + 1, 28, 20); }
+  // back wall
+  g.fillStyle = "#33503d"; g.fillRect(-6, -28, WW + 12, 28);
+  g.fillStyle = "#3c5c46"; for (let x = -6; x < WW + 6; x += 10) g.fillRect(x, -28, 4, 20);
+  g.fillStyle = "#4a2f1e"; g.fillRect(-6, -9, WW + 12, 9); g.fillStyle = "#6b4630"; g.fillRect(-6, -10, WW + 12, 2);
+  // crates
+  for (let i = 0; i < 6; i++){
+    const x = CRATE_X[i], open = i < S.own;
+    g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(x - 22, 76, 46, 6);
+    if (open){
+      g.fillStyle = "#8a5a32"; g.fillRect(x - 23, 46, 46, 32); g.fillStyle = "#a8743f"; g.fillRect(x - 23, 34, 46, 13);
+      g.fillStyle = "#6e4426"; for (let k = 0; k < 3; k++) g.fillRect(x - 23, 54 + k * 9, 46, 1.4); g.fillRect(x - 23, 46, 46, 2);
+      g.fillStyle = "#f1e4c6"; rr(x - 11, 52, 22, 18, 3); icon(i, x, 61, 6.5);
+      for (let k = 0; k < 4; k++) icon(i, x - 13 + k * 8.5, 38 - (k % 2) * 2, 4.6);
+    } else {
+      g.fillStyle = "#5a5048"; g.beginPath(); g.moveTo(x - 25, 78); g.quadraticCurveTo(x - 26, 36, x, 32); g.quadraticCurveTo(x + 26, 36, x + 25, 78); g.fill();
+      g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x - 6, 36, 4, 40);
+      g.fillStyle = "#c9a043"; rr(x - 6, 52, 12, 10, 2); g.strokeStyle = "#c9a043"; g.lineWidth = 2; g.beginPath(); g.arc(x, 52, 4, Math.PI, 0); g.stroke();
+    }
+  }
+  // shop floor planks
+  for (let y = 142, r = 0; y < 592; y += 14, r++){
+    g.fillStyle = r % 2 ? "#94643b" : "#9c6c41"; g.fillRect(0, y, WW, 14);
+    g.fillStyle = "rgba(60,30,10,.35)"; g.fillRect(0, y, WW, 1.2);
+    for (let x = (r * 53) % 90; x < WW; x += 70 + rnd() * 50) g.fillRect(x, y, 1.2, 14);
+    g.fillStyle = "rgba(255,230,190,.05)"; g.fillRect(0, y + 2, WW, 3);
+  }
+  // rug
+  g.fillStyle = "#7a2a24"; rr(30, 372, 190, 74, 6); g.strokeStyle = "#d9a14a"; g.lineWidth = 2; g.strokeRect(38, 379, 174, 60); g.strokeStyle = "rgba(217,161,74,.45)"; g.strokeRect(46, 386, 158, 46);
+  // wing
+  if (!S.exp){
+    g.fillStyle = "#2b2018"; g.fillRect(250, 144, WW - 250, 260);
+    g.save(); g.beginPath(); g.rect(250, 144, WW - 250, 260); g.clip();
+    g.strokeStyle = "rgba(120,80,50,.5)"; g.lineWidth = 6; g.beginPath(); for (let k = -3; k < 8; k++){ g.moveTo(250, 160 + k * 40); g.lineTo(WW, 240 + k * 40); } g.stroke(); g.restore();
+    g.fillStyle = "#6b4630"; g.fillRect(244, 140, 10, 266); g.fillStyle = "#8a5a36"; for (let y = 150; y < 400; y += 30) g.fillRect(240, y, 18, 6);
+    g.fillStyle = "#e8d8b4"; rr(262, 262, 86, 34, 5); g.fillStyle = "#3a2416"; g.font = "800 9px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("EAST WING", 305, 273); g.fillText("CLOSED", 305, 286);
+  } else {
+    g.fillStyle = "#2e4a6a"; rr(262, 372, 86, 70, 6); g.strokeStyle = "#d9a14a"; g.lineWidth = 2; g.strokeRect(268, 378, 74, 58);
+  }
+  // partition with doorway
+  for (const [a, b] of [[0, 120], [240, WW]]){ g.fillStyle = "#5a3a26"; g.fillRect(a, 124, b - a, 7); g.fillStyle = "#7a4e30"; g.fillRect(a, 131, b - a, 13); g.fillStyle = "rgba(0,0,0,.25)"; for (let x = a; x < b; x += 12) g.fillRect(x, 131, 1, 13); }
+  g.fillStyle = "#4a2f1e"; g.fillRect(116, 118, 8, 26); g.fillRect(236, 118, 8, 26);
+  if (tr >= 3){ g.strokeStyle = "#2f6a3a"; g.lineWidth = 4; for (const [a, b] of [[0, 116], [244, WW]]){ g.beginPath(); for (let x = a; x <= b; x += 4) g.lineTo(x, 132 + Math.sin((x - a) / (b - a) * Math.PI * 3) * 3); g.stroke(); }
+    for (let x = 10; x < WW; x += 26) if (x < 112 || x > 248){ g.fillStyle = "#c0392b"; circ(x, 134 + Math.sin(x) * 2, 1.8); } }
+  g.fillStyle = "#e8d8b4"; rr(28, 128, 64, 14, 3); g.fillStyle = "#3a2416"; g.font = "800 8px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("STOCK ROOM", 60, 135.5);
+  // counter, till
+  g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(12, 494, 162, 6);
+  g.fillStyle = "#6b3f22"; g.fillRect(12, 482, 158, 14); g.fillStyle = "#a0683c"; g.fillRect(12, 466, 158, 17); g.fillStyle = "#b8804c"; g.fillRect(12, 466, 158, 2);
+  g.fillStyle = "#5a3418"; for (let x = 20; x < 170; x += 30) g.fillRect(x, 485, 22, 8);
+  g.fillStyle = "#8a6a2a"; g.fillRect(88, 462, 26, 14); g.fillStyle = "#d9b04a"; rr(90, 458, 22, 13, 2); g.fillStyle = "#f6e6a0"; g.fillRect(94, 455, 14, 4); g.fillStyle = "#6a4a1a"; for (let k = 0; k < 3; k++) circ(95 + k * 6, 465, 1.2);
+  g.fillStyle = "rgba(220,240,255,.5)"; rr(24, 456, 16, 14, 4); g.fillStyle = "#e05050"; circ(29, 464, 2); g.fillStyle = "#f0d040"; circ(34, 465, 2); g.fillStyle = "#50a050"; circ(31, 461, 2);
+  g.fillStyle = "#c9b089"; g.fillRect(136, 462, 4, 10); g.fillStyle = "#c9a043"; ell(132, 461, 7, 2); ell(144, 463, 7, 2);
+  if (tr >= 4){ for (let k = 0; k < 3; k++){ g.fillStyle = "#2f6a3a"; ell(150 + k * 7, 470, 4, 2.5); g.fillStyle = "#c0392b"; circ(150 + k * 7, 469, 1.3); } }
+  // front wall, door, windows, sign
+  g.fillStyle = "#4a2f1e"; g.fillRect(-6, 590, 268, 16); g.fillRect(328, 590, WW + 6 - 328, 16);
+  g.fillStyle = "#6b4630"; g.fillRect(-6, 590, 268, 3); g.fillRect(328, 590, WW + 6 - 328, 3);
+  g.fillStyle = "rgba(255,220,140,.55)"; for (let x = 10; x < 250; x += 40) g.fillRect(x, 595, 32, 6);
+  if (tr >= 4){ g.fillStyle = "#ffe08a"; for (let x = 26; x < 250; x += 40){ g.fillRect(x - 1, 594, 2, 5); } }
+  g.fillStyle = "#7a5a3a"; g.fillRect(262, 590, 4, 16); g.fillRect(324, 590, 4, 16);
+  g.fillStyle = "#8a5a32"; rr(270, 574, 52, 14, 3); g.fillStyle = "#6e4426"; g.fillRect(274, 578, 44, 6);
+  g.fillStyle = "rgba(235,240,250,.9)"; rr(258, 606, 74, 12, 4);
+  if (tr >= 2){ g.strokeStyle = "#2f6a3a"; g.lineWidth = 4; g.beginPath(); g.arc(240, 612, 7, 0, Math.PI * 2); g.stroke(); g.fillStyle = "#c0392b"; circ(240, 619, 2.2); circ(236, 607, 1.4); circ(244, 607, 1.4); }
+  g.fillStyle = "#2a1a10"; rr(30, 609, 190, 16, 3); g.fillStyle = "#d9a14a"; g.font = "900 10px Georgia,serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SCROOGE & MARLEY · PROVISIONS", 125, 617.5);
+  if (tr >= 5){ const x = 340, y = 470; g.fillStyle = "#4a2f1e"; g.fillRect(x - 2, y, 4, 8); g.fillStyle = "#2f6a3a"; for (let k = 0; k < 3; k++){ g.beginPath(); g.moveTo(x, y - 34 + k * 9); g.lineTo(x - 10 - k * 3, y - 14 + k * 8); g.lineTo(x + 10 + k * 3, y - 14 + k * 8); g.fill(); }
+    g.fillStyle = "#ffd84a"; circ(x, y - 35, 2.4); for (let k = 0; k < 6; k++){ g.fillStyle = ["#c0392b", "#f2b33d", "#e8e8ff"][k % 3]; circ(x - 7 + (k * 5) % 14, y - 22 + k * 3.5, 1.4); } }
+  g = keep;
+  layerKey = keyNow();
+}
+const keyNow = () => [view.W, view.H, view.dpr, sc, S.own, S.exp, tier()].join(",");
+
+/* ---------- particles and text */
+let parts = [], texts = [], shake = 0, flakes = [];
+for (let i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), s: .6 + Math.random() * 1.6, v: 12 + Math.random() * 22 });
+function burst(x, y, n, kind, sp){ for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, v = sp * (.4 + Math.random() * .8); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .5, life: 0, max: .5 + Math.random() * .5, kind, size: 1.5 + Math.random() * 2, gr: kind === "coin" ? 260 : kind === "heart" ? -30 : kind === "puff" ? -20 : 60 }); } }
+function addText(t, x, y, col, size){ texts.push({ t, x, y, col, size: size || 12, life: 0, max: 1.1 }); }
+const sndAt = {};
+function snd(n, p = 1, gap = .05){ if ((sndAt[n] || -9) > T - gap) return; sndAt[n] = T; Kit.sfx(n, p); }
+
+/* ---------- hints */
+const sayEl = $("say"), sayT = $("sayT"); let sayLeft = 0;
+function say(t, sec = 3){ sayT.textContent = t; sayEl.classList.add("on"); sayLeft = sec; }
+function hint(key, t, gap = 14){ if ((hintAt[key] || -99) > T - gap || card) return; hintAt[key] = T; say(t, 3.2); }
+
+/* ---------- choices: the story */
+const cardEl = $("card"), cardQ = $("cardQ"), cA = $("cA"), cB = $("cB"), cardBar = $("cardT");
+function openCard(k){
+  const E = EVENTS[k]; if (!E) return;
+  const v = { x: 220, y: 600, face: -1, walkT: 0, moving: false, path: null, look: LOOKS[E.look], st: "visit", kind: "visit", items: [], wants: [] };
+  if (k !== "bob"){ v.path = findPath(v.x, v.y + 10, 222, 552); S.cust.push(v); }
+  card = { k, t: 0, max: 12, v: k !== "bob" ? v : null };
+  cardQ.textContent = E.text;
+  const costA = E.costA ? Math.min(E.costA, Math.floor(S.purse)) : 0;
+  cA.innerHTML = E.a + "<small>♥ +" + E.ga + " goodwill" + (costA ? " · costs " + costA : "") + "</small>";
+  cB.innerHTML = E.b + "<small>" + (E.payB ? "+" + E.payB + " coins" : "Keep your coins") + "</small>";
+  cardEl.hidden = false; sayEl.classList.remove("on"); snd("pop"); Kit.buzz(15);
+}
+function choose(kind){
+  if (!card || phase !== "play") return;
+  const E = EVENTS[card.k], v = card.v; cardEl.hidden = true; if (teach) sayLeft = Math.min(sayLeft, .01);
+  if (kind){
+    const cost = E.costA ? Math.min(E.costA, Math.floor(S.purse)) : 0; S.purse -= cost;
+    const t0 = tier(); S.gw += E.ga; S.kind++; if (!S.daily){ PR.gw = S.gw; PR.purse = S.purse; save(); }
+    if (E.bonus) S.bonus += E.bonus;
+    const hx = v ? v.x : S.sc.x, hy = v ? v.y - 40 : S.sc.y - 50;
+    burst(hx, hy, 14, "heart", 60); addText("+" + E.ga + " goodwill", hx, hy - 12, "#ff9d8a", 12);
+    Kit.sfx("combo"); setTimeout(() => Kit.sfx("good"), 120); Kit.buzz(25); popPill("pG");
+    say(t0 < tier() ? "Scrooge feels " + TIERS[tier()][1].toLowerCase() + "! Word spreads: more customers." : "Word of your kindness spreads. More customers will come!", 3);
+  } else {
+    if (E.payB){ S.take += E.payB; S.purse += E.payB; if (!S.daily){ PR.purse = S.purse; save(); } addText("+" + E.payB, v ? v.x : TILL.x, (v ? v.y : TILL.y) - 44, "#ffe27a", 12); snd("coin"); popPill("pC"); }
+    else snd("tap", .8);
+  }
+  if (v){ v.happy = kind; v.st = "out"; v.path = findPath(v.x, v.y, DOOR.x, DOOR.y + 4); if (!kind) addText("...", v.x, v.y - 48, "#d9cdb8", 12); }
+  card = null;
+}
+for (const [el, k] of [[cA, true], [cB, false]]){ el.addEventListener("click", e => { e.stopPropagation(); choose(k); }); }
+for (const ev of ["pointerdown", "touchstart", "mousedown"]) cardEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+
+/* ---------- update */
+function scroogeSpeed(){ return 112 * S.spd; }
+function zoneCrate(o){ if (o.y < 80 || o.y > 120) return -1; for (let i = 0; i < 6; i++) if (Math.abs(o.x - CRATE_X[i]) < 26) return i; return -1; }
+function nearShelf(o, i){ const s = SLOT[i], dx = Math.max(Math.abs(o.x - s[0]) - 40, 0), dy = Math.max(Math.abs(o.y - s[1] - 1) - 12, 0); return Math.hypot(dx, dy) < 17; }
+function handle(o, cap, dt, who){
+  const ci = zoneCrate(o);
+  if (ci >= 0 && ci < S.own && o.stack.length < cap){
+    o.pickT += dt;
+    if (o.pickT >= (who ? .3 : .16)){ o.pickT = 0; o.stack.push(ci); if (!who){ snd("pop", 1 + o.stack.length * .08, .02); Kit.buzz(6); } burst(CRATE_X[ci], 70, 3, "dust", 30); }
+  } else o.pickT = 0;
+  let put = false;
+  for (let i = 0; i < S.own; i++){
+    const sh = S.shelves[i]; if (sh.n >= S.cap || !nearShelf(o, i)) continue;
+    const k = o.stack.lastIndexOf(i); if (k < 0) continue;
+    put = true; o.putT += dt;
+    if (o.putT >= (who ? .2 : .1)){ o.putT = 0; o.stack.splice(k, 1); sh.n++; sh.pop = 1; if (!who){ snd("tap", 1 + sh.n * .05, .02); if (teach === 2) teachStep(3); } burst(sh.x, sh.y - 6, 4, "star", 40); }
+    break;
+  }
+  if (!put) o.putT = 0;
+}
+function updScrooge(dt){
+  const o = S.sc; let vx = 0, vy = 0;
+  if (keys.l) vx--; if (keys.r) vx++; if (keys.u) vy--; if (keys.d) vy++;
+  if (ptr && ptr.stick){ const dx = ptr.x - ptr.x0, dy = ptr.y - ptr.y0, m = Math.hypot(dx, dy); if (m > 8){ const k = Math.min(1, m / 50) / m; vx = dx * k; vy = dy * k; } }
+  const m = Math.hypot(vx, vy), sp = scroogeSpeed();
+  if (m > .05){
+    o.path = null; if (m > 1){ vx /= m; vy /= m; }
+    const dx = vx * sp * dt, dy = vy * sp * dt, free = !walk(o.x, o.y);
+    if (free || walk(o.x + dx, o.y)) o.x += dx; if (free || walk(o.x, o.y + dy)) o.y += dy;
+    o.x = clamp(o.x, 4, WW - 4); o.y = clamp(o.y, 84, 586);
+    if (Math.abs(vx) > .1) o.face = vx > 0 ? 1 : -1; o.walkT += dt * sp * Math.min(1, m) / 14; o.moving = true;
+  } else if (o.path && o.path.length) follow(o, dt, sp);
+  else o.moving = false;
+  if (Math.random() < (o.moving ? .25 : 0)) parts.push({ x: o.x + (Math.random() - .5) * 6, y: o.y, vx: 0, vy: -6, life: 0, max: .4, kind: "dust", size: 1.5, gr: 0 });
+  handle(o, S.carry, dt, 0);
+  // the next shelf's pad: stand on it to buy
+  const pi = padIdx();
+  if (pi >= 0){
+    const s = SLOT[pi], on = Math.abs(o.x - s[0]) < 42 && Math.abs(o.y - s[1]) < 18, cost = GOODS[pi].cost;
+    if (on && S.purse >= cost){ S.padP += dt / 1.1; if (Math.random() < .3) snd("coin", 1 + S.padP * .5, .08); if (S.padP >= 1) buyShelf(pi); }
+    else { S.padP = Math.max(0, S.padP - dt * 2); if (on && !S.padNo){ S.padNo = 1; snd("bad", 1.4); say("You need " + cost + " coins to open the " + GOODS[pi].name.toLowerCase() + " shelf.", 2.5); } }
+    if (!on) S.padNo = 0;
+  }
+}
+const padIdx = () => S.daily || S.own >= 6 || (S.own >= 4 && !S.exp) ? -1 : S.own;
+function buyShelf(i){
+  S.purse -= GOODS[i].cost; S.own++; S.padP = 0; S.shelves[i].n = S.cap;
+  if (!S.daily){ PR.own = S.own; PR.purse = S.purse; save(); }
+  buildGrid(S.own, S.exp); layerKey = "";
+  const o = S.sc; if (!walk(o.x, o.y)){ o.y = SLOT[i][1] + 28; o.path = null; }
+  burst(SLOT[i][0], SLOT[i][1], 24, "star", 90); burst(SLOT[i][0], SLOT[i][1], 10, "coin", 70);
+  addText("New shelf: " + GOODS[i].name + "!", SLOT[i][0], SLOT[i][1] - 30, "#ffe27a", 13);
+  Kit.sfx("perfect"); Kit.buzz(40); shake = 5;
+}
+function updBob(dt){
+  const b = S.bobO; if (!b) return; const sp = 72 * BOB_SP[S.bob], cap = 2 + S.bob;
+  if (S.bobMode === "till"){
+    b.atTill = Math.hypot(b.x - BOBTILL.x, b.y - BOBTILL.y) < 6;
+    if (!b.atTill){ if (!b.path || !b.path.length) b.path = findPath(b.x, b.y, BOBTILL.x, BOBTILL.y); follow(b, dt, sp); } else { b.moving = false; b.face = 1; }
+    return;
+  }
+  b.atTill = false;
+  switch (b.st){
+    case "idle": {
+      let best = -1, bv = .7;
+      for (let i = 0; i < S.own; i++){ const v = S.shelves[i].n / S.cap; if (v < bv){ bv = v; best = i; } }
+      if (best >= 0){ b.g = best; b.st = "toCrate"; b.path = findPath(b.x, b.y, CRATE_X[best], 100); }
+      else { b.moving = false; b.t += dt; if (b.t > 2){ b.t = 0; b.path = findPath(b.x, b.y, 150 + Math.random() * 60, 160 + Math.random() * 20); b.st = "wander"; } }
+      break; }
+    case "wander": if (follow(b, dt, sp * .6)) b.st = "idle"; break;
+    case "toCrate": if (follow(b, dt, sp)){ b.st = "pick"; b.t = 0; } break;
+    case "pick": b.moving = false; handle(b, cap, dt, 1); if (b.stack.length >= cap){ const s = SLOT[b.g]; b.st = "toShelf"; b.path = findPath(b.x, b.y, s[0] + (Math.random() - .5) * 30, s[1] - 24); } break;
+    case "toShelf": if (follow(b, dt, sp)){ b.st = "put"; b.t = 0; } break;
+    case "put": b.moving = false; b.t += dt; handle(b, cap, dt, 1); if (!b.stack.includes(b.g) || S.shelves[b.g].n >= S.cap || b.t > 3){ b.stack.length = 0; b.st = "idle"; b.t = 0; } break;
+  }
+}
+function updCust(dt){
+  for (const c of S.cust){
+    if (c.kind === "visit"){ if (c.st === "visit") follow(c, dt, 50); else if (follow(c, dt, 55)) c.gone = true; continue; }
+    switch (c.st){
+      case "go": if (follow(c, dt, c.spd)){ c.st = "wait"; c.pat = 0; c.face = c.x < S.shelves[c.wants[0]].x ? 1 : -1; } break;
+      case "wait": {
+        const sh = S.shelves[c.wants[0]];
+        if (sh.n > 0){ c.take += dt; if (c.take > .35){ sh.n--; c.items.push(c.wants.shift()); snd("pop", .8, .06); nextWant(c); } }
+        else { c.pat += dt; if (c.pat > 18){ c.wants.shift(); c.missed++; addText("No " + GOODS[sh.g].name.toLowerCase() + "?", c.x, c.y - 52, "#ffd0a0", 10); nextWant(c); } }
+        break; }
+      case "queue": {
+        const i = S.queue.indexOf(c);
+        if (c.qi !== i){ c.qi = i; const p = qPos(i); c.path = findPath(c.x, c.y, p.x + (i > 7 ? (i - 7) * 4 : 0), p.y); }
+        follow(c, dt, c.spd); if (!c.moving) c.face = -1;
+        c.pat += dt * (i === 0 ? 1 : .8);
+        if (c.pat > 32) leave(c, false, "Too slow!");
+        break; }
+      case "out": if (follow(c, dt, c.spd * 1.1)) c.gone = true; break;
+    }
+  }
+  S.cust = S.cust.filter(c => !c.gone);
+}
+function updTill(dt){
+  const o = S.sc, at = Math.hypot(o.x - TILL.x, o.y - TILL.y) < 22, bob = S.bobO && S.bobO.atTill;
+  S.atTill = at; S.bobTill = bob;
+  const f = S.queue[0]; if (!f) return;
+  const p = qPos(0); if (Math.hypot(f.x - p.x, f.y - p.y) > 4) return;
+  const rate = (at ? 1 / .3 : 0) + (bob ? BOB_SP[S.bob] / .8 : 0);
+  if (!rate) return;
+  f.srv += rate * dt;
+  if (f.srv >= f.items.length){
+    let amt = 0; for (const i of f.items) amt += GOODS[i].price;
+    const tip = tier() >= 2 && S.rB() < .12 + tier() * .04 ? 1 + (tier() >= 4 ? 1 : 0) : 0;
+    amt += tip; S.take += amt; S.purse += amt; S.served++;
+    if (!S.daily){ PR.purse = S.purse; save(); }
+    burst(TILL.x, TILL.y + 14, 6 + Math.min(10, amt), "coin", 70);
+    addText("+" + amt + (tip ? " (tip!)" : ""), TILL.x + 14, TILL.y - 30, "#ffe27a", 13);
+    snd("coin", 1 + Math.min(.5, amt * .03), .04); Kit.buzz(8); popPill("pC");
+    if (f.missed === 0) burst(f.x, f.y - 40, 3, "heart", 30);
+    leave(f, true);
+    if (teach === 3) teachStep(4);
+  }
+}
+let teachMsg = "";
+function teachStep(n){
+  teach = n;
+  if (n < 4){ teachMsg = ["", "Walk to the back room and grab bread from its crate. Tap or drag to walk.", "Now put the bread on the bread shelf.", "Customers queue at the counter. Stand at the till to take their coins!"][n]; say(teachMsg, 99); }
+  else { say("Splendid! Keep the shelves full and the queue short.", 3.5); teach = 0; PR.taught = 1; save(); }
+}
+function update(dt){
+  T += dt;
+  for (const p of parts){ p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.gr * dt; }
+  parts = parts.filter(p => p.life < p.max);
+  for (const t of texts){ t.life += dt; t.y -= 22 * dt; }
+  texts = texts.filter(t => t.life < t.max);
+  for (const sh of S.shelves) sh.pop = Math.max(0, sh.pop - dt * 4);
+  shake = Math.max(0, shake - dt * 20);
+  if (sayLeft > 0){ sayLeft -= dt; if (sayLeft <= 0){ if (teach && phase === "play" && !card) say(teachMsg, 99); else sayEl.classList.remove("on"); } }
+  if (phase !== "play") return;
+  S.t += dt;
+  if (S.t >= DAY){ finish(); return; }
+  S.spawnT -= dt;
+  if (S.spawnT <= 0){ const ok = S.t < DAY - 8 && S.cust.length < maxCust() && !(teach && teach < 3 && S.t < 14); if (ok) spawn(); S.spawnT = ok ? interval() * (.7 + S.rA() * .6) : 1; }
+  if (S.bonus > 0){ S.bonusT -= dt; if (S.bonusT <= 0 && S.cust.length < maxCust() + 2){ S.bonus--; S.bonusT = 1.4; spawn(); } }
+  if (!card && S.evI < S.events.length && S.t >= S.events[S.evI].at){ openCard(S.events[S.evI].k); S.evI++; }
+  if (card){ card.t += dt; cardBar.style.width = (100 * (1 - card.t / card.max)) + "%"; if (card.t >= card.max) choose(false); }
+  updScrooge(dt); updBob(dt); updCust(dt); updTill(dt);
+  if (teach === 1 && S.sc.stack.length) teachStep(2);
+  const tr = tier(); if (tr !== lastTier){ if (tr > lastTier){ burst(S.sc.x, S.sc.y - 40, 20, "heart", 80); Kit.sfx("win"); } lastTier = tr; }
+  if (!teach && PR.days < 4 && !S.daily || !teach && S.daily && S.t < 30){
+    if (S.queue.length >= 2 && !S.atTill && !S.bobTill) hint("till", "Customers are waiting! Stand at the till to take their coins.");
+    else { const e = S.shelves.findIndex((s, i) => i < S.own && s.n === 0); if (e >= 0 && !S.sc.stack.includes(e)) hint("empty" + e, "The " + GOODS[e].name.toLowerCase() + " shelf is empty! Fetch more from the back room.", 16); }
+  }
+}
+
+/* ---------- draw */
+let stick = null;
+function target(){
+  if (teach === 1) return { x: CRATE_X[0], y: 92 };
+  if (teach === 2) return { x: SLOT[0][0], y: SLOT[0][1] - 6 };
+  if (teach === 3) return TILL;
+  if (PR.days >= 3 && !S.daily) return null;
+  const o = S.sc;
+  for (let i = 0; i < S.own; i++) if (o.stack.includes(i) && S.shelves[i].n < S.cap) return { x: SLOT[i][0], y: SLOT[i][1] - 6 };
+  if (S.queue.length && !S.atTill && !S.bobTill) return TILL;
+  const e = S.shelves.findIndex((s, i) => i < S.own && s.n <= 1); if (e >= 0 && o.stack.length < S.carry) return { x: CRATE_X[e], y: 92 };
+  return null;
+}
+function drawShelf(s, i){
+  const x = s.x, y = s.y, cap = S.cap;
+  g.fillStyle = "rgba(30,15,5,.3)"; g.fillRect(x - 38, y + 12, 80, 6);
+  g.fillStyle = "#5a3418"; g.fillRect(x - 38, y + 5, 4, 10); g.fillRect(x + 34, y + 5, 4, 10);
+  g.fillStyle = "#74462a"; g.fillRect(x - 40, y + 3, 80, 9);
+  const sq = 1 + s.pop * .04; g.save(); g.translate(x, y); g.scale(sq, sq);
+  g.fillStyle = "#b07a48"; g.fillRect(-40, -11, 80, 15); g.fillStyle = "#c48c56"; g.fillRect(-40, -11, 80, 2);
+  const per = Math.ceil(cap / 2), sp = 72 / per;
+  for (let k = 0; k < s.n; k++){ const row = k < per ? 0 : 1, col = row ? k - per : k; icon(s.g, -36 + sp * (col + .5) + row * sp * .3, row ? 0 : -6, 5.2); }
+  g.restore();
+  g.fillStyle = "#f1e4c6"; rr(x + 22, y + 4, 16, 8, 2); g.fillStyle = "#3a2416"; g.font = "800 7px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(GOODS[s.g].price + "c", x + 30, y + 8.3);
+  if (s.n === 0){ g.globalAlpha = .35 + .25 * Math.sin(T * 6); icon(s.g, x, y - 4, 7); g.globalAlpha = 1; }
+}
+function drawPad(i){
+  const s = SLOT[i], x = s[0], y = s[1], cost = GOODS[i].cost, can = S.purse >= cost;
+  g.fillStyle = can ? "rgba(242,179,61,.18)" : "rgba(0,0,0,.18)"; rr(x - 40, y - 13, 80, 26, 6);
+  if (S.padP > 0){ g.fillStyle = "rgba(242,179,61,.55)"; rr(x - 40, y - 13, 80 * Math.min(1, S.padP), 26, 6); }
+  g.setLineDash([5, 4]); g.strokeStyle = can ? "#f2b33d" : "rgba(240,220,190,.5)"; g.lineWidth = 2; g.strokeRect(x - 40, y - 13, 80, 26); g.setLineDash([]);
+  icon(i, x - 24, y, 6); coin(x + 2, y, 4.5); label(String(cost), x + 18, y + .5, 10, can ? "#ffe27a" : "#e6d9c2");
+}
+function drawWorld(){
+  // floor marks: till pad, pad, empty slots
+  const at = S.atTill;
+  g.fillStyle = at ? "rgba(255,220,120,.4)" : S.queue.length ? `rgba(255,220,120,${.18 + .12 * Math.sin(T * 5)})` : "rgba(255,220,120,.14)"; circ(TILL.x, TILL.y, 15);
+  g.strokeStyle = "rgba(255,230,160,.7)"; g.lineWidth = 1.5; g.beginPath(); g.arc(TILL.x, TILL.y, 15, 0, Math.PI * 2); g.stroke();
+  coin(TILL.x, TILL.y - 1, 4);
+  for (let i = S.own; i < 6; i++){ if (i >= 4 && !S.exp) break; if (i === padIdx()) drawPad(i); else { g.setLineDash([4, 5]); g.strokeStyle = "rgba(240,220,190,.25)"; g.lineWidth = 1.5; g.strokeRect(SLOT[i][0] - 40, SLOT[i][1] - 13, 80, 26); g.setLineDash([]); } }
+  // service progress
+  const f = S.queue[0];
+  if (f && f.srv > 0){ const p = f.srv / f.items.length; g.strokeStyle = "#7dffa8"; g.lineWidth = 3; g.beginPath(); g.arc(TILL.x, TILL.y + 18, 9, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke(); }
+  // depth-sorted things
+  const list = [];
+  for (let i = 0; i < S.own; i++) list.push([SLOT[i][1] + 13, 0, S.shelves[i]]);
+  for (const c of S.cust) list.push([c.y, 1, c]);
+  list.push([S.sc.y, 2, S.sc]);
+  if (S.bobO) list.push([S.bobO.y, 3, S.bobO]);
+  list.sort((a, b) => a[0] - b[0]);
+  for (const [, k, o] of list){
+    if (k === 0) drawShelf(o);
+    else if (k === 1){
+      person(o.x, o.y, o.look, o.face, o.walkT, o.moving, false);
+      if (o.items && o.items.length && o.st !== "wait") for (let i = 0; i < o.items.length; i++) icon(o.items[i], o.x + 7 * o.face * o.look.s, o.y - 14 - i * 6, 3.8);
+      if (o.st === "wait" && S.shelves[o.wants[0]].n === 0) thought(o.x, o.y - 50, o.wants[0], 1 - o.pat / 18);
+      else if (o.st === "queue" && o.pat > 12) patience(o.x, o.y - 48, 1 - o.pat / 32);
+      else if (o.st === "visit") { g.fillStyle = "#fff8e8"; circ(o.x, o.y - 50, 7); label("?", o.x, o.y - 50, 11, "#c0392b"); }
+      else if (o.st === "out" && o.happy === false && o.kind !== "visit"){ g.fillStyle = "rgba(60,60,70,.8)"; circ(o.x - 3, o.y - 46, 4); circ(o.x + 3, o.y - 47, 5); circ(o.x, o.y - 50, 4); }
+      else if (o.st === "out" && o.happy) heart(o.x, o.y - 46 - Math.sin(T * 6) * 2, 3.5);
+    } else if (k === 2){
+      person(o.x, o.y, LOOKS.scrooge, o.face, o.walkT, o.moving, o.stack.length > 0);
+      drawStack(o, 1.1);
+    } else {
+      person(o.x, o.y, LOOKS.bob, o.face, o.walkT, o.moving, o.stack.length > 0);
+      drawStack(o, .98);
+    }
+  }
+  // till label when Bob or Scrooge is serving
+  if (S.bobO && S.bobTill) label("Bob", BOBTILL.x, BOBTILL.y - 48, 9, "#ffe27a");
+  // carry count
+  const o = S.sc;
+  if (o.stack.length >= S.carry) label("FULL", o.x, o.y - 56 - S.carry * 8.5, 8, "#7dffa8");
+  // coach arrow
+  const tg = phase === "play" ? target() : null;
+  if (tg){ const b = Math.abs(Math.sin(T * 5)) * 6, y = tg.y - 26 - b; g.fillStyle = "#f2b33d"; g.strokeStyle = "#3a2416"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(tg.x, y + 10); g.lineTo(tg.x - 8, y); g.lineTo(tg.x - 3, y); g.lineTo(tg.x - 3, y - 8); g.lineTo(tg.x + 3, y - 8); g.lineTo(tg.x + 3, y); g.lineTo(tg.x + 8, y); g.closePath(); g.fill(); g.stroke(); }
+  if (tapMark){ const a = 1 - tapMark.t / .5; if (a > 0){ g.strokeStyle = `rgba(255,236,170,${a})`; g.lineWidth = 2; g.beginPath(); g.ellipse(tapMark.x, tapMark.y, 6 + tapMark.t * 20, (6 + tapMark.t * 20) * .5, 0, 0, Math.PI * 2); g.stroke(); } }
+  for (const p of parts){
+    const a = 1 - p.life / p.max; g.globalAlpha = Math.max(0, a);
+    if (p.kind === "coin") coin(p.x, p.y, 2.6);
+    else if (p.kind === "heart") heart(p.x, p.y, 3);
+    else if (p.kind === "star"){ g.fillStyle = "#ffe8a0"; g.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
+    else if (p.kind === "puff"){ g.fillStyle = "rgba(70,70,80,.7)"; circ(p.x, p.y, p.size * 2); }
+    else { g.fillStyle = "rgba(230,210,180,.5)"; circ(p.x, p.y, p.size); }
+  }
+  g.globalAlpha = 1;
+  for (const t of texts){ g.globalAlpha = Math.min(1, 2.2 * (1 - t.life / t.max)); label(t.t, t.x, t.y, t.size, t.col); }
+  g.globalAlpha = 1;
+}
+function thought(x, y, gi, frac){
+  g.fillStyle = "rgba(255,248,232,.95)"; circ(x - 4, y + 9, 1.8); rr(x - 10, y - 9, 20, 16, 7);
+  icon(gi, x, y - 1, 4.8);
+  g.strokeStyle = frac < .35 ? "#e0483a" : "#c9a043"; g.lineWidth = 2; g.beginPath(); g.arc(x, y - 1, 12, -Math.PI / 2, -Math.PI / 2 + Math.max(0, frac) * Math.PI * 2); g.stroke();
+}
+function patience(x, y, frac){
+  g.fillStyle = "rgba(20,14,8,.6)"; circ(x, y, 5.5);
+  g.fillStyle = frac < .35 ? "#e0483a" : "#f2b33d"; g.beginPath(); g.moveTo(x, y); g.arc(x, y, 4.5, -Math.PI / 2, -Math.PI / 2 + Math.max(0, frac) * Math.PI * 2); g.closePath(); g.fill();
+}
+let tapMark = null;
+function draw(){
+  const W = view.W, H = view.H, dpr = view.dpr;
+  if (layerKey !== keyNow()) buildLayer();
+  g = ctx; g.setTransform(1, 0, 0, 1, 0, 0);
+  const sx = shake ? (Math.random() - .5) * shake : 0, sy = shake ? (Math.random() - .5) * shake : 0;
+  g.fillStyle = "#1d2333"; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(layer, sx * dpr, sy * dpr);
+  // snow outside the shop
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.rect(ox - 6 * sc + sx, oy - 28 * sc + sy, 372 * sc, 634 * sc); g.clip("evenodd");
+  g.fillStyle = "rgba(240,245,255,.85)";
+  for (const f of flakes){ const x = ((f.x * W + Math.sin(T * .7 + f.y * 9) * 12) % W + W) % W, y = ((f.y * H + T * f.v) % H + H) % H; g.beginPath(); g.arc(x, y, f.s, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+  g.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (ox + sx), dpr * (oy + sy));
+  drawWorld();
+  // warm light and vignette
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = ox + 180 * sc, cy = oy + 300 * sc, rg = g.createRadialGradient(cx, cy, 40 * sc, cx, cy, 420 * sc);
+  rg.addColorStop(0, "rgba(255,200,120,.08)"); rg.addColorStop(1, "rgba(10,6,4,.35)"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  if (S.t > DAY - 30 && phase === "play"){ g.fillStyle = `rgba(20,20,60,${(S.t - (DAY - 30)) / 30 * .18})`; g.fillRect(0, 0, W, H); }
+  if (ptr && ptr.stick && phase === "play"){
+    const dx = ptr.x - ptr.x0, dy = ptr.y - ptr.y0, m = Math.hypot(dx, dy), k = m > 50 ? 50 / m : 1;
+    g.fillStyle = "rgba(20,14,8,.35)"; g.strokeStyle = "rgba(255,236,170,.5)"; g.lineWidth = 2; g.beginPath(); g.arc(ptr.x0, ptr.y0, 50, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = "rgba(242,179,61,.85)"; g.beginPath(); g.arc(ptr.x0 + dx * k, ptr.y0 + dy * k, 20, 0, Math.PI * 2); g.fill();
+  }
+}
+
+/* ---------- HUD */
+const topEl = $("top"), tvEl = $("tv"), cvEl = $("cv"), gvEl = $("gv"), pT = $("pT");
+let lastHud = "";
+function popPill(id){ const e = $(id); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); setTimeout(() => e.classList.remove("pop"), 160); }
+function clock(t){ const m = 9 * 60 + Math.floor(t / DAY * 540), h = Math.floor(m / 60), mm = m % 60; return ((h - 1) % 12 + 1) + ":" + String(mm - mm % 5).padStart(2, "0") + (h < 12 ? " am" : " pm"); }
+function syncHud(){
+  if (phase !== "play") return;
+  const k = clock(S.t) + "|" + S.take + "|" + tier();
+  if (k === lastHud) return; lastHud = k;
+  tvEl.textContent = clock(S.t); cvEl.textContent = S.take; gvEl.textContent = TIERS[tier()][1];
+  pT.classList.toggle("late", S.t > DAY - 30);
+}
+
+/* ---------- input */
+const keys = { l: 0, r: 0, u: 0, d: 0 };
+const KMAP = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d" };
+addEventListener("keydown", e => {
+  if (document.querySelector(".k-sheet") || !$("shopM").hidden) return;
+  if (phase !== "play") return;
+  const k = KMAP[e.code]; if (k){ keys[k] = 1; e.preventDefault(); return; }
+  if (card && (e.code === "Digit1" || e.code === "KeyY")){ e.preventDefault(); choose(true); }
+  else if (card && (e.code === "Digit2" || e.code === "KeyN")){ e.preventDefault(); choose(false); }
+});
+addEventListener("keyup", e => { const k = KMAP[e.code]; if (k) keys[k] = 0; });
+addEventListener("blur", () => { keys.l = keys.r = keys.u = keys.d = 0; });
+let ptr = null;
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault(); if (phase !== "play") return;
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, stick: false };
+});
+cv.addEventListener("pointermove", e => {
+  if (!ptr || e.pointerId !== ptr.id) return; ptr.x = e.clientX; ptr.y = e.clientY;
+  if (!ptr.stick && Math.hypot(ptr.x - ptr.x0, ptr.y - ptr.y0) > 14){ ptr.stick = true; if (S) S.sc.path = null; }
+});
+cv.addEventListener("pointerup", e => { if (!ptr || e.pointerId !== ptr.id) return; if (!ptr.stick && phase === "play") tapTo(ptr.x, ptr.y); ptr = null; });
+cv.addEventListener("pointercancel", () => { ptr = null; });
+addEventListener("contextmenu", e => e.preventDefault());
+function tapTo(px, py){
+  const x = clamp((px - ox) / sc, 4, WW - 4), y = clamp((py - oy) / sc, 0, 600);
+  const o = S.sc; o.path = findPath(o.x, o.y, x, y); tapMark = { x, y, t: 0 };
+}
+
+/* ---------- intro, ledger, flow */
+const startEl = $("start"), goEl = $("go"), dailyEl = $("daily"), ledEl = $("led"), bstEl = $("bst"), moodEl = $("mood"), shopM = $("shopM");
+function renderIntro(){
+  const tr = tierOf(URL_D.on ? 20 : PR.gw), nx = TIERS[tr + 1];
+  const pct = nx ? 100 * (PR.gw - TIERS[tr][0]) / (nx[0] - TIERS[tr][0]) : 100;
+  moodEl.innerHTML = `<b>♥ Scrooge is ${URL_D.on ? "Softening" : TIERS[tr][1]}</b><i>"${TIERS[tr][2]}"</i>` + (URL_D.on ? "" : `<div class="gb"><span style="width:${clamp(pct, 3, 100)}%"></span></div>`);
+  const db = Kit.dailyBest(TODAY.day).best;
+  if (URL_D.on){
+    goEl.textContent = "Play Daily #" + URL_D.n; dailyEl.hidden = true; ledEl.hidden = true;
+    bstEl.textContent = "Same shop and customers for everyone today" + (db ? " · Today's best: " + db : "");
+    return;
+  }
+  goEl.textContent = "Play · Day " + PR.day;
+  dailyEl.hidden = false; dailyEl.textContent = "Daily #" + TODAY.n + (db ? " · best " + db : "");
+  ledEl.hidden = false; ledEl.textContent = "Ledger · " + Math.floor(PR.purse) + " coins";
+  const b = Kit.get("best", 0);
+  bstEl.textContent = b ? "Best day's takings: " + b : "Kindness brings more customers";
+}
+function ledgerItems(){
+  const L = [];
+  if (PR.carry < 4) L.push({ k: "carry", name: "Bigger arms", line: `Carry ${CARRY[PR.carry]} → ${CARRY[PR.carry + 1]} items at once`, cost: CARRY_C[PR.carry] });
+  else L.push({ k: "carry", name: "Bigger arms", line: `Carry ${CARRY[4]} items`, max: 1 });
+  if (PR.spd < 4) L.push({ k: "spd", name: "Quick boots", line: "Walk faster round the shop", cost: SPD_C[PR.spd] });
+  else L.push({ k: "spd", name: "Quick boots", line: "As quick as Scrooge gets", max: 1 });
+  if (PR.own < 6){ const nr = PR.own >= 4 && !PR.exp; L.push({ k: "own", name: "New shelf: " + GOODS[PR.own].name, line: nr ? "Expand the shop first" : `Sells for ${GOODS[PR.own].price} each. More goods, more customers.`, cost: GOODS[PR.own].cost, no: nr }); }
+  if (!PR.exp) L.push({ k: "exp", name: "Expand the shop", line: "Open the east wing: room for tea and toys, and more customers", cost: EXP_C });
+  if (PR.shelf < 2) L.push({ k: "shelf", name: "Deeper shelves", line: `Each shelf holds ${SHCAP[PR.shelf]} → ${SHCAP[PR.shelf + 1]}`, cost: SHCAP_C[PR.shelf] });
+  if (PR.bob < 3) L.push({ k: "bob", name: PR.bob ? "Raise Bob's wages" : "Hire Bob Cratchit", line: PR.bob ? "A happy clerk works faster" : "A clerk who restocks the shelves or works the till", cost: BOB_C[PR.bob] });
+  return L;
+}
+function openLedger(){
+  const L = ledgerItems();
+  $("shopIn").innerHTML = `<h3><i class="cz"></i> Scrooge's Ledger: ${Math.floor(PR.purse)} coins</h3><p>Every coin you take goes in the savings. Spend it here, or stand on a glowing floor spot in the shop to open a new shelf.</p>` +
+    L.map(it => { const can = !it.max && !it.no && PR.purse >= it.cost;
+      return `<div class="it"><div><b>${it.name}</b><span>${it.line}</span></div><button data-k="${it.k}" ${can ? "" : "disabled"}>${it.max ? "Done" : `<i class="cz"></i>${it.cost}`}</button></div>`; }).join("") +
+    (PR.bob ? `<div class="it"><div><b>Bob works at</b><span>Shelves: he restocks the emptiest shelf. Till: he serves the queue.</span></div><div class="tg"><button data-m="stock" aria-pressed="${PR.bobMode === "stock"}">Shelves</button><button data-m="till" aria-pressed="${PR.bobMode === "till"}">Till</button></div></div>` : "") +
+    `<button class="cl" data-x>Done</button>`;
+  shopM.hidden = false;
+}
+shopM.addEventListener("click", e => {
+  if (e.target === shopM || e.target.closest("[data-x]")){ shopM.hidden = true; renderIntro(); return; }
+  const m = e.target.closest("[data-m]"); if (m){ PR.bobMode = m.dataset.m; save(); Kit.sfx("tap"); openLedger(); return; }
+  const b = e.target.closest("[data-k]"); if (!b || b.disabled) return;
+  const it = ledgerItems().find(x => x.k === b.dataset.k); if (!it || it.max || it.no || PR.purse < it.cost) return;
+  PR.purse -= it.cost;
+  if (it.k === "carry") PR.carry++; else if (it.k === "spd") PR.spd++; else if (it.k === "own") PR.own++; else if (it.k === "exp") PR.exp = 1; else if (it.k === "shelf") PR.shelf++; else if (it.k === "bob") PR.bob++;
+  save(); Kit.sfx("perfect"); Kit.buzz(20);
+  if (phase === "intro"){ S = newDay({}); buildGrid(S.own, S.exp); layerKey = ""; }
+  openLedger();
+});
+for (const ev of ["pointerdown", "keydown"]) shopM.addEventListener(ev, e => e.stopPropagation());
+goEl.addEventListener("click", () => start({ daily: URL_D.on }));
+dailyEl.addEventListener("click", () => start({ daily: true }));
+ledEl.addEventListener("click", () => openLedger());
+
+function start(o){
+  document.querySelector(".k-ov")?.remove();
+  startEl.hidden = true; shopM.hidden = true;
+  if (o.daily && !D.on) D = TODAY;
+  S = newDay({ daily: !!o.daily }); buildGrid(S.own, S.exp); layerKey = "";
+  lastTier = tier(); parts = []; texts = []; shake = 0; card = null; cardEl.hidden = true; hintAt = {}; lastHud = ""; ptr = null; tapMark = null;
+  phase = "play"; topEl.hidden = false;
+  teach = !PR.taught && !S.daily ? 1 : 0;
+  if (teach){ S.shelves[0].n = 0; S.shelves[1].n = S.cap; }
+  hud.set(S.daily ? "Daily #" + D.n : "Day " + S.day);
+  Kit.count("start"); if (S.daily) Kit.count("daily"); Kit.sfx("whoosh");
+  if (teach) teachStep(1);
+  else say(S.daily ? "Daily challenge: same shop, same customers for everyone. Biggest takings wins!" : "Tap or drag to walk. Stock the shelves, then work the till.", 3.5);
+  syncHud();
+}
+function finish(){
+  phase = "over"; topEl.hidden = true; cardEl.hidden = true; card = null; sayEl.classList.remove("on"); ptr = null;
+  const take = S.take, daily = S.daily, tr = tier();
+  if (!daily){ PR.purse = S.purse; PR.gw = S.gw; PR.day++; PR.days = (PR.days | 0) + 1; }
+  else PR.purse += take;
+  save();
+  Kit.count("over"); Kit.sfx("win"); Kit.buzz(60);
+  const b = daily ? null : Kit.best(take, "best"), db = daily ? Kit.dailyBest(D.day, take) : null;
+  const sub = `Served ${S.served} customer${S.served === 1 ? "" : "s"}` + (S.lost ? `, ${S.lost} left unhappy.` : ", and nobody left unhappy!") + (S.kind ? ` ${S.kind} kind deed${S.kind > 1 ? "s" : ""} today.` : "") + ` Scrooge: "${TIERS[tr][2]}"`;
+  Kit.end({
+    title: "Closing time!", big: take, face: ART,
+    best: db ? { best: db.best, isNew: db.isNew, label: "Today's best" } : { best: b.best, isNew: b.isNew, label: "Best day" },
+    sub,
+    primary: { label: daily ? "Try today's again" : "Open the shop · Day " + PR.day, fn: () => start({ daily }) },
+    gameTitle: TITLE,
+    ...(db ? { daily: D, shareText: `Daily #${D.n} in ${TITLE}: I took ${take} coins. Beat it:`, shareUrl: Kit.dailyUrl(D.day) }
+      : { shareText: `I took ${take} coins in one day at ${TITLE}. Can you beat it?` })
+  });
+  const ov = document.querySelector(".k-ov"), img = ov?.querySelector("img"); if (img) img.style.objectPosition = "50% 12%";
+  const row = ov?.querySelector(".k-row");
+  if (row){ const mb = document.createElement("button"); mb.className = "k-btn k-g"; mb.textContent = "Ledger · " + Math.floor(PR.purse);
+    mb.addEventListener("click", () => { ov.remove(); showIntro(); openLedger(); }); row.prepend(mb); }
+}
+function showIntro(){ phase = "intro"; topEl.hidden = true; S = newDay({}); buildGrid(S.own, S.exp); layerKey = ""; renderIntro(); startEl.hidden = false; hud.set("Corner Shop"); }
+
+/* ---------- loop */
+let acc = 0, lastTs = 0;
+function frame(ts){
+  const dt = Math.min(.1, lastTs ? (ts - lastTs) / 1000 : 0); lastTs = ts;
+  acc += dt;
+  while (acc >= DT){ update(DT); acc -= DT; }
+  if (tapMark){ tapMark.t += dt; if (tapMark.t > .5) tapMark = null; }
+  syncHud(); draw();
+  requestAnimationFrame(frame);
+}
+addEventListener("resize", layout);
+S = newDay({}); buildGrid(S.own, S.exp); layout(); renderIntro();
+requestAnimationFrame(frame);
+addEventListener("pagehide", () => { if (phase === "play" && !S.daily){ PR.purse = S.purse; PR.gw = S.gw; save(); } });
+
+/* ---------- live state for reviewers and tests */
+window.__game = {
+  get phase(){ return phase; }, get score(){ return S.take; }, get level(){ return S.day; }, get day(){ return S.day; },
+  get timeLeft(){ return Math.max(0, Math.round(DAY - S.t)); }, get clock(){ return clock(S.t); }, get takings(){ return S.take; }, get purse(){ return Math.floor(S.purse); },
+  get goodwill(){ return S.gw; }, get mood(){ return TIERS[tier()][1]; }, get carrying(){ return S.sc.stack.map(i => GOODS[i].id); }, get carry(){ return S.carry; },
+  get shelves(){ return S.shelves.slice(0, S.own).map(s => ({ good: GOODS[s.g].id, n: s.n, cap: S.cap })); },
+  get customers(){ return S.cust.filter(c => c.kind !== "visit").length; }, get queue(){ return S.queue.length; }, get served(){ return S.served; }, get lost(){ return S.lost; },
+  get atTill(){ return !!S.atTill; }, get bob(){ return S.bobO ? { mode: S.bobMode, level: S.bob, x: Math.round(S.bobO.x), y: Math.round(S.bobO.y) } : null; },
+  get scrooge(){ return { x: Math.round(S.sc.x), y: Math.round(S.sc.y) }; }, get choice(){ return card ? card.k : null; }, get teaching(){ return teach; },
+  get daily(){ return S.daily ? { day: D.day, n: D.n, seed: D.seed } : null; }, get progress(){ return JSON.parse(JSON.stringify(PR)); }, get state(){ return S; },
+  start: (daily = false) => start({ daily }), moveTo(x, y){ S.sc.path = findPath(S.sc.x, S.sc.y, x, y); return S.sc.path.length; }, choose: kind => choose(!!kind),
+  tick(seconds = 1){ const n = Math.round(seconds * 60); for (let i = 0; i < n && phase === "play"; i++) update(DT); draw(); return S.take; }
+};
+})();
+</script>
+</body>
+</html>

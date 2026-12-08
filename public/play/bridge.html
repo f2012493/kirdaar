@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en" data-game="bridge">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sinbad's Bridge Race · Kirdaar Play</title>
+<meta name="description" content="Run over planks to stack them high, lay your bridge island to island, knock rivals' stacks loose and reach the treasure first.">
+<meta property="og:title" content="Sinbad's Bridge Race">
+<meta property="og:description" content="Stack planks, build your bridge, reach the treasure first.">
+<meta property="og:image" content="/art/sinbad-480.webp">
+<meta name="theme-color" content="#0d4f7a">
+<style>
+html,body{margin:0;height:100%;background:#0d4f7a;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.st,.lv{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 36%,rgba(6,30,52,.3),rgba(4,18,34,.9) 72%)}
+.st{cursor:pointer}
+.st[hidden],.lv[hidden],.rs[hidden],.cm[hidden]{display:none}
+.fr{width:136px;height:178px;border-radius:70px 70px 20px 20px;border:4px solid #f2b33d;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 7px rgba(242,179,61,.18);animation:bob 2.4s ease-in-out infinite;background:#1d5f8c}
+.fr img{width:100%;height:100%;object-fit:cover;object-position:57% 44%;display:block}
+.st h1{font:900 40px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000;max-width:14ch}
+.st h1 em{font-style:normal;color:#f2b33d;display:block;font-size:48px}
+.st p,.lv p{margin:0;max-width:30ch;color:#e6ddc8;font-size:16px;line-height:1.4}
+.st .how{font-size:14px;color:#b9d6e8}
+.bst{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#a9c2d2;min-height:1em}
+.cm{font-size:12px;color:#ffd98a;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px}
+.small{font-size:12px;color:#8aa3b3}
+.go{border:0;border-radius:999px;padding:17px 30px;font:800 18px system-ui,sans-serif;background:#f2b33d;color:#1b1408;min-width:220px;cursor:pointer;box-shadow:0 8px 24px rgba(242,179,61,.35);animation:pulse 1.6s ease-in-out infinite}
+.lv .medal{width:104px;height:104px;border-radius:50%;border:4px solid #f2b33d;overflow:hidden;background:#1d5f8c;box-shadow:0 0 0 7px rgba(242,179,61,.16),0 10px 40px #000}
+.lv .medal img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.lv .medal img.zoom{width:208px;height:auto;max-width:none;margin:-87px 0 0 -67px}
+.lv .pl{font:900 78px/1 ui-serif,Georgia,serif;color:#f2b33d;text-shadow:0 6px 30px rgba(0,0,0,.6);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.lv h2{font:900 28px/1.1 ui-serif,Georgia,serif;margin:0;max-width:18ch}
+.lv .sc{font:800 15px system-ui,sans-serif;letter-spacing:.08em;color:#9fe0b4}
+.rs{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;border:0;border-radius:999px;padding:15px 24px;font:900 18px system-ui,sans-serif;background:#7dd88f;color:#0d2a14;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 5px rgba(125,216,143,.25);cursor:pointer;animation:pulse 1.1s ease-in-out infinite;white-space:nowrap}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.rs{animation-name:pulseX}
+@keyframes pulseX{50%{transform:translateX(-50%) scale(1.07)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@media (prefers-reduced-motion: reduce){.fr,.go,.rs,.lv .pl{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="st" id="start">
+  <div class="fr"><img id="stImg" src="/art/sinbad-480.webp" alt="Sinbad"></div>
+  <h1 id="stTitle">Sinbad's <em>Bridge Race</em></h1>
+  <p id="stTag">Stack planks, build your bridge, reach the treasure first.</p>
+  <p class="how" id="stHow">Drag anywhere to run.</p>
+  <button class="go" id="go">Play</button>
+  <div class="bst" id="bst"></div>
+  <div class="cm" id="cm" hidden>Made by the community</div>
+  <span class="small">Characters from public-domain stories · Made with AI</span>
+</div>
+<div class="lv" id="lv" hidden>
+  <div class="medal"><img id="lvImg" class="zoom" src="/art/sinbad-480.webp" alt=""></div>
+  <div class="pl" id="lvPlace">1st</div>
+  <h2 id="lvTitle"></h2>
+  <p id="lvSub"></p>
+  <div class="sc" id="lvScore"></div>
+  <button class="go" id="lvNext">Next voyage</button>
+</div>
+<button class="rs" id="rescue" hidden>+10 planks</button>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+"use strict";
+
+// LOGIC START
+// Pure rules: seeded randomness only, no page access. test/bridge.test.mjs lifts this block into Node.
+// World units: x runs across the islands (0 is the middle); y runs north from the first island's south shore.
+// Each crew owns one bridge lane between every pair of islands; a plank is laid each time you step past the end.
+const CFG = { STEP: 1 / 60, IW: 13, IH: 9, IH_END: 7, SL: 0.55, BW: 1.6, R: 0.42, PV: 5.4, PICK: 0.8, MAXSTACK: 60,
+  RESPAWN: 2.6, MAXLOOSE: 36, LOOSE_LIFE: 9, MAXEV: 48, STUN: 0.8, IMMUNE: 1.3, TREASURE_R: 1.1, RESCUE: 10,
+  COLS: 7, ROWS: 5, MAXLEVEL: 99 };
+const POOL = ["#2f9e44", "#8b5cf6", "#2b6fd6", "#f2b33d", "#ec5fa8", "#ff7a1a"];
+const DMUL = [1, .84, .92, 1, 1.08, 1.16], BMUL = [1, .8, .9, 1, 1.1, 1.2];
+const PLACE_PTS = [300, 180, 100];
+const ORIGINAL = {
+  title: "Sinbad's Bridge Race",
+  tagline: "Stack planks, build your bridge, reach the treasure first.",
+  hero: { name: "Sinbad", art: "/art/sinbad-480.webp" },
+  rival: { name: "Captain Gull", art: "" },
+  palette: { sea: "#1677b3", sand: "#f0d39a", accent: "#e2473b" },
+  words: {
+    start: "Grab the red planks, sailor. The gold won't wait.",
+    win: ["Treasure first! The gulls will sing of it.", "First ashore, first to the gold.", "Another chest, another tale for the harbour.",
+      "They were still tying knots when I landed.", "Gold in hand and dry boots. A fine day."],
+    lose: ["The sea kept this one. Next tide is ours.", "Last ashore. Even the gulls felt sorry.", "A slow crossing. We sail again.",
+      "They beat me to it. I'll be lighter on my feet."],
+    quips: ["Seven voyages taught me one thing: carry more planks.", "The sea keeps what you drop. Hold tight.",
+      "Mind the big stacks. They hit like a squall.", "Another island, another bridge. The treasure is patient.",
+      "I once crossed a whale's back. This is easier.", "Rivals ahead? Good. They show us the way.",
+      "Salt in the beard, wind at my back.", "Build long, run fast, never look down.", "Every plank is a promise to the next shore.",
+      "A captain doesn't count gulls. He counts planks.", "Steady feet, full arms, clear horizon.", "Wet boots are the price of a short cut."]
+  },
+  items: { collect: "planks" },
+  difficulty: 3,
+  seed: 0
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function rnd(g){ // mulberry32, state kept in g.rs
+  let t = (g.rs = (g.rs + 0x6D2B79F5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function islandsFor(level){ return level <= 2 ? 3 : level <= 5 ? 4 : 5; }
+function rivalsFor(level){ return level <= 2 ? 2 : 3; }
+function rivalSpeed(level, diff){ return Math.min(CFG.PV, (4 + 0.2 * (level - 1)) * DMUL[diff]); }
+function smartness(level, diff){ return clamp(0.3 + 0.1 * (level - 1) + 0.08 * (diff - 3), 0, 1); }
+function bridgeLen(level, diff, u){ return clamp(Math.round((8 + 1.4 * level + 4 * u) * BMUL[diff]), 6, 30); }
+function hexRgb(h){ const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+// The player's crew wears the accent; rivals get the pool colours that stand furthest from it.
+function crewColors(accent){
+  const a = hexRgb(accent), d = c => { const b = hexRgb(c); return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; };
+  const rest = POOL.filter(c => d(c) >= 9000);
+  for (const c of POOL) if (rest.length < 3 && !rest.includes(c)) rest.push(c);
+  return [accent, rest[0], rest[1], rest[2]];
+}
+
+function newGame(seed, diff, level){
+  const s = Number.isFinite(+seed) ? Math.floor(Math.abs(+seed)) % 2147483646 + 1 : 1;
+  const g = { seed: s, diff: clamp(Math.round(+diff || 3), 1, 5), level: clamp(Math.floor(+level || 1), 1, CFG.MAXLEVEL) - 1,
+    score: 0, cleared: 0, firsts: 0 };
+  nextLevel(g);
+  return g;
+}
+// Builds the next island chain: more islands, longer bridges, faster and smarter rivals as levels rise.
+function nextLevel(g){
+  g.level = Math.min(CFG.MAXLEVEL, g.level + 1);
+  g.rs = (Math.imul(g.seed ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(g.level, 0xC2B2AE35)) | 0;
+  const n = islandsFor(g.level), nr = 1 + rivalsFor(g.level);
+  g.nr = nr; g.smart = smartness(g.level, g.diff);
+  g.islands = []; g.bridges = [];
+  let y = 0;
+  for (let i = 0; i < n; i++){
+    const h = i === n - 1 ? CFG.IH_END : CFG.IH;
+    g.islands.push({ i, y0: y, y1: y + h });
+    y += h;
+    if (i < n - 1){
+      const L = bridgeLen(g.level, g.diff, rnd(g));
+      g.bridges.push({ i, L, y0: y, y1: y + L * CFG.SL, built: new Array(nr).fill(0) });
+      y += L * CFG.SL;
+    }
+  }
+  const last = g.islands[n - 1];
+  g.treasure = { x: 0, y: last.y0 + 4.3 };
+  const sp = nr <= 3 ? 4.2 : 3.2;
+  g.laneX = []; for (let l = 0; l < nr; l++) g.laneX.push((l - (nr - 1) / 2) * sp);
+  const perm = []; for (let l = 0; l < nr; l++) perm.push(l);
+  for (let l = nr - 1; l > 0; l--){ const k = Math.floor(rnd(g) * (l + 1)); const t = perm[l]; perm[l] = perm[k]; perm[k] = t; }
+  g.planks = [];
+  for (let i = 0; i < n - 1; i++){
+    const is = g.islands[i], cols = [], cw = (CFG.IW - 2) / CFG.COLS, rh = (CFG.IH - 2.8) / CFG.ROWS;
+    for (let k = 0; k < CFG.COLS * CFG.ROWS; k++) cols.push(k % nr);
+    for (let k = cols.length - 1; k > 0; k--){ const m = Math.floor(rnd(g) * (k + 1)); const t = cols[k]; cols[k] = cols[m]; cols[m] = t; }
+    for (let r = 0; r < CFG.ROWS; r++) for (let c = 0; c < CFG.COLS; c++){
+      g.planks.push({ i, c: cols[r * CFG.COLS + c], on: true, t: 0, born: -1,
+        x: -CFG.IW / 2 + 1 + (c + 0.5) * cw + (rnd(g) - 0.5) * 0.6,
+        y: is.y0 + 1.8 + (r + 0.5) * rh + (rnd(g) - 0.5) * 0.5, rot: (rnd(g) - 0.5) * 1.2 });
+    }
+  }
+  const rs = rivalSpeed(g.level, g.diff);
+  g.racers = [];
+  for (let j = 0; j < nr; j++){
+    g.racers.push({ j, c: j, lane: perm[j], x: g.laneX[perm[j]], y: 0.9, vx: 0, vy: 0, kx: 0, ky: 0, stack: 0, stun: 0, immune: 0,
+      fin: false, place: 0, laid: 0, bumped: 0, knocked: 0, speed: j ? rs * (0.95 + 0.1 * rnd(g)) : CFG.PV,
+      ai: { isl: -1, goal: 0, tgt: null, think: 0, chase: -1, chaseT: 0 } });
+  }
+  g.loose = []; g.events = []; g.t = 0; g.over = false; g.result = null; g.placed = 0; g.rescued = false; g.input = { x: 0, y: 0 };
+  return g;
+}
+function pushEv(g, e){ g.events.push(e); if (g.events.length > CFG.MAXEV) g.events.shift(); }
+function islandAt(g, y){ for (const is of g.islands) if (y >= is.y0 && y <= is.y1) return is.i; return -1; }
+function bridgeAt(g, y){ for (const b of g.bridges) if (y > b.y0 && y < b.y1) return b.i; return -1; }
+function inLane(g, r){ return Math.abs(r.x - g.laneX[r.lane]) <= CFG.BW / 2 - 0.2; }
+// Islands are open sand; a bridge lane only carries its own crew, and only as far as it is built.
+function walkable(g, r, x, y){
+  for (const is of g.islands) if (y >= is.y0 && y <= is.y1) return Math.abs(x) <= CFG.IW / 2 - CFG.R;
+  for (const b of g.bridges) if (y > b.y0 && y < b.y1) return Math.abs(x - g.laneX[r.lane]) <= CFG.BW / 2 - 0.2 && y <= b.y0 + b.built[r.lane] * CFG.SL;
+  return false;
+}
+function layAhead(g, r, ny){
+  for (const b of g.bridges){
+    if (ny > b.y0 && ny < b.y1 && r.y <= b.y1 && inLane(g, r)){
+      const bl = b.built[r.lane];
+      if (bl < b.L && ny > b.y0 + bl * CFG.SL && r.stack > 0){
+        b.built[r.lane]++; r.stack--; r.laid++;
+        pushEv(g, { k: "lay", j: r.j, i: b.i, lane: r.lane, n: b.built[r.lane], L: b.L });
+        if (b.built[r.lane] === b.L) pushEv(g, { k: "built", j: r.j, i: b.i });
+      }
+      return;
+    }
+  }
+}
+function move(g, r, dx, dy){
+  if (dx){
+    const isl = islandAt(g, r.y), lx = g.laneX[r.lane];
+    r.x = isl >= 0 ? clamp(r.x + dx, -CFG.IW / 2 + CFG.R, CFG.IW / 2 - CFG.R) : clamp(r.x + dx, lx - CFG.BW / 2 + 0.2, lx + CFG.BW / 2 - 0.2);
+  }
+  if (dy){
+    const ny = r.y + dy;
+    if (dy > 0) layAhead(g, r, ny);
+    if (walkable(g, r, r.x, ny)) r.y = ny;
+    else for (let k = 0; k < 5; k++){ dy *= 0.5; if (walkable(g, r, r.x, r.y + dy)) r.y += dy; }
+  }
+}
+function addLoose(g, l){ g.loose.push(l); while (g.loose.length > CFG.MAXLOOSE) g.loose.shift().gone = true; }
+function pickup(g, r){
+  const isl = islandAt(g, r.y), P2 = CFG.PICK * CFG.PICK;
+  if (isl < 0 || r.stack >= CFG.MAXSTACK) return;
+  for (const p of g.planks){
+    if (!p.on || p.i !== isl || p.c !== r.c) continue;
+    const dx = p.x - r.x, dy = p.y - r.y;
+    if (dx * dx + dy * dy < P2){
+      p.on = false; p.t = CFG.RESPAWN; r.stack++;
+      pushEv(g, { k: "pick", j: r.j, n: r.stack, x: p.x, y: p.y });
+      if (r.stack >= CFG.MAXSTACK) return;
+    }
+  }
+  for (let k = g.loose.length - 1; k >= 0; k--){
+    const l = g.loose[k];
+    if (l.i !== isl || l.age < 0.45) continue;
+    const dx = l.x - r.x, dy = l.y - r.y;
+    if (dx * dx + dy * dy < P2){
+      l.gone = true; g.loose.splice(k, 1); r.stack++;
+      pushEv(g, { k: "pick", j: r.j, n: r.stack, x: l.x, y: l.y, loose: true });
+      if (r.stack >= CFG.MAXSTACK) return;
+    }
+  }
+}
+// The bigger stack wins a bump: the smaller one is knocked flat and its planks scatter, some into the sea.
+function knock(g, W, L, ux, uy, isl){
+  const n = L.stack, is = g.islands[isl], drops = [];
+  L.stack = 0; L.knocked++; W.bumped++;
+  L.stun = n > 0 ? CFG.STUN : 0.4; L.kx = ux * 7; L.ky = uy * 7; W.kx = -ux * 1.5; W.ky = -uy * 1.5;
+  L.immune = W.immune = CFG.IMMUNE;
+  for (let m = 0; m < Math.min(n, 10); m++){
+    const a = rnd(g) * 6.2832, d = 1.2 + rnd(g) * 2.4, x = L.x + Math.cos(a) * d, y = L.y + Math.sin(a) * d;
+    const land = Math.abs(x) <= CFG.IW / 2 - 0.4 && y >= is.y0 + 0.3 && y <= is.y1 - 0.3;
+    drops.push({ x, y, sea: !land });
+    if (land) addLoose(g, { x, y, i: isl, life: CFG.LOOSE_LIFE, age: 0, ox: L.x, oy: L.y, gone: false });
+  }
+  pushEv(g, { k: "knock", w: W.j, l: L.j, n, x: L.x, y: L.y, drops });
+}
+function bumps(g){
+  const rs = g.racers, D = 2 * CFG.R;
+  for (let a = 0; a < rs.length; a++) for (let b = a + 1; b < rs.length; b++){
+    const A = rs[a], B = rs[b];
+    if (A.fin || B.fin || A.immune > 0 || B.immune > 0) continue;
+    const dx = B.x - A.x, dy = B.y - A.y, d2 = dx * dx + dy * dy;
+    if (d2 >= D * D) continue;
+    const ia = islandAt(g, A.y);
+    if (ia < 0 || ia !== islandAt(g, B.y)) continue;
+    const d = Math.sqrt(d2), ux = d > 1e-6 ? dx / d : 1, uy = d > 1e-6 ? dy / d : 0;
+    if (A.stack === B.stack){
+      A.kx = -ux * 4; A.ky = -uy * 4; B.kx = ux * 4; B.ky = uy * 4;
+      A.stun = B.stun = 0.15; A.immune = B.immune = 0.5;
+      pushEv(g, { k: "clash", a: A.j, b: B.j, x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 });
+    } else if (A.stack > B.stack) knock(g, A, B, ux, uy, ia);
+    else knock(g, B, A, -ux, -uy, ia);
+  }
+}
+function steer(r, tx, ty){ const dx = tx - r.x, dy = ty - r.y, d = Math.hypot(dx, dy); return d < 0.05 ? { x: 0, y: 0 } : { x: dx / d, y: dy / d }; }
+function choose(g, r, isl, smart, aggressive){
+  const ai = r.ai; ai.tgt = null;
+  if (aggressive && smart > 0.3 && r.stack >= 4 && rnd(g) < smart * 0.6){
+    let best = -1, bd = 3 + 2 * smart;
+    for (const o of g.racers) if (o !== r && !o.fin && o.stack <= r.stack - 3 && o.immune <= 0 && islandAt(g, o.y) === isl){
+      const d = Math.hypot(o.x - r.x, o.y - r.y); if (d < bd){ bd = d; best = o.j; }
+    }
+    if (best >= 0){ ai.chase = best; ai.chaseT = 1.2; return; }
+  }
+  const cands = [];
+  for (const p of g.planks) if (p.on && p.i === isl && p.c === r.c) cands.push(p);
+  for (const l of g.loose) if (l.i === isl && l.age > 0.45) cands.push(l);
+  if (!cands.length){
+    let w = null;
+    for (const p of g.planks) if (!p.on && p.i === isl && p.c === r.c && (!w || p.t < w.t)) w = p;
+    if (w) ai.tgt = { x: w.x, y: w.y };
+    return;
+  }
+  if (rnd(g) < (1 - smart) * 0.6){ ai.tgt = cands[Math.floor(rnd(g) * cands.length)]; return; }
+  let bd = 1e9;
+  for (const p of cands){ const d = Math.hypot(p.x - r.x, p.y - r.y); if (d < bd){ bd = d; ai.tgt = p; } }
+}
+// One brain for rivals and the test bot. smart (0..1) sets how well it counts planks and picks targets.
+function aiInput(g, r, dt, smart, aggressive, avoid){
+  const ai = r.ai, lx = g.laneX[r.lane], last = g.islands.length - 1, isl = islandAt(g, r.y);
+  if (isl < 0){
+    ai.isl = -1;
+    const bi = bridgeAt(g, r.y); if (bi < 0) return { x: 0, y: 0 };
+    const b = g.bridges[bi];
+    return (r.stack > 0 || b.built[r.lane] >= b.L) ? steer(r, lx, r.y + 4) : steer(r, lx, b.y0 - 2);
+  }
+  if (isl === last) return steer(r, g.treasure.x, g.treasure.y);
+  const b = g.bridges[isl], need = b.L - b.built[r.lane];
+  if (ai.isl !== isl){
+    ai.isl = isl; ai.tgt = null; ai.think = 0; ai.chase = -1;
+    ai.goal = smart >= 1 ? need : Math.max(2, Math.round(need * clamp(0.55 + 0.45 * smart + (rnd(g) - 0.5) * 0.4 * (1 - smart), 0.3, 1.05)));
+  }
+  ai.think -= dt; if (ai.chaseT > 0) ai.chaseT -= dt;
+  let v = null;
+  if (need <= 0 || r.stack >= Math.min(need, ai.goal) || r.stack >= CFG.MAXSTACK) v = steer(r, lx, b.y0 + 2);
+  else {
+    if (ai.think <= 0){ ai.think = 0.25 + 0.6 * (1 - smart); choose(g, r, isl, smart, aggressive); }
+    if (ai.chase >= 0 && ai.chaseT > 0){
+      const o = g.racers[ai.chase];
+      if (!o.fin && islandAt(g, o.y) === isl && o.stack < r.stack && o.immune <= 0) v = steer(r, o.x, o.y); else ai.chase = -1;
+    }
+    if (!v){
+      const t = ai.tgt;
+      if (t && (t.gone || t.on === false)){ ai.tgt = null; ai.think = 0; }
+      v = ai.tgt ? steer(r, ai.tgt.x, ai.tgt.y) : { x: 0, y: 0 };
+    }
+  }
+  if (avoid){
+    for (const o of g.racers){
+      if (o === r || o.fin || o.stack <= r.stack || o.stun > 0) continue;
+      const dx = r.x - o.x, dy = r.y - o.y, d = Math.hypot(dx, dy);
+      if (d < 2.4 && d > 1e-6){ const w = (2.4 - d) / 2.4 * 1.6; v = { x: v.x + dx / d * w, y: v.y + dy / d * w }; }
+    }
+    const m = Math.hypot(v.x, v.y); if (m > 1) v = { x: v.x / m, y: v.y / m };
+  }
+  return v;
+}
+function botInput(g){ return aiInput(g, g.racers[0], CFG.STEP, 1, false, true); }
+function endLevel(g, place, win){
+  g.over = true;
+  const p = g.racers[0];
+  const pts = win ? Math.round((PLACE_PTS[place - 1] || 60) * (1 + 0.25 * (g.level - 1)) + 4 * p.laid) : 0;
+  if (win){ g.score += pts; g.cleared++; if (place === 1) g.firsts++; }
+  g.result = { place, win, pts, level: g.level };
+  pushEv(g, { k: "end", place, win, pts });
+}
+function step(g, dt){
+  g.t += dt;
+  if (g.over) return;
+  for (const p of g.planks) if (!p.on && (p.t -= dt) <= 0){ p.on = true; p.t = 0; p.born = g.t; }
+  for (let k = g.loose.length - 1; k >= 0; k--){ const l = g.loose[k]; l.age += dt; l.life -= dt; if (l.life <= 0){ l.gone = true; g.loose.splice(k, 1); } }
+  const last = g.islands[g.islands.length - 1];
+  for (const r of g.racers){
+    if (r.fin) continue;
+    if (r.stun > 0) r.stun -= dt;
+    if (r.immune > 0) r.immune -= dt;
+    let inp = { x: 0, y: 0 };
+    if (r.stun <= 0) inp = r.j === 0 ? (g.input || inp) : aiInput(g, r, dt, g.smart, true, g.smart > 0.5);
+    let ix = +inp.x || 0, iy = +inp.y || 0;
+    const m = Math.hypot(ix, iy); if (m > 1){ ix /= m; iy /= m; }
+    r.vx = ix * r.speed; r.vy = iy * r.speed;
+    const f = Math.exp(-6 * dt); r.kx *= f; r.ky *= f;
+    if (Math.abs(r.kx) < 0.01) r.kx = 0; if (Math.abs(r.ky) < 0.01) r.ky = 0;
+    // a gentle pull into your own lane when you run at the shore near it
+    const isl = islandAt(g, r.y);
+    if (isl >= 0 && isl < g.bridges.length && iy > 0.3 && r.y > g.islands[isl].y1 - 1.2){
+      const lx = g.laneX[r.lane]; if (Math.abs(r.x - lx) < 1.3) r.x += (lx - r.x) * Math.min(1, 8 * dt);
+    }
+    move(g, r, (r.vx + r.kx) * dt, (r.vy + r.ky) * dt);
+    pickup(g, r);
+    if (r.y >= last.y0 && (r.x - g.treasure.x) ** 2 + (r.y - g.treasure.y) ** 2 < CFG.TREASURE_R ** 2){
+      r.fin = true; r.place = ++g.placed; r.kx = r.ky = r.vx = r.vy = 0;
+      pushEv(g, { k: "finish", j: r.j, place: r.place });
+      if (r.j === 0){ endLevel(g, r.place, true); return; }
+      if (g.placed >= g.nr - 1 && !g.racers[0].fin){ endLevel(g, g.nr, false); return; }
+    }
+  }
+  bumps(g);
+}
+// How far through the course a racer is, 0..1 (the progress bar).
+function progressOf(g, r){ return r.fin ? 1 : clamp(r.y / g.treasure.y, 0, 1); }
+function needOf(g){
+  const r = g.racers[0], isl = islandAt(g, r.y);
+  if (isl >= 0 && isl < g.bridges.length){ const b = g.bridges[isl]; return b.L - b.built[r.lane]; }
+  const bi = bridgeAt(g, r.y); if (bi >= 0){ const b = g.bridges[bi]; return b.L - b.built[r.lane]; }
+  return 0;
+}
+// The one "+N planks" rescue per level: offered when you stand at your unfinished bridge with empty arms.
+function canRescue(g){
+  const r = g.racers[0];
+  if (g.rescued || g.over || r.fin || r.stack > 0) return false;
+  const bi = bridgeAt(g, r.y);
+  if (bi >= 0) return g.bridges[bi].built[r.lane] < g.bridges[bi].L;
+  const isl = islandAt(g, r.y);
+  return isl >= 0 && isl < g.bridges.length && needOf(g) > 0 && r.y > g.islands[isl].y1 - 1.3 && Math.abs(r.x - g.laneX[r.lane]) < 1.2;
+}
+function rescue(g){
+  const r = g.racers[0];
+  if (g.rescued || g.over || r.fin) return false;
+  g.rescued = true; r.stack = Math.min(CFG.MAXSTACK, r.stack + CFG.RESCUE);
+  pushEv(g, { k: "rescue", n: CFG.RESCUE });
+  return true;
+}
+// A creator's recipe, cleaned again here: every text cut to length, numbers clamped, unknown art refused.
+function cleanRecipe(R){
+  const O = ORIGINAL, src = R && typeof R === "object" ? R : {};
+  const txt = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n).trim() : "";
+  const lines = (v, d) => { const a = Array.isArray(v) ? v.slice(0, 40).map(x => txt(x, 80)).filter(Boolean).slice(0, 12) : []; return a.length ? a : d.slice(); };
+  const art = v => typeof v === "string" && /^\/art\/[a-z0-9-]{1,48}\.(webp|jpg|png)$/.test(v) ? v : "";
+  const col = v => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : "";
+  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const hero = obj(src.hero), rival = obj(src.rival), pal = obj(src.palette), words = obj(src.words), items = obj(src.items);
+  const title = txt(src.title, 40), d = Number(src.difficulty), s = Number(src.seed);
+  return {
+    title: title.length >= 3 ? title : O.title,
+    tagline: txt(src.tagline, 80) || O.tagline,
+    hero: { name: txt(hero.name, 24) || O.hero.name, art: art(hero.art) || O.hero.art },
+    rival: { name: txt(rival.name, 24) || O.rival.name, art: art(rival.art) || O.rival.art },
+    palette: { sea: col(pal.sea) || col(pal.sky) || O.palette.sea, sand: col(pal.sand) || col(pal.ground) || O.palette.sand, accent: col(pal.accent) || O.palette.accent },
+    words: { start: txt(words.start, 80) || O.words.start, win: lines(words.win, O.words.win), lose: lines(words.lose, O.words.lose), quips: lines(words.quips, O.words.quips) },
+    items: { collect: txt(items.collect, 20) || O.items.collect },
+    difficulty: Number.isFinite(d) ? clamp(Math.round(d), 1, 5) : O.difficulty,
+    seed: Number.isFinite(s) && s >= 1 ? clamp(Math.floor(s), 1, 2147483646) : 0
+  };
+}
+// LOGIC END
+
+/* ---------- setup */
+const cv = document.getElementById("c"), view = Kit.fit(cv), g = view.ctx;
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+const hasDebug = /debug/.test(location.search);
+const $ = id => document.getElementById(id);
+const startEl = $("start"), lvEl = $("lv"), rescueEl = $("rescue"), bstEl = $("bst");
+let RC = cleanRecipe(null), COLORS = crewColors(RC.palette.accent), hud = null;
+let NAMES = [RC.hero.name, RC.rival.name, "Old Barnacle", "Mad Marlin"];
+const face = new Image(), rivalFace = new Image();
+const lighten = (hex, t) => { const c = hexRgb(hex); return "rgb(" + c.map(v => Math.round(v + (255 - v) * t)).join(",") + ")"; };
+const darken = (hex, t) => { const c = hexRgb(hex); return "rgb(" + c.map(v => Math.round(v * (1 - t))).join(",") + ")"; };
+const mixHex = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return "rgb(" + x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",") + ")"; };
+const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+let SEA = {}, SAND = {};
+function applyLook(){
+  COLORS = crewColors(RC.palette.accent);
+  NAMES = [RC.hero.name, RC.rival.name, "Old Barnacle", "Mad Marlin"];
+  const s = RC.palette.sea, d = RC.palette.sand;
+  SEA = { base: s, deep: darken(s, .38), haze: lighten(s, .22), shallow: mixHex(s, "#9ff3ee", .45), glint: lighten(s, .75) };
+  SAND = { top: lighten(d, .12), mid: d, dark: darken(d, .32), cliff: darken(d, .5), speck: darken(d, .15) };
+  face.src = RC.hero.art;
+  if (RC.rival.art) rivalFace.src = RC.rival.art;
+  document.body.style.background = SEA.deep;
+}
+const isDefaultHero = () => RC.hero.art === ORIGINAL.hero.art;
+function faceCrop(img, isHero){
+  const w = img.naturalWidth, h = img.naturalHeight;
+  if (isHero && isDefaultHero() && w === 480) return [170, 222, 210, 210];
+  const s = Math.min(w, h) * 0.62; return [w / 2 - s / 2, h * 0.36 - s / 2 < 0 ? 0 : h * 0.36 - s / 2, s, s];
+}
+applyLook();
+
+const HAND = {
+  knocked: ["My planks! Into the drink they go.", "Ouch! That one had a bigger stack.", "Knocked flat. Up again, sailor!", "The sea thanks you for the planks..."],
+  brag: ["Mind your step, matey!", "Bigger stack, bigger say.", "Overboard with those planks!", "That's how we do it at sea."],
+  enough: "Enough planks! Off to the bridge.",
+  empty: "Empty arms! Back for more planks.",
+  rivalLast: " is on the last bridge!"
+};
+
+/* ---------- state */
+let S = newGame(7, RC.difficulty, 1), mode = "menu", acc = 0, last = 0, doneT = 0, countedOver = false, runSeed = 7;
+let camX = 0, camY = 4, K = 26, shake = 0, flash = 0, flashCol = "255,255,255", warned = false, enoughSaid = -1;
+let vis = [];
+const lays = [], MAXLAYS = 24;
+const P = [], MAXP = 260; for (let i = 0; i < MAXP; i++) P.push({ on: false });
+const texts = [], MAXT = 10;
+const banner = { text: "", sub: "", t: 9, dur: 0, col: "#f2b33d" };
+const bub = { text: "", t: 0, dur: 0 }, med = { bounce: 0, sad: 0 };
+const joy = { on: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 }, keys = new Set();
+const gulls = []; for (let i = 0; i < 4; i++) gulls.push({ x: Math.random(), y: .12 + Math.random() * .5, v: .025 + Math.random() * .03, s: .7 + Math.random() * .5, p: Math.random() * 6, dir: Math.random() < .5 ? 1 : -1 });
+const clouds = []; for (let i = 0; i < 3; i++) clouds.push({ x: Math.random(), y: Math.random(), s: 1 + Math.random(), v: .006 + Math.random() * .006 });
+let deco = [];
+
+function resetVis(){
+  vis = S.racers.map(() => ({ anim: Math.random() * 6, sway: 0, swayV: 0, face: 1, bounce: 0, dance: 0 }));
+  lays.length = 0; texts.length = 0; for (const p of P) p.on = false;
+  warned = false; enoughSaid = -1;
+  // seeded island dressing: palms on the margins, rocks, shells, grass
+  deco = [];
+  S.islands.forEach((is, i) => {
+    const h = k => hash(S.seed % 997 + i * 7.3, k);
+    const side = h(1) < .5 ? -1 : 1;
+    deco.push({ k: "palm", x: side * (CFG.IW / 2 + .15), y: is.y0 + 1.2 + h(2) * 2, s: .9 + h(3) * .3, lean: side });
+    deco.push({ k: "palm", x: -side * (CFG.IW / 2 + .15), y: is.y1 - 1.5 - h(4) * 2.5, s: .85 + h(5) * .3, lean: -side });
+    if (h(6) < .7) deco.push({ k: "palm", x: side * (CFG.IW / 2 + .2), y: (is.y0 + is.y1) / 2 + h(7), s: .75 + h(8) * .2, lean: side });
+    for (let r = 0; r < 3; r++) deco.push({ k: "rock", x: (h(10 + r) < .5 ? -1 : 1) * (CFG.IW / 2 + .2 - h(20 + r) * .4), y: is.y0 + .5 + h(30 + r) * (is.y1 - is.y0 - 1), s: .5 + h(40 + r) * .5 });
+  });
+}
+
+function say(text, dur){ bub.text = text; bub.t = 0; bub.dur = dur || 2.8; }
+function shout(text, sub, col, dur){ banner.text = text; banner.sub = sub || ""; banner.t = 0; banner.dur = dur || 1.6; banner.col = col || "#f2b33d"; }
+function part(o){ for (const p of P) if (!p.on){ Object.assign(p, { on: true, z: 0, vz: 0, vx: 0, vy: 0, life: 0, rot: 0, vr: 0 }, o); return p; } return null; }
+function addText(text, x, y, col, size){ if (texts.length >= MAXT) texts.shift(); texts.push({ text, x, y, z: 1.8, col, size: size || 18, life: 0, max: 1 }); }
+function sparks(x, y, z, n, col){ for (let i = 0; i < n; i++){ const a = Math.random() * 6.28, s = 1.5 + Math.random() * 2.5; part({ kind: "spark", x, y, z, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 2 + Math.random() * 3, max: .45 + Math.random() * .3, col }); } }
+function splash(x, y, big){
+  part({ kind: "ring", x, y, max: .9, size: big ? 1.4 : 1 });
+  for (let i = 0; i < (big ? 12 : 7); i++){ const a = Math.random() * 6.28, s = .6 + Math.random() * 1.6; part({ kind: "drop", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 3 + Math.random() * 4, max: .9, z: .05 }); }
+}
+function confetti(x, y, n){ for (let i = 0; i < n; i++){ const a = Math.random() * 6.28, s = 1 + Math.random() * 4; part({ kind: "conf", x, y, z: 1, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 5 + Math.random() * 6, max: 1.6 + Math.random() * .8, col: ["#f2b33d", "#ff5f6d", "#7dd88f", "#7fd1ff", "#fff3c4", COLORS[0]][i % 6], rot: Math.random() * 6, vr: (Math.random() - .5) * 14 }); } }
+const nth = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
+
+/* ---------- flow */
+function applyRecipeToPage(){
+  document.title = RC.title + " · Kirdaar Play";
+  const t = $("stTitle");
+  if (RC.title !== ORIGINAL.title){ t.textContent = RC.title; }
+  $("stTag").textContent = RC.tagline;
+  $("stImg").src = RC.hero.art; $("stImg").alt = RC.hero.name; $("lvImg").src = RC.hero.art;
+  if (!isDefaultHero()){ $("stImg").style.objectPosition = "50% 30%"; $("lvImg").classList.remove("zoom"); }
+  $("go").textContent = "Play";
+  if (Kit.recipeId) $("cm").hidden = false;
+}
+function showBest(){ const b = Kit.get("best", 0); bstEl.textContent = b ? "Best: " + b : ""; }
+function newRun(seed, level){
+  document.querySelector(".k-ov")?.remove();
+  startEl.hidden = true; lvEl.hidden = true;
+  runSeed = seed != null ? seed : (RC.seed || Math.floor(Math.random() * 2e9) + 1);
+  S = newGame(runSeed, RC.difficulty, level || 1);
+  countedOver = false;
+  Kit.count("start");
+  beginLevel();
+}
+function beginLevel(){
+  mode = "play"; doneT = 0; shake = 0; flash = 0;
+  resetVis();
+  camY = S.racers[0].y + 1.5; camX = 0;
+  Kit.sfx("whoosh");
+  shout("Level " + S.level, S.islands.length + " islands · " + (S.nr - 1) + " rivals", "#fff3c4", 1.6);
+  say(S.level === 1 ? RC.words.start : RC.words.quips[(S.level - 2) % RC.words.quips.length], 3.2);
+  med.sad = 0;
+}
+function showCard(){
+  mode = "card";
+  const r = S.result;
+  Kit.count("level");
+  $("lvPlace").textContent = nth(r.place);
+  $("lvTitle").textContent = r.place === 1 ? RC.words.win[(S.level - 1) % RC.words.win.length] : r.place === 2 ? "Second ashore. Still a fine voyage." : "Third, but ashore. We sail on.";
+  $("lvSub").textContent = "Next: level " + (S.level + 1) + ". " + (islandsFor(S.level + 1) > S.islands.length ? "More islands, longer bridges." : "Longer bridges, quicker rivals.");
+  $("lvScore").textContent = "+" + r.pts + "  ·  SCORE " + S.score;
+  lvEl.hidden = false;
+  setTimeout(() => $("lvNext").focus(), 50);
+}
+async function nextVoyage(){
+  if (mode !== "card") return;
+  lvEl.hidden = true; mode = "wait";
+  await Kit.breakpoint("between");
+  nextLevel(S); beginLevel();
+}
+function showEnd(){
+  mode = "over";
+  if (!countedOver){ countedOver = true; Kit.count("over"); }
+  const b = Kit.best(S.score);
+  const line = RC.words.lose[(S.level - 1) % RC.words.lose.length];
+  Kit.end({
+    title: S.cleared ? "Voyage over" : "Last ashore!",
+    big: S.score, face: RC.hero.art,
+    best: { best: b.best, isNew: b.isNew, label: "Best" },
+    sub: RC.hero.name + ": \"" + line + "\" Reached level " + S.level + (S.firsts ? ", " + S.firsts + " first place" + (S.firsts > 1 ? "s" : "") : "") + ".",
+    primary: { label: "Play again", fn: () => newRun() },
+    shareText: "I reached level " + S.level + " in " + RC.title + " with " + S.score + " points. Beat that:"
+  });
+  const img = document.querySelector(".k-ov img"); if (img) img.style.objectPosition = isDefaultHero() ? "57% 42%" : "50% 30%";
+  showBest();
+}
+async function doRescue(){
+  if (mode !== "play" || !canRescue(S)) return;
+  mode = "wait"; rescueEl.hidden = true;
+  await Kit.breakpoint("continue");
+  mode = "play";
+  rescue(S);
+}
+
+/* ---------- events from the rules: sound, juice, the captain's lines */
+function handleEvents(){
+  const me = S.racers[0];
+  for (const e of S.events){
+    if (e.k === "pick"){
+      const v = vis[e.j]; if (v) v.bounce = 1;
+      if (e.j === 0){
+        Kit.sfx("pop", Math.min(2.2, .85 + e.n * .035)); if (e.n % 5 === 0) Kit.buzz(8);
+        sparks(e.x, e.y, .3, 6, lighten(COLORS[0], .4));
+        addText("+1", e.x, e.y, e.loose ? "#fff3c4" : lighten(COLORS[0], .55), 16 + Math.min(10, e.n * .3));
+        const need = needOf(S), isl = islandAt(S, me.y);
+        if (need > 0 && e.n >= need && enoughSaid !== isl){ enoughSaid = isl; Kit.sfx("combo"); shout("ENOUGH!", "Run to your bridge", "#9dffb0", 1.2); say(HAND.enough, 2); }
+        else if (e.n === 25 || e.n === 45) say(RC.words.quips[(e.n + S.level) % RC.words.quips.length], 2.6);
+      } else if (Math.abs(e.y - me.y) < 6) sparks(e.x, e.y, .3, 2, lighten(COLORS[e.j], .3));
+    } else if (e.k === "lay"){
+      if (lays.length >= MAXLAYS) lays.shift();
+      lays.push({ i: e.i, lane: e.lane, k: e.n - 1, t: 0 });
+      if (e.j === 0){ Kit.sfx("tap", .7 + .8 * e.n / e.L); Kit.buzz(5); if (me.stack === 0 && e.n < e.L){ say(HAND.empty, 2); Kit.sfx("bad", 1.5); } }
+    } else if (e.k === "built"){
+      if (e.j === 0){
+        Kit.sfx("perfect"); Kit.buzz(30); confetti(me.x, me.y + 1, 18);
+        shout("BRIDGE BUILT!", "", "#fff3c4", 1.2);
+        say(RC.words.quips[(e.i + S.level * 3) % RC.words.quips.length], 2.6); med.bounce = 1;
+      }
+    } else if (e.k === "knock"){
+      for (const d of e.drops) part({ kind: "fly", x: e.x, y: e.y, z: 1.2, x0: e.x, y0: e.y, x1: d.x, y1: d.y, sea: d.sea, max: .45 + Math.random() * .15, rot: Math.random() * 6, vr: (Math.random() - .5) * 18 });
+      const extra = e.n - e.drops.length;
+      for (let m = 0; m < Math.min(6, extra); m++){ const a = Math.random() * 6.28, d = 3 + Math.random() * 3; part({ kind: "fly", x: e.x, y: e.y, z: 1.4, x0: e.x, y0: e.y, x1: e.x + Math.cos(a) * d, y1: e.y + Math.sin(a) * d, sea: true, max: .6, rot: Math.random() * 6, vr: 14 }); }
+      if (e.l === 0){
+        Kit.sfx("bad"); Kit.buzz(120); shake = 11; flash = .3; flashCol = "255,80,70"; med.sad = 1.2;
+        if (e.n) addText("-" + e.n, e.x, e.y, "#ff8a7a", 26);
+        say(HAND.knocked[(S.racers[0].knocked - 1) % HAND.knocked.length], 2.4);
+      } else if (e.w === 0){
+        Kit.sfx("good"); Kit.sfx("coin", 1.2); Kit.buzz(25); shake = Math.max(shake, 5);
+        addText(e.n ? "KNOCKED " + e.n + "!" : "BUMP!", e.x, e.y, "#ffe27a", 22);
+        say(HAND.brag[(me.bumped - 1) % HAND.brag.length], 2); med.bounce = 1;
+      } else if (Math.abs(e.y - me.y) < 8) Kit.sfx("land", 1.2);
+    } else if (e.k === "clash"){
+      if (e.a === 0 || e.b === 0){ Kit.sfx("land", 1.3); shake = Math.max(shake, 3); addText("CLASH", e.x, e.y, "#ffffff", 18); }
+    } else if (e.k === "finish"){
+      if (vis[e.j]) vis[e.j].dance = 1;
+      if (e.j === 0){ Kit.sfx("win"); Kit.buzz(60); confetti(S.treasure.x, S.treasure.y, 60); }
+      else if (!me.fin){ Kit.sfx("whoosh"); shout(NAMES[e.j] + " is " + nth(e.place) + "!", S.placed < S.nr - 1 ? "Race for " + nth(S.placed + 1) + "!" : "", lighten(COLORS[e.j], .3), 1.8); }
+    } else if (e.k === "rescue"){
+      Kit.sfx("coin"); Kit.sfx("perfect", 1.2); Kit.buzz(30); sparks(me.x, me.y, 1.2, 16, "#9dffb0");
+      addText("+" + e.n + " " + RC.items.collect.toUpperCase(), me.x, me.y, "#9dffb0", 22); say("Fresh timber from the ship! Go!", 2);
+    } else if (e.k === "end"){
+      mode = "done"; doneT = 0;
+      if (!e.win){ Kit.sfx("lose"); med.sad = 3; say(RC.words.lose[(S.level - 1) % RC.words.lose.length], 3); }
+    }
+  }
+  S.events.length = 0;
+}
+
+/* ---------- update (fixed 1/60 s steps) */
+const DT = CFG.STEP;
+function readInput(){
+  let x = 0, y = 0;
+  if (joy.on){ const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy); if (d > 6){ const m = Math.min(1, d / 46); x = dx / d * m; y = -dy / d * m; } }
+  if (keys.has("ArrowLeft") || keys.has("KeyA")) x -= 1;
+  if (keys.has("ArrowRight") || keys.has("KeyD")) x += 1;
+  if (keys.has("ArrowUp") || keys.has("KeyW")) y += 1;
+  if (keys.has("ArrowDown") || keys.has("KeyS")) y -= 1;
+  return { x, y };
+}
+function update(dt, policyInput){
+  const live = mode === "play" || mode === "done" || mode === "menu";
+  if (mode === "play") S.input = policyInput || readInput();
+  else if (mode === "menu") S.input = { x: 0, y: 0 };
+  if (live){
+    if (mode === "menu" && S.over){ S = newGame(7 + Math.floor(Math.random() * 99), RC.difficulty, 2); resetVis(); }
+    step(S, dt);
+    if (mode === "menu") S.events.length = 0; else handleEvents();
+  }
+  if (mode === "done"){ doneT += dt; if (doneT > 1.8){ if (S.result.win) showCard(); else showEnd(); } }
+  // warn once when a rival reaches the last bridge ahead of you
+  if (mode === "play" && !warned){
+    const lb = S.bridges[S.bridges.length - 1], me = S.racers[0];
+    for (const r of S.racers) if (r.j && !r.fin && r.y > lb.y0 && me.y < lb.y0){ warned = true; shout(NAMES[r.j] + HAND.rivalLast, "Hurry!", lighten(COLORS[r.j], .3), 1.6); Kit.sfx("bad", 1.6); break; }
+  }
+  // per-racer look: run cycle, stack sway spring, facing
+  S.racers.forEach((r, j) => {
+    const v = vis[j]; if (!v) return;
+    const sp = Math.hypot(r.vx + r.kx, r.vy + r.ky);
+    v.anim += dt * (sp > .2 ? 4 + sp * 1.6 : 0);
+    if (Math.abs(r.vx) > .3) v.face = r.vx > 0 ? 1 : -1;
+    const target = -(r.vx + r.kx) * .045 * (RM ? .4 : 1);
+    v.swayV += ((target - v.sway) * 60 - v.swayV * 7) * dt; v.sway += v.swayV * dt;
+    v.bounce = Math.max(0, v.bounce - dt * 4);
+    if (r.fin) v.dance += dt;
+  });
+  for (let i = lays.length - 1; i >= 0; i--){ lays[i].t += dt; if (lays[i].t > .5) lays.splice(i, 1); }
+  // camera: follow Sinbad looking ahead, glide to the treasure when the level ends
+  const me = S.racers[0];
+  const ty = mode === "done" ? S.treasure.y - 1 : mode === "menu" ? 5 + Math.sin(S.t * .2) * 2 : me.y + 1.6;
+  const tx = mode === "done" ? 0 : mode === "menu" ? 0 : me.x * .3;
+  const f = 1 - Math.exp(-dt * (mode === "done" ? 2.2 : 5));
+  camY += (ty - camY) * f; camX += (tx - camX) * f;
+  shake *= Math.exp(-dt * 9); if (shake < .05) shake = 0;
+  flash = Math.max(0, flash - dt * 1.3);
+  if (banner.t < 9) banner.t += dt;
+  if (bub.dur){ bub.t += dt; if (bub.t > bub.dur) bub.dur = 0; }
+  med.bounce = Math.max(0, med.bounce - dt * 2.5); med.sad = Math.max(0, med.sad - dt);
+  // particles: world space with height and gravity
+  for (const p of P){
+    if (!p.on) continue;
+    p.life += dt;
+    if (p.life >= p.max){
+      p.on = false;
+      if (p.kind === "fly" && p.sea){ splash(p.x1, p.y1, false); if (Math.abs(p.y1 - me.y) < 9) Kit.sfx("land", .55 + Math.random() * .2); }
+      else if (p.kind === "fly") part({ kind: "dust", x: p.x1, y: p.y1, max: .4 });
+      continue;
+    }
+    if (p.kind === "fly"){ const u = p.life / p.max; p.x = p.x0 + (p.x1 - p.x0) * u; p.y = p.y0 + (p.y1 - p.y0) * u; p.z = 1.2 * (1 - u) + 2.4 * u * (1 - u) * 2; p.rot += p.vr * dt; }
+    else if (p.kind !== "ring" && p.kind !== "dust"){
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vz -= (p.kind === "conf" ? 9 : 16) * dt; p.z += p.vz * dt; p.rot += (p.vr || 0) * dt;
+      if (p.kind === "conf"){ p.vx *= .985; p.vy *= .985; if (p.vz < -2) p.vz = -2; }
+      if (p.z < 0){ p.z = 0; p.vx *= .5; p.vy *= .5; p.vz = 0; }
+    }
+  }
+  for (let i = texts.length - 1; i >= 0; i--){ const t = texts[i]; t.life += dt; t.z += dt * 1.6; if (t.life > t.max) texts.splice(i, 1); }
+  for (const gl of gulls){ gl.x += gl.v * gl.dir * dt; if (gl.x > 1.15) gl.x = -.15; if (gl.x < -.15) gl.x = 1.15; }
+  for (const c of clouds){ c.x += c.v * dt; if (c.x > 1.4) c.x = -.4; }
+  // rescue button: only while you stand at your unfinished bridge with empty arms
+  const show = mode === "play" && canRescue(S);
+  if (rescueEl.hidden === show) rescueEl.hidden = !show;
+}
+
+/* ---------- drawing */
+const TILT = .7;
+let W = 0, H = 0, HZ = .6;
+const sx = x => W / 2 + (x - camX) * K;
+const sy = (y, z) => H * HZ - (y - camY) * K * TILT - (z || 0) * K;
+function rr(x, y, w, h, r){
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function ell(x, y, rx, ry){ g.beginPath(); g.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, 6.2832); }
+
+function drawSea(t){
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, SEA.haze); gr.addColorStop(.55, SEA.base); gr.addColorStop(1, SEA.deep);
+  g.fillStyle = gr; g.fillRect(-30, -30, W + 60, H + 60);
+  // cloud shadows drifting over the water
+  for (const c of clouds){
+    const x = c.x * W * 1.2 - W * .1, y = ((c.y * H * 1.4 + camY * K * TILT * .35) % (H * 1.4)) - H * .2;
+    const rg = g.createRadialGradient(x, y, 0, x, y, 140 * c.s);
+    rg.addColorStop(0, "rgba(0,20,40,.13)"); rg.addColorStop(1, "rgba(0,20,40,0)");
+    g.fillStyle = rg; g.save(); g.translate(x, y); g.scale(1.6, .7); g.translate(-x, -y); g.fillRect(x - 140 * c.s, y - 140 * c.s, 280 * c.s, 280 * c.s); g.restore();
+  }
+  // shimmer: short glints that pulse and drift along each row of waves
+  const rowH = .9, y0 = Math.floor((camY - (H * (1 - HZ) + 40) / (K * TILT)) / rowH), y1 = Math.ceil((camY + (H * HZ + 40) / (K * TILT)) / rowH);
+  g.strokeStyle = SEA.glint; g.lineCap = "round"; g.lineWidth = Math.max(1.2, K * .07);
+  const span = W / K + 4;
+  for (let r = y0; r <= y1; r++){
+    const yy = sy(r * rowH);
+    for (let k = 0; k < 7; k++){
+      const h1 = hash(r, k), h2 = hash(k, r + 3.1);
+      const a = Math.sin(t * (1.2 + h2) + h1 * 6.28);
+      if (a < .35) continue;
+      const wx = ((h1 * span + t * .22 * (k % 2 ? 1 : -1)) % span + span) % span - span / 2 + camX;
+      const x = sx(wx), l = (.35 + h2 * .5) * K;
+      g.globalAlpha = (a - .35) * .55;
+      g.beginPath(); g.moveTo(x - l / 2, yy); g.quadraticCurveTo(x, yy - K * .09, x + l / 2, yy); g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+  // gull shadows on the water
+  g.fillStyle = "rgba(0,25,45,.22)";
+  for (const gl of gulls){ const x = gl.x * W + 30, y = gl.y * H + 70; ell(x, y, 9 * gl.s, 3 * gl.s); g.fill(); }
+}
+function drawIsland(is, t){
+  const x0 = -CFG.IW / 2 - .45, x1 = CFG.IW / 2 + .45, ya = is.y1 + .3, yb = is.y0 - .3;
+  const ax = sx(x0), ay = sy(ya), bx = sx(x1), by = sy(yb);
+  if (ay > H + 40 || by + K < -40) return;
+  const w = bx - ax, h = by - ay, rad = 1.5 * K, depth = .5 * K;
+  g.fillStyle = SEA.shallow; g.globalAlpha = .55; rr(ax - .9 * K, ay - .6 * K, w + 1.8 * K, h + 1.2 * K + depth, rad + .9 * K); g.fill(); g.globalAlpha = 1;
+  const fo = (.22 + .08 * Math.sin(t * 1.7 + is.i)) * K;
+  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = Math.max(1.5, K * .08); rr(ax - fo, ay - fo * .6, w + fo * 2, h + depth + fo * 1.4, rad + fo); g.stroke();
+  g.fillStyle = SAND.cliff; rr(ax, ay + depth, w, h, rad); g.fill();
+  g.fillStyle = SAND.dark; rr(ax, ay + depth * .45, w, h, rad); g.fill();
+  const gr = g.createLinearGradient(0, ay, 0, by);
+  gr.addColorStop(0, SAND.mid); gr.addColorStop(.5, SAND.top); gr.addColorStop(1, SAND.mid);
+  g.fillStyle = gr; rr(ax, ay, w, h, rad); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5; rr(ax + 2, ay + 2, w - 4, h - 4, rad - 2); g.stroke();
+  // speckles and grass tufts
+  g.fillStyle = SAND.speck;
+  for (let k = 0; k < 26; k++){ const px = ax + hash(is.i, k) * w, py = ay + hash(k, is.i + 9) * h; g.globalAlpha = .35; g.fillRect(px, py, 2, 1.5); }
+  g.globalAlpha = 1;
+  for (let k = 0; k < 6; k++){
+    const side = k % 2 ? 1 : -1, px = sx(side * (CFG.IW / 2 - .1 - hash(k, is.i) * .5)), py = sy(is.y0 + 1 + hash(is.i + 2, k) * (is.y1 - is.y0 - 2));
+    g.fillStyle = k % 3 ? "#5fae4e" : "#4c9a42";
+    g.beginPath(); g.moveTo(px - K * .2, py); g.quadraticCurveTo(px - K * .15, py - K * .3, px - K * .05, py - K * .35); g.quadraticCurveTo(px, py - K * .1, px + K * .05, py - K * .4); g.quadraticCurveTo(px + K * .1, py - K * .15, px + K * .2, py); g.fill();
+  }
+}
+function plankShape(cx, cy, w, h, rot, top, side, hi){
+  g.save(); g.translate(cx, cy); g.rotate(rot);
+  g.fillStyle = side; rr(-w / 2, -h / 2 + h * .45, w, h, h * .3); g.fill();
+  g.fillStyle = top; rr(-w / 2, -h / 2, w, h, h * .3); g.fill();
+  g.strokeStyle = hi; g.lineWidth = Math.max(1, h * .14); g.beginPath(); g.moveTo(-w / 2 + h * .4, -h * .12); g.lineTo(w / 2 - h * .4, -h * .12); g.stroke();
+  g.restore();
+}
+const WOOD = "#b8844e";
+function drawBridges(t){
+  const yTop = camY + (H * HZ + 60) / (K * TILT), yBot = camY - (H * (1 - HZ) + 60) / (K * TILT);
+  const owner = []; S.racers.forEach(r => owner[r.lane] = r.c);
+  for (const b of S.bridges){
+    if (b.y0 > yTop || b.y1 < yBot) continue;
+    for (let l = 0; l < S.nr; l++){
+      const c = COLORS[owner[l]], lx = S.laneX[l], built = b.built[l], mine = owner[l] === 0;
+      const xL = sx(lx - CFG.BW / 2), bw = CFG.BW * K, sh = CFG.SL * K * TILT;
+      // the planned route: faint outline (yours pulses with arrows)
+      if (built < b.L){
+        const ya = sy(b.y0 + built * CFG.SL), yb = sy(b.y1);
+        g.strokeStyle = c; g.globalAlpha = mine ? .45 + .15 * Math.sin(t * 4) : .2; g.lineWidth = 2; g.setLineDash([6, 6]);
+        g.strokeRect(xL, yb, bw, ya - yb); g.setLineDash([]);
+        if (mine){
+          g.fillStyle = "#ffffff"; g.globalAlpha = .55;
+          for (let k = 0; k < 3; k++){ const yy = ya - ((t * 1.2 + k / 3) % 1) * Math.min(ya - yb, 4 * K); g.beginPath(); g.moveTo(sx(lx) - K * .3, yy + K * .15); g.lineTo(sx(lx), yy - K * .1); g.lineTo(sx(lx) + K * .3, yy + K * .15); g.lineTo(sx(lx), yy); g.fill(); }
+        }
+        g.globalAlpha = 1;
+      }
+      // gate posts with crew pennants at the shore
+      for (const side of [-1, 1]){
+        const px = sx(lx + side * (CFG.BW / 2 + .05)), py = sy(b.y0 + .1);
+        g.fillStyle = "#6b4426"; g.fillRect(px - K * .07, py - K * .75, K * .14, K * .8);
+        const wv = Math.sin(t * 6 + side + l) * K * .06;
+        g.fillStyle = c; g.beginPath(); g.moveTo(px, py - K * .75); g.lineTo(px + side * K * .42, py - K * .62 + wv); g.lineTo(px, py - K * .48); g.fill();
+      }
+      // laid planks with posts, ropes and ripples
+      const top = mixHex(WOOD, c, .45), side = darken(c, .45), hi = "rgba(255,255,255,.35)";
+      for (let k = 0; k < built; k++){
+        const wy = b.y0 + k * CFG.SL; if (wy > yTop || wy < yBot - 1) continue;
+        let z = 0; for (const a of lays) if (a.i === b.i && a.lane === l && a.k === k){ const u = Math.min(1, a.t / .22); z = (1 - u) * (1 - u) * .9 - (u >= 1 ? 0 : 0); }
+        const py = sy(wy + CFG.SL * .95, z);
+        if (k % 4 === 0){
+          for (const s2 of [-1, 1]){ const px = sx(lx + s2 * (CFG.BW / 2 - .08)); g.fillStyle = "#4e321c"; g.fillRect(px - K * .06, py, K * .12, K * .55); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; ell(px, py + K * .55, K * .18, K * .05); g.stroke(); }
+        }
+        g.fillStyle = side; g.fillRect(xL, py + sh * .9, bw, K * .14);
+        g.fillStyle = top; g.fillRect(xL, py, bw, sh * .9);
+        g.fillStyle = hi; g.fillRect(xL, py + 1, bw, Math.max(1, K * .05));
+      }
+      if (built > 0){
+        const ya = sy(b.y0, .45), yb = sy(b.y0 + built * CFG.SL, .45);
+        g.strokeStyle = darken(c, .2); g.lineWidth = Math.max(1.5, K * .06);
+        for (const s2 of [-1, 1]){ const px = sx(lx + s2 * (CFG.BW / 2 - .05)); g.beginPath(); g.moveTo(px, ya); g.lineTo(px, yb); g.stroke(); }
+      }
+    }
+  }
+}
+function drawGroundPlanks(t){
+  const yTop = camY + (H * HZ + 40) / (K * TILT), yBot = camY - (H * (1 - HZ) + 40) / (K * TILT);
+  const w = .78 * K, h = .26 * K * 1.2;
+  for (const p of S.planks){
+    if (!p.on || p.y > yTop || p.y < yBot) continue;
+    const age = p.born < 0 ? 9 : S.t - p.born, u = Math.min(1, age / .3), s = u < 1 ? 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2) : 1;
+    const x = sx(p.x), y = sy(p.y), bobz = (.12 + .05 * Math.sin(t * 3 + p.x * 2)) * K;
+    g.fillStyle = "rgba(60,35,10,.22)"; ell(x, y + 2, w * .45 * s, h * .4 * s); g.fill();
+    const c = COLORS[p.c];
+    plankShape(x, y - bobz * s, w * s, h * s, p.rot, lighten(c, .12), darken(c, .4), "rgba(255,255,255,.45)");
+  }
+  for (const l of S.loose){
+    if (l.age < .45) continue;
+    if (l.life < 2 && Math.floor(l.life * 8) % 2) continue;
+    const x = sx(l.x), y = sy(l.y);
+    g.fillStyle = "rgba(60,35,10,.22)"; ell(x, y + 2, w * .45, h * .4); g.fill();
+    plankShape(x, y - .1 * K, w, h, (l.x * 3) % 1.5 - .75, "#c99a62", "#7a5230", "rgba(255,255,255,.4)");
+  }
+}
+function drawPalm(d, t){
+  const x = sx(d.x), y = sy(d.y), s = d.s * K, sw = Math.sin(t * 1.3 + d.y) * .06 * (RM ? 0 : 1);
+  g.fillStyle = "rgba(40,25,10,.2)"; ell(x + s * .6 * d.lean, y + 2, s * .9, s * .22); g.fill();
+  g.strokeStyle = "#7a5432"; g.lineWidth = s * .2; g.lineCap = "round";
+  const tx = x + d.lean * s * .55 + sw * s * 3, ty = y - s * 2.1;
+  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + d.lean * s * .05, y - s * 1.2, tx, ty); g.stroke();
+  g.strokeStyle = "rgba(255,230,190,.35)"; g.lineWidth = s * .05; g.beginPath(); g.moveTo(x - s * .04, y - s * .1); g.quadraticCurveTo(x + d.lean * s * .02, y - s * 1.2, tx - s * .05, ty + s * .05); g.stroke();
+  for (let k = 0; k < 6; k++){
+    const a = -Math.PI / 2 + (k - 2.5) * .62 + sw * 2, L = s * (1.05 + (k % 2) * .2);
+    const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * .6 + s * .35;
+    g.fillStyle = k % 2 ? "#3f8f3a" : "#53a645";
+    g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo((tx + ex) / 2 + Math.sin(a) * s * .25, (ty + ey) / 2 - s * .35, ex, ey); g.quadraticCurveTo((tx + ex) / 2, (ty + ey) / 2 - s * .05, tx, ty); g.fill();
+  }
+  g.fillStyle = "#5b3a1c"; for (let k = 0; k < 3; k++){ ell(tx + (k - 1) * s * .13, ty + s * .1, s * .09, s * .09); g.fill(); }
+}
+function drawRock(d){
+  const x = sx(d.x), y = sy(d.y), s = d.s * K;
+  g.fillStyle = "rgba(0,0,0,.2)"; ell(x, y + 2, s * .55, s * .18); g.fill();
+  const gr = g.createLinearGradient(x, y - s * .6, x, y); gr.addColorStop(0, "#a9a39a"); gr.addColorStop(1, "#6d665e");
+  g.fillStyle = gr; g.beginPath(); g.moveTo(x - s * .5, y); g.quadraticCurveTo(x - s * .5, y - s * .5, x - s * .05, y - s * .55); g.quadraticCurveTo(x + s * .5, y - s * .5, x + s * .5, y); g.closePath(); g.fill();
+}
+function drawTreasure(t){
+  const T = S.treasure, x = sx(T.x), y = sy(T.y), s = K;
+  if (y < -100 || y > H + 100) return;
+  const pul = .85 + .15 * Math.sin(t * 3);
+  const rg = g.createRadialGradient(x, y - s * .5, 0, x, y - s * .5, s * 3.2 * pul);
+  rg.addColorStop(0, "rgba(255,226,120,.6)"); rg.addColorStop(1, "rgba(255,200,80,0)");
+  g.fillStyle = rg; g.fillRect(x - s * 3.5, y - s * 4, s * 7, s * 7);
+  g.save(); g.translate(x, y - s * .6); g.rotate(RM ? 0 : t * .3);
+  g.fillStyle = "rgba(255,240,170,.13)";
+  for (let k = 0; k < 10; k++){ g.rotate(Math.PI / 5); g.beginPath(); g.moveTo(0, 0); g.lineTo(-s * .25, -s * 3); g.lineTo(s * .25, -s * 3); g.fill(); }
+  g.restore();
+  // flag on a pole behind the chest
+  const fx = x + s * .9, fy = y - s * .2;
+  g.fillStyle = "#6b4426"; g.fillRect(fx - 1.5, fy - s * 2.6, 3, s * 2.6);
+  g.fillStyle = COLORS[0]; g.beginPath(); g.moveTo(fx, fy - s * 2.6);
+  for (let k = 0; k <= 6; k++) g.lineTo(fx + k * s * .14, fy - s * 2.6 + Math.sin(t * 5 + k * .8) * s * .07 * (k / 6) + (k === 6 ? s * .25 : 0));
+  g.lineTo(fx, fy - s * 2.05); g.fill();
+  // chest
+  g.fillStyle = "rgba(60,35,10,.3)"; ell(x, y + 2, s * .95, s * .25); g.fill();
+  const cw = s * 1.5, ch = s * .75;
+  let gr = g.createLinearGradient(0, y - ch, 0, y); gr.addColorStop(0, "#8a4f24"); gr.addColorStop(1, "#5a3014");
+  g.fillStyle = gr; rr(x - cw / 2, y - ch, cw, ch, s * .1); g.fill();
+  g.fillStyle = "#f2b33d"; g.fillRect(x - cw / 2, y - ch * .55, cw, s * .09); g.fillRect(x - cw * .32, y - ch, s * .1, ch); g.fillRect(x + cw * .32 - s * .1, y - ch, s * .1, ch);
+  g.fillStyle = "#ffe27a"; ell(x, y - ch * .95, cw * .46, s * .28); g.fill();
+  for (let k = 0; k < 7; k++){ g.fillStyle = k % 2 ? "#f2b33d" : "#fff1a8"; ell(x + (k - 3) * s * .17, y - ch - s * (.05 + .12 * Math.abs(Math.sin(k * 1.7))), s * .1, s * .06); g.fill(); }
+  g.fillStyle = "#7a4520"; g.beginPath(); g.moveTo(x - cw / 2, y - ch); g.lineTo(x - cw * .46, y - ch - s * .7); g.lineTo(x + cw * .46, y - ch - s * .7); g.lineTo(x + cw / 2, y - ch); g.closePath(); g.fill();
+  g.fillStyle = "#f2b33d"; g.fillRect(x - cw * .46, y - ch - s * .7, cw * .92, s * .07);
+  for (let k = 0; k < 4; k++){ const a = t * 2 + k * 1.6, r = s * (.6 + .3 * Math.sin(a * 1.3)); g.globalAlpha = .5 + .5 * Math.sin(a * 3); g.fillStyle = "#fffbe0"; star(x + Math.cos(a) * r, y - ch - s * .3 + Math.sin(a) * r * .5, s * .1); }
+  g.globalAlpha = 1;
+}
+function star(x, y, r){ g.beginPath(); for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4, rr2 = k % 2 ? r * .35 : r; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.closePath(); g.fill(); }
+
+const SKIN = ["#d99a6c", "#c98458", "#e8b48a", "#a8693f"];
+function drawRacer(r, t){
+  const v = vis[r.j] || { anim: 0, sway: 0, face: 1, bounce: 0, dance: 0 }, c = COLORS[r.c], me = r.j === 0;
+  const x = sx(r.x), y = sy(r.y), u = K * 1.25;
+  const moving = Math.hypot(r.vx, r.vy) > .2 && !r.fin;
+  const hop = r.fin ? Math.abs(Math.sin(v.dance * 7)) * u * .35 : moving ? Math.abs(Math.sin(v.anim)) * u * .06 : 0;
+  const by = y - hop - v.bounce * u * .06;
+  // shadow and the player's ring
+  g.fillStyle = "rgba(20,30,40,.28)"; ell(x, y, u * .42, u * .15); g.fill();
+  if (me && !r.fin){ g.strokeStyle = lighten(c, .3); g.globalAlpha = .7 + .3 * Math.sin(t * 5); g.lineWidth = 2.5; ell(x, y, u * .55, u * .2); g.stroke(); g.globalAlpha = 1; }
+  // the stack on his back
+  const n = Math.min(r.stack, 44), ph = u * .14, pw = u * .62, base = by - u * .5, bx0 = x - v.face * u * .36;
+  for (let i = 0; i < n; i++){
+    const f = i / 44, off = v.sway * u * 2.2 * f * f + (RM ? 0 : Math.sin(t * 2.2 + r.j) * u * .02 * f);
+    const py = base - i * ph;
+    g.fillStyle = darken(c, .42); g.fillRect(bx0 - pw / 2 + off, py - ph * .2, pw, ph * .45);
+    g.fillStyle = i % 2 ? lighten(c, .08) : c; g.fillRect(bx0 - pw / 2 + off, py - ph, pw, ph * .85);
+    g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(bx0 - pw / 2 + off, py - ph, pw, Math.max(1, ph * .18));
+  }
+  const stackTop = base - n * ph + v.sway * u * 2.2 * (n / 44) ** 2;
+  // legs
+  const sw = moving ? Math.sin(v.anim) * u * .12 : 0;
+  g.strokeStyle = "#3a2a20"; g.lineWidth = u * .11; g.lineCap = "round";
+  g.beginPath(); g.moveTo(x - u * .1, by - u * .28); g.lineTo(x - u * .1 + sw, by - u * .03); g.moveTo(x + u * .1, by - u * .28); g.lineTo(x + u * .1 - sw, by - u * .03); g.stroke();
+  // body: Sinbad in a white tunic and his sash; rivals in crew colours
+  const tunic = me ? "#f6f1e6" : lighten(c, .15), sash = me ? c : darken(c, .35);
+  let gr = g.createLinearGradient(x - u * .3, 0, x + u * .3, 0); gr.addColorStop(0, me ? "#d9d2c4" : darken(c, .1)); gr.addColorStop(.45, tunic); gr.addColorStop(1, me ? "#c8c0b0" : darken(c, .25));
+  g.fillStyle = gr; rr(x - u * .27, by - u * .78, u * .54, u * .54, u * .16); g.fill();
+  g.fillStyle = sash; g.fillRect(x - u * .27, by - u * .44, u * .54, u * .1);
+  if (me){ g.fillRect(x + v.face * u * .12, by - u * .4, u * .07, u * .17); }
+  // arms reaching back to hold the stack
+  g.strokeStyle = SKIN[me ? 0 : r.j % 4]; g.lineWidth = u * .09;
+  const aw = moving ? Math.cos(v.anim) * u * .05 : 0;
+  g.beginPath(); g.moveTo(x - u * .25, by - u * .68); g.lineTo(x - u * .33, by - u * .5 + aw); g.moveTo(x + u * .25, by - u * .68); g.lineTo(x + u * .33, by - u * .5 - aw); g.stroke();
+  // head
+  const hx = x + v.face * u * .03, hy = by - u * .98, hr = u * .25;
+  g.fillStyle = SKIN[me ? 0 : r.j % 4]; ell(hx, hy, hr, hr); g.fill();
+  if (me){
+    g.fillStyle = "#1b1410";
+    g.beginPath(); g.arc(hx, hy - hr * .1, hr * 1.04, Math.PI * 1.02, Math.PI * 1.98); g.fill();
+    g.beginPath(); g.ellipse(hx - v.face * hr * .75, hy + hr * .15, hr * .35, hr * .75, 0, 0, 6.28); g.fill();
+    g.beginPath(); g.moveTo(hx - hr * .8, hy + hr * .1); g.quadraticCurveTo(hx, hy + hr * 1.6, hx + hr * .8, hy + hr * .1); g.quadraticCurveTo(hx, hy + hr * .55, hx - hr * .8, hy + hr * .1); g.fill();
+    g.fillStyle = "#f2b33d"; ell(hx - v.face * hr * .78, hy + hr * .25, hr * .12, hr * .12); g.fill();
+  } else {
+    g.fillStyle = darken(c, .2); g.beginPath(); g.arc(hx, hy - hr * .05, hr * 1.05, Math.PI * 1.05, Math.PI * 1.95); g.fill();
+    g.fillRect(hx - hr * 1.02, hy - hr * .35, hr * 2.04, hr * .28);
+    g.beginPath(); g.moveTo(hx - v.face * hr * .9, hy - hr * .2); g.lineTo(hx - v.face * hr * 1.6, hy - hr * .05 + Math.sin(t * 9 + r.j) * hr * .15); g.lineTo(hx - v.face * hr * 1.5, hy + hr * .25); g.fill();
+    if (r.j % 2){ g.fillStyle = "#3b2618"; g.beginPath(); g.moveTo(hx - hr * .7, hy + hr * .2); g.quadraticCurveTo(hx, hy + hr * 1.3, hx + hr * .7, hy + hr * .2); g.quadraticCurveTo(hx, hy + hr * .6, hx - hr * .7, hy + hr * .2); g.fill(); }
+  }
+  g.fillStyle = "#1b1410"; ell(hx + v.face * hr * .35, hy, hr * .09, hr * .13); g.fill(); ell(hx + v.face * hr * .02, hy, hr * .09, hr * .13); g.fill();
+  // rim light
+  g.strokeStyle = "rgba(255,250,230,.5)"; g.lineWidth = 1.2; g.beginPath(); g.arc(hx, hy, hr, -2.4, -1.2); g.stroke();
+  // dizzy stars when knocked
+  if (r.stun > .2){ g.fillStyle = "#ffe27a"; for (let k = 0; k < 3; k++){ const a = t * 6 + k * 2.09; star(hx + Math.cos(a) * hr * 1.3, hy - hr * 1.2 + Math.sin(a) * hr * .4, hr * .3); } }
+  // stack count over the stack
+  if (!r.fin){
+    const lbl = String(r.stack), ly = Math.min(stackTop, hy - hr) - u * .3;
+    g.font = "900 " + Math.round(Math.max(11, u * .42)) + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    const tw = g.measureText(lbl).width + u * .4;
+    g.fillStyle = me ? "rgba(255,255,255,.95)" : "rgba(10,20,30,.6)"; rr(x - tw / 2, ly - u * .25, tw, u * .5, u * .25); g.fill();
+    g.fillStyle = me ? darken(c, .2) : "#fff"; g.fillText(lbl, x, ly + 1);
+  }
+}
+function drawParts(){
+  for (const p of P){
+    if (!p.on) continue;
+    const a = 1 - p.life / p.max, x = sx(p.x), y = sy(p.y, p.z);
+    if (p.kind === "spark"){ g.fillStyle = p.col; g.globalAlpha = a; ell(x, y, K * .07 + 1, K * .07 + 1); g.fill(); }
+    else if (p.kind === "drop"){ g.fillStyle = "#e9fbff"; g.globalAlpha = a; ell(x, y, K * .06 + 1, K * .08 + 1); g.fill(); }
+    else if (p.kind === "ring"){ const e = p.life / p.max; g.strokeStyle = "#ffffff"; g.globalAlpha = (1 - e) * .8; g.lineWidth = 2; ell(x, y, K * (.2 + e * .9) * p.size, K * (.08 + e * .35) * p.size); g.stroke(); }
+    else if (p.kind === "dust"){ g.fillStyle = SAND.top; g.globalAlpha = a * .7; ell(x, y, K * (.2 + (1 - a) * .4), K * (.08 + (1 - a) * .15)); g.fill(); }
+    else if (p.kind === "conf"){ g.save(); g.translate(x, y); g.rotate(p.rot); g.scale(1, Math.abs(Math.cos(p.rot * 1.7)) + .15); g.globalAlpha = Math.min(1, a * 2); g.fillStyle = p.col; g.fillRect(-K * .1, -K * .05, K * .2, K * .1); g.restore(); }
+    else if (p.kind === "fly"){ g.globalAlpha = 1; g.fillStyle = "rgba(0,0,0,.15)"; ell(sx(p.x), sy(p.y), K * .3, K * .1); g.fill(); plankShape(x, y, K * .78, K * .3, p.rot, "#c99a62", "#7a5230", "rgba(255,255,255,.4)"); }
+  }
+  g.globalAlpha = 1;
+}
+function drawGulls(t){
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const gl of gulls){
+    const x = gl.x * W, y = gl.y * H + Math.sin(t * .8 + gl.p) * 10, s = gl.s * Math.max(10, K * .45), f = Math.sin(t * 7 + gl.p) * s * .45;
+    g.strokeStyle = "rgba(30,40,50,.55)"; g.lineWidth = 3.4;
+    g.beginPath(); g.moveTo(x - s, y - f); g.quadraticCurveTo(x - s * .45, y - s * .4 - f * .3, x, y); g.quadraticCurveTo(x + s * .45, y - s * .4 - f * .3, x + s, y - f); g.stroke();
+    g.strokeStyle = "#fbfbf6"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x - s, y - f); g.quadraticCurveTo(x - s * .45, y - s * .4 - f * .3, x, y); g.quadraticCurveTo(x + s * .45, y - s * .4 - f * .3, x + s, y - f); g.stroke();
+  }
+}
+function medallion(x, y, r, img, isHero, ring){
+  g.fillStyle = "rgba(0,0,0,.35)"; ell(x + 1, y + 3, r + 3, r + 3); g.fill();
+  g.fillStyle = ring; ell(x, y, r + 3, r + 3); g.fill();
+  g.save(); ell(x, y, r, r); g.clip();
+  g.fillStyle = "#1d5f8c"; g.fillRect(x - r, y - r, r * 2, r * 2);
+  if (img && img.complete && img.naturalWidth){ const c = faceCrop(img, isHero); g.drawImage(img, c[0], c[1], c[2], c[3], x - r, y - r, r * 2, r * 2); }
+  g.restore();
+}
+function drawHud(t){
+  const me = S.racers[0], top = 56;
+  // race track: every crew's progress toward the treasure
+  const bw = Math.min(320, W - 110), bx = (W - bw) / 2, ty = top + 14;
+  g.fillStyle = "rgba(4,20,36,.55)"; rr(bx - 34, ty - 17, bw + 66, 34, 17); g.fill();
+  g.font = "900 12px system-ui,sans-serif"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = "#cfe6f3"; g.fillText("L" + S.level, bx - 26, ty + 1);
+  for (const is of S.islands){ const a = bx + is.y0 / S.treasure.y * bw, b2 = bx + Math.min(1, is.y1 / S.treasure.y) * bw; g.fillStyle = SAND.mid; rr(a, ty - 3, Math.max(3, b2 - a), 6, 3); g.fill(); }
+  g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(bx, ty); g.lineTo(bx + bw, ty); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#f2b33d"; star(bx + bw + 14, ty, 8);
+  for (let j = S.racers.length - 1; j >= 0; j--){
+    const r = S.racers[j], px = bx + progressOf(S, r) * bw;
+    if (j === 0) medallion(px, ty, 10, face, true, COLORS[0]);
+    else if (j === 1 && RC.rival.art && rivalFace.complete && rivalFace.naturalWidth) medallion(px, ty, 8, rivalFace, false, COLORS[1]);
+    else { g.fillStyle = "#fff"; ell(px, ty, 7.5, 7.5); g.fill(); g.fillStyle = COLORS[r.c]; ell(px, ty, 6, 6); g.fill(); }
+  }
+  // what you carry against what your bridge still needs
+  const isl = islandAt(S, me.y), need = needOf(S), onLast = isl === S.islands.length - 1;
+  if (mode === "play" && !me.fin){
+    const cy = H - 46 - (window.visualViewport ? 0 : 0), cx = W / 2;
+    const ok = need > 0 && me.stack >= need;
+    const label = onLast ? "Grab the treasure!" : need > 0 ? (ok ? "Enough! To the bridge" : "Bridge needs " + need) : "Cross!";
+    g.font = "800 13px system-ui,sans-serif"; const lw = Math.max(170, g.measureText(label).width + 108);
+    g.fillStyle = "rgba(4,20,36,.62)"; rr(cx - lw / 2, cy - 22, lw, 44, 22); g.fill();
+    if (ok){ g.strokeStyle = "#9dffb0"; g.lineWidth = 2; rr(cx - lw / 2, cy - 22, lw, 44, 22); g.stroke(); }
+    plankShape(cx - lw / 2 + 26, cy, 24, 9, -.3, lighten(COLORS[0], .1), darken(COLORS[0], .4), "rgba(255,255,255,.5)");
+    g.font = "900 24px ui-serif,Georgia,serif"; g.textAlign = "left"; g.fillStyle = "#fff"; g.fillText(String(me.stack), cx - lw / 2 + 44, cy + 1);
+    g.font = "800 13px system-ui,sans-serif"; g.textAlign = "right"; g.fillStyle = ok || onLast ? "#9dffb0" : "#cfe6f3"; g.fillText(label, cx + lw / 2 - 16, cy + 1);
+    // score in the corner
+    g.textAlign = "right"; g.font = "900 15px system-ui,sans-serif"; g.fillStyle = "#fff3c4"; g.fillText(S.score ? String(S.score) : "", W - 16, top + 52);
+  }
+  // the captain's medallion and speech
+  const r = 30, mx = 16 + r, my = H - 104 - r, b = med.bounce, s = 1 + .14 * Math.sin(b * Math.PI) * b;
+  g.save(); g.translate(mx, my); g.scale(s, s); g.rotate(med.sad > 0 ? -.12 : Math.sin(b * 10) * .06 * b);
+  medallion(0, 0, r, face, true, "#f2b33d");
+  if (med.sad > 0){ g.fillStyle = "rgba(30,40,90,.25)"; ell(0, 0, r, r); g.fill(); }
+  g.restore();
+  if (bub.dur){
+    const a = Math.min(1, bub.t * 6, (bub.dur - bub.t) * 3), maxW = Math.min(240, W - 40);
+    g.font = "700 14px system-ui,sans-serif";
+    const lines = wrap(bub.text, maxW - 24), lh = 18, bw2 = Math.min(maxW, Math.max(...lines.map(l => g.measureText(l).width)) + 24), bh = lines.length * lh + 16;
+    const bx2 = 14, by2 = my - r - 16 - bh - (1 - a) * 8;
+    g.globalAlpha = Math.max(0, a);
+    g.fillStyle = "rgba(255,250,236,.96)"; rr(bx2, by2, bw2, bh, 12); g.fill();
+    g.beginPath(); g.moveTo(mx - 8, by2 + bh - 1); g.lineTo(mx + 6, by2 + bh - 1); g.lineTo(mx - 4, by2 + bh + 10); g.fill();
+    g.fillStyle = "#1e2a33"; g.textAlign = "left"; g.textBaseline = "top";
+    lines.forEach((l, i) => g.fillText(l, bx2 + 12, by2 + 8 + i * lh));
+    g.globalAlpha = 1;
+  }
+  // banner
+  if (banner.t < banner.dur){
+    const inn = Math.min(1, banner.t / .3), back = 1 + 2.2 * Math.pow(inn - 1, 3) + 1.2 * Math.pow(inn - 1, 2), out = Math.min(1, (banner.dur - banner.t) / .3);
+    g.save(); g.translate(W / 2, H * .3); g.scale(back, back); g.globalAlpha = Math.max(0, out);
+    g.font = "900 " + (W < 420 ? 30 : 38) + "px ui-serif,Georgia,serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 6; g.strokeStyle = "rgba(0,0,0,.6)"; g.strokeText(banner.text, 0, 0); g.fillStyle = banner.col; g.fillText(banner.text, 0, 0);
+    if (banner.sub){ g.font = "800 15px system-ui,sans-serif"; g.lineWidth = 4; g.strokeText(banner.sub, 0, 32); g.fillStyle = "#f6efe2"; g.fillText(banner.sub, 0, 32); }
+    g.restore();
+  }
+  // joystick
+  if (joy.on && mode === "play"){
+    const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy), m = Math.min(46, d), kx = d ? joy.ox + dx / d * m : joy.ox, ky = d ? joy.oy + dy / d * m : joy.oy;
+    g.fillStyle = "rgba(255,255,255,.12)"; ell(joy.ox, joy.oy, 52, 52); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; ell(joy.ox, joy.oy, 52, 52); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.6)"; ell(kx, ky, 22, 22); g.fill();
+  }
+}
+function wrap(text, maxW){
+  const words = String(text).split(" "), out = []; let line = "";
+  for (const w of words){ const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out.slice(0, 4);
+}
+function draw(){
+  W = view.W; H = view.H;
+  K = Math.max(14, Math.min(W / 14.8, H / 20));
+  const t = performance.now() / 1000;
+  g.save();
+  if (shake && !RM) g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  drawSea(t);
+  for (const is of S.islands) drawIsland(is, t);
+  drawBridges(t);
+  drawGroundPlanks(t);
+  // depth-sorted sprites: far (north) first
+  const spr = [];
+  for (const d of deco){ const y = sy(d.y); if (y > -80 && y < H + 120) spr.push(d); }
+  for (const r of S.racers) spr.push({ k: "racer", y: r.y, r });
+  spr.push({ k: "chest", y: S.treasure.y + .01 });
+  spr.sort((a, b) => b.y - a.y);
+  for (const o of spr){
+    if (o.k === "racer") drawRacer(o.r, t);
+    else if (o.k === "palm") drawPalm(o, t);
+    else if (o.k === "rock") drawRock(o);
+    else drawTreasure(t);
+  }
+  drawParts();
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const tx of texts){
+    const e = tx.life / tx.max, s = e < .15 ? .6 + e / .15 * .5 : 1.1 - Math.min(.1, e - .15);
+    g.globalAlpha = Math.min(1, (1 - e) * 2.2);
+    g.font = "900 " + Math.round(tx.size * s) + "px ui-serif,Georgia,serif";
+    g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.55)"; g.strokeText(tx.text, sx(tx.x), sy(tx.y, tx.z)); g.fillStyle = tx.col; g.fillText(tx.text, sx(tx.x), sy(tx.y, tx.z));
+  }
+  g.globalAlpha = 1;
+  drawGulls(t);
+  g.restore();
+  if (flash > 0){ g.fillStyle = "rgba(" + flashCol + "," + (flash * .5) + ")"; g.fillRect(0, 0, W, H); }
+  if (mode !== "menu") drawHud(t);
+}
+
+/* ---------- loop and input */
+function frame(ts){
+  const dt = Math.min(.1, last ? (ts - last) / 1000 : 0); last = ts;
+  acc += dt;
+  while (acc >= DT){ update(DT); acc -= DT; }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (mode === "menu"){ newRun(); return; }
+  if (joy.on) return;
+  joy.on = true; joy.id = e.pointerId; joy.ox = joy.x = e.clientX; joy.oy = joy.y = e.clientY;
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+});
+cv.addEventListener("pointermove", e => { if (joy.on && e.pointerId === joy.id){ joy.x = e.clientX; joy.y = e.clientY; } });
+const endJoy = e => { if (e.pointerId === joy.id){ joy.on = false; joy.id = -1; } };
+cv.addEventListener("pointerup", endJoy); cv.addEventListener("pointercancel", endJoy);
+startEl.addEventListener("pointerdown", e => { e.preventDefault(); newRun(); });
+$("lvNext").addEventListener("click", e => { e.stopPropagation(); nextVoyage(); });
+rescueEl.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); doRescue(); });
+addEventListener("keydown", e => {
+  if (document.querySelector(".k-ov")){ if (e.code === "KeyR"){ e.preventDefault(); newRun(); } return; }
+  if (mode === "menu" && (e.code === "Space" || e.code === "Enter")){ e.preventDefault(); newRun(); return; }
+  if (mode === "card" && (e.code === "Space" || e.code === "Enter")){ e.preventDefault(); nextVoyage(); return; }
+  if (e.code === "KeyP" && mode === "play"){ doRescue(); return; }
+  if (/^(Arrow|Key[WASD])/.test(e.code)){ e.preventDefault(); keys.add(e.code); }
+});
+addEventListener("keyup", e => keys.delete(e.code));
+addEventListener("blur", () => { keys.clear(); joy.on = false; });
+addEventListener("contextmenu", e => e.preventDefault());
+
+/* ---------- recipe, then go */
+showBest();
+resetVis();
+requestAnimationFrame(frame);
+hud = Kit.hud("Bridge Race");
+Kit.recipe().then(R => {
+  if (!R) return;
+  RC = cleanRecipe(R); applyLook(); applyRecipeToPage();
+  hud.set(RC.title.length > 22 ? RC.title.slice(0, 21) + "…" : RC.title);
+  rescueEl.textContent = "+" + CFG.RESCUE + " " + RC.items.collect;
+  if (mode === "menu"){ S = newGame(7, RC.difficulty, 1); resetVis(); }
+}).catch(() => {});
+if (Kit.recipeId) $("cm").hidden = false;
+
+/* ---------- debug hook: deterministic stepping for reviewers and bots */
+if (hasDebug) window.__game = {
+  start(seed, level){ newRun(seed == null ? 1 : seed, level); },
+  tick(seconds, policy){
+    const n = Math.round(seconds * 60);
+    for (let i = 0; i < n; i++){ let inp = null; if (policy){ const o = policy(this); if (o && typeof o === "object") inp = o; } update(DT, inp); }
+    draw(); return S.score;
+  },
+  bot(){ return botInput(S); },
+  rescue: doRescue, next: nextVoyage, draw, CFG,
+  get state(){ return S; }, get mode(){ return mode; }, get score(){ return S.score; }, get level(){ return S.level; },
+  get player(){ return S.racers[0]; }, get result(){ return S.result; }, get canRescue(){ return canRescue(S); }
+};
+})();
+</script>
+</body>
+</html>

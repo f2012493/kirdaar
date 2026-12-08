@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en" data-game="fill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The Mad Hatter's Tea Spill · Kirdaar Play</title>
+<meta name="description" content="Swipe the teacup across the tablecloth. It slides until it hits something. Paint every tile with tea to clear the level.">
+<meta property="og:title" content="The Mad Hatter's Tea Spill">
+<meta property="og:description" content="One swipe, one slide. Can you spill tea on every tile?">
+<meta name="theme-color" content="#2a1838">
+<style>
+html,body{margin:0;height:100%;background:#2a1838;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.ov{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 34%,rgba(60,30,70,.45),rgba(20,10,26,.93) 72%);cursor:pointer}
+.ov h1{font:900 38px/1.03 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000;max-width:14ch}
+.ov h1 em{font-style:normal;color:#f2b33d;display:block;font-size:1.12em}
+.ov p{margin:0;max-width:30ch;color:#ecdcc4;font-size:16px;line-height:1.42}
+.frame{width:150px;height:206px;border-radius:75px 75px 16px 16px;padding:6px;background:linear-gradient(160deg,#ffe7a8,#b8862a 40%,#ffe08a 68%,#7d5414);box-shadow:0 14px 50px rgba(0,0,0,.7),0 0 60px rgba(242,179,61,.25);animation:bob 2.6s ease-in-out infinite;flex:none}
+.frame img{width:100%;height:100%;object-fit:cover;object-position:62% 18%;border-radius:69px 69px 11px 11px;display:block;background:#efe4c8}
+.frame.sm{width:104px;height:142px;border-radius:52px 52px 12px 12px;padding:5px}
+.k-ov .frame img{width:100%;height:100%;border:0;border-radius:69px 69px 11px 11px;object-fit:cover;object-position:62% 18%}
+.k-ov .frame.sm img{border-radius:47px 47px 8px 8px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.btn{border:0;border-radius:999px;padding:20px 40px;font:900 21px system-ui,sans-serif;background:linear-gradient(#ffd77a,#f2b33d);color:#1b1408;min-width:220px;cursor:pointer;box-shadow:0 6px 0 #9a6514,0 10px 30px rgba(0,0,0,.5);animation:pulse 1.6s ease-in-out infinite}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #9a6514}
+.btn:focus-visible{outline:3px solid #fff6d0;outline-offset:4px}
+.btn2{border:1px solid #c9a24a;border-radius:999px;padding:12px 22px;font:800 15px system-ui,sans-serif;background:rgba(30,14,34,.7);color:#ffe3a0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.btn2:active{transform:translateY(2px)}
+.btn2 small{display:block;font-weight:700;font-size:12px;color:#d8c6a6;margin-top:2px}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.small{font-size:12px;color:#a8977f}
+.comm{font-size:12px;color:#ffd98a;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px}
+.bst{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#c2b090;min-height:1em}
+.medal{position:fixed;z-index:4;top:calc(52px + env(safe-area-inset-top));left:12px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+.face{width:54px;height:54px;border-radius:50%;flex:none;border:3px solid #f2b33d;box-shadow:0 4px 16px rgba(0,0,0,.6),0 0 0 3px rgba(242,179,61,.2);background:#efe4c8 no-repeat;background-size:240% auto;background-position:71% 21%}
+.face.hop{animation:hop .55s ease-out}
+@keyframes hop{30%{transform:translateY(-8px) rotate(-9deg) scale(1.1)}60%{transform:translateY(0) rotate(5deg)}}
+.bubble{max-width:min(50vw,230px);background:#fff6e2;color:#2a1a0c;font:700 13px/1.3 system-ui,sans-serif;padding:8px 11px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;transform:translateY(-4px) scale(.9);transform-origin:left top;transition:opacity .18s,transform .18s;margin-top:6px}
+.bubble.on{opacity:1;transform:none}
+.stats{position:fixed;z-index:4;top:calc(56px + env(safe-area-inset-top));right:12px;text-align:right;font:800 13px system-ui,sans-serif;color:#f6efe2;text-shadow:0 2px 8px #000;pointer-events:none;line-height:1.45}
+.stats b{font-size:19px;color:#ffd166}
+.stats .par{color:#d8c6a6;font-weight:700}
+.stats .stars{color:#ffd166;letter-spacing:2px;font-size:14px}
+.stats .stars i{font-style:normal;color:rgba(255,255,255,.25)}
+.bar{position:fixed;z-index:4;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;pointer-events:none}
+.tool{pointer-events:auto;position:relative;width:96px;height:62px;border-radius:18px;border:1px solid #9a7440;background:linear-gradient(#5a3a52,#2e1c2c);color:#f6efe2;font:800 12px system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 #140a12,0 8px 20px rgba(0,0,0,.5);touch-action:manipulation}
+.tool:active{transform:translateY(2px);box-shadow:0 2px 0 #140a12}
+.tool i{font-style:normal;font-size:21px;line-height:1;color:#ffd166}
+.tool .n{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:#f2b33d;color:#1b1408;font:900 12px/22px system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.tool.off{opacity:.38}
+.tool.pulse{animation:tpulse 1s ease-in-out 3}
+@keyframes tpulse{50%{transform:scale(1.1);box-shadow:0 0 0 4px rgba(242,179,61,.6),0 8px 20px rgba(0,0,0,.5)}}
+@media (prefers-reduced-motion: reduce){.frame,.btn,.face.hop,.tool.pulse{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="medal" id="medal" hidden><div class="face" id="face" role="img" aria-label="The Mad Hatter"></div><div class="bubble" id="say"></div></div>
+<div class="stats" id="stats" hidden><div>Moves <b id="sMoves">0</b></div><div class="par" id="sPar">Par 0</div><div class="par" id="sDaily" hidden></div><div class="stars" id="sStars"></div></div>
+<div class="bar" id="bar" hidden>
+  <button class="tool" id="bUndo" aria-label="Undo three moves"><i>&#8630;</i>Undo 3<span class="n" id="nUndo">1</span></button>
+  <button class="tool" id="bRestart" aria-label="Restart level"><i>&#10227;</i>Restart</button>
+</div>
+<div class="ov" id="start">
+  <div class="frame"><img id="startArt" src="/art/madhatter-480.webp" alt="The Mad Hatter"></div>
+  <h1 id="startTitle">The Mad Hatter's <em>Tea Spill</em></h1>
+  <p id="startLine">Swipe to slide the cup. Paint every tile with tea.</p>
+  <button class="btn" id="go" autofocus>Play</button>
+  <button class="btn2" id="daily">Today's challenge</button>
+  <div class="bst" id="bst"></div>
+  <span class="comm" id="comm" hidden>Made by the community</span>
+  <span class="small">Characters from public-domain stories · Made with AI</span>
+</div>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+"use strict";
+// LOGIC START
+// Grid cells: 0 wall, 1 floor, 2 teapot (teleports to its partner), 3 one-way door (enter only moving its way).
+// need[c] is how many passes a floor tile takes to fill: 1, or 2 for a "double" tile. Directions: 0 up, 1 right, 2 down, 3 left.
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const LIM = { MAXW: 8, MAXH: 11, CAP: 60000, GENCAP: 20000, MAXP: 160, MAXHIST: 400 };
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function mixSeed(a, b, c){ let h = (a | 0) ^ 0x9E3779B9; h = Math.imul(h ^ (b | 0), 0x85EBCA6B); h ^= h >>> 13; h = Math.imul(h ^ (c | 0), 0xC2B2AE35); h ^= h >>> 16; return h >>> 0; }
+const clampN = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+// Level n at recipe difficulty d (1..5, 3 is the original). Harder means a bigger cloth, more slides, more gadgets.
+function levelSpec(n, d){
+  n = Math.max(1, Math.min(9999, n | 0)); d = clampN(d, 1, 5, 3) | 0;
+  const e = Math.max(1, n + (d - 3) * 4);                       // effective level
+  const w = Math.min(LIM.MAXW, 4 + Math.floor((e + 1) / 3));    // interior columns
+  const h = Math.min(LIM.MAXH, w + 1 + Math.floor(e / 8));      // interior rows
+  return {
+    n, e, w, h,
+    slides: Math.min(20, 5 + Math.floor(e * 0.7)),
+    minPar: Math.min(14, 3 + Math.floor(e / 2.5)),
+    teapots: e >= 5 ? (e >= 16 ? 2 : 1) : 0,
+    doors: e >= 9 ? Math.min(4, 1 + Math.floor((e - 9) / 6)) : 0,
+    doubles: e >= 13 ? Math.min(6, 1 + Math.floor((e - 13) / 4)) : 0
+  };
+}
+function emptyLevel(W, H){ const N = W * H; return { W, H, kind: new Array(N).fill(0), need: new Array(N).fill(0), door: new Array(N).fill(-1), pair: new Array(N).fill(-1), start: 0 }; }
+function canEnter(L, c, dir){ const k = L.kind[c]; return k === 1 || k === 2 || (k === 3 && L.door[c] === dir); }
+// One swipe: slide until blocked. Returns null if the cup cannot move; else {end, path}. path lists every cell the cup
+// enters in order; a teapot jump appears as {c, jump: true} on the partner. Each teapot pair fires once per slide.
+function slide(L, pos, dir){
+  const path = []; let c = pos, used = [], guard = L.W * L.H * 3;
+  while (guard-- > 0){
+    const x = c % L.W + DX[dir], y = (c / L.W | 0) + DY[dir];
+    if (x < 0 || y < 0 || x >= L.W || y >= L.H) break;
+    const nx = y * L.W + x;
+    if (!canEnter(L, nx, dir)) break;
+    c = nx; path.push({ c });
+    if (L.kind[c] === 2 && L.pair[c] >= 0){
+      const id = Math.min(c, L.pair[c]);
+      if (used.indexOf(id) < 0){ used.push(id); c = L.pair[c]; path.push({ c, jump: true }); }
+    }
+  }
+  return path.length ? { end: c, path } : null;
+}
+function paintPath(L, paint, path){ for (const p of path) if (paint[p.c] < L.need[p.c]) paint[p.c]++; }
+function newPaint(L){ const p = new Array(L.kind.length).fill(0); p[L.start] = 1; return p; }
+function isDone(L, paint){ for (let i = 0; i < paint.length; i++) if (paint[i] < L.need[i]) return false; return true; }
+function progress(L, paint){ let a = 0, b = 0; for (let i = 0; i < paint.length; i++){ a += paint[i]; b += L.need[i]; } return b ? a / b : 1; }
+// Breadth-first search over (cup cell, paint of every tile). Slides never depend on paint, so each (cell, direction)
+// is worked out once. Paint is packed two bits per tile into a short string key. Returns {par, moves, nodes} or null
+// when the cloth cannot be finished (info.capped tells "gave up" from "no way out").
+function solve(L, paint0, pos0, cap, info){
+  cap = cap || LIM.CAP;
+  const N = L.kind.length, fi = new Int16Array(N).fill(-1), floors = [];
+  for (let i = 0; i < N; i++) if (L.need[i]){ fi[i] = floors.length; floors.push(i); }
+  const F = floors.length, need = floors.map(c => L.need[c]), CH = Math.ceil(F / 8);
+  const memo = new Map();
+  const trans = pos => { let t = memo.get(pos); if (!t){ t = []; for (let d = 0; d < 4; d++){ const r = slide(L, pos, d); t.push(r ? { end: r.end, cells: r.path.map(p => fi[p.c]).filter(i => i >= 0) } : null); } memo.set(pos, t); } return t; };
+  const key = (pos, p) => { let s = String.fromCharCode(pos); for (let j = 0; j < CH; j++){ let v = 0; for (let k = 0; k < 8; k++){ const i = j * 8 + k; if (i < F) v |= p[i] << (k * 2); } s += String.fromCharCode(v); } return s; };
+  const src = paint0 || newPaint(L), p0 = new Uint8Array(F); for (let i = 0; i < F; i++) p0[i] = Math.min(need[i], src[floors[i]]);
+  let left0 = 0; for (let i = 0; i < F; i++) left0 += need[i] - p0[i];
+  if (!left0) return { par: 0, moves: [], nodes: 1 };
+  const s0 = pos0 == null ? L.start : pos0, k0 = key(s0, p0), seen = new Map([[k0, null]]);
+  let q = [{ pos: s0, p: p0, k: k0, left: left0 }], nodes = 1;
+  while (q.length){
+    const nq = [];
+    for (const st of q){
+      const tr = trans(st.pos);
+      for (let d = 0; d < 4; d++){
+        const t = tr[d]; if (!t) continue;
+        const p = st.p.slice(); let left = st.left;
+        for (const i of t.cells) if (p[i] < need[i]){ p[i]++; left--; }
+        const k = key(t.end, p); if (seen.has(k)) continue;
+        seen.set(k, [st.k, d]); nodes++;
+        if (!left){
+          const moves = []; let cur = k;
+          while (seen.get(cur)){ const [pk, dd] = seen.get(cur); moves.push(dd); cur = pk; }
+          moves.reverse();
+          return { par: moves.length, moves, nodes };
+        }
+        if (nodes >= cap){ if (info) info.capped = true; return null; }
+        nq.push({ pos: t.end, p, k, left });
+      }
+    }
+    q = nq;
+  }
+  return null;
+}
+// Carve a cloth by simulating slides on solid wall: every carved corridor ends against a wall that is then locked,
+// so the carving itself is a route that paints every tile. Then add gadgets one by one, keeping each only if the
+// solver still finishes. Levels whose best route is shorter than the spec's minimum are rejected.
+function carve(spec, r){
+  const W = spec.w + 2, H = spec.h + 2, L = emptyLevel(W, H), locked = new Uint8Array(W * H);
+  const inner = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1;
+  const sx = 1 + Math.floor(r() * spec.w), sy = 1 + Math.floor(r() * spec.h);
+  L.start = sy * W + sx; L.kind[L.start] = 1; L.need[L.start] = 1;
+  let pos = L.start, last = -1, done = 0;
+  for (let k = 0; k < spec.slides * 6 && done < spec.slides; k++){
+    let dir = Math.floor(r() * 4);
+    if (last >= 0 && (dir === last || dir === (last + 2) % 4) && r() < .75) dir = (last + 1 + 2 * Math.floor(r() * 2)) % 4;
+    const len = 1 + Math.floor(r() * Math.max(2, Math.max(spec.w, spec.h) - 1));
+    let x = pos % W, y = pos / W | 0, carved = 0;
+    for (let i = 0; i < len; i++){
+      const nx = x + DX[dir], ny = y + DY[dir];
+      if (!inner(nx, ny) || locked[ny * W + nx]) break;
+      x = nx; y = ny; const c = y * W + x;
+      if (!L.kind[c]){ L.kind[c] = 1; L.need[c] = 1; carved++; }
+    }
+    const bx = x + DX[dir], by = y + DY[dir], b = by * W + bx;
+    if (bx >= 0 && by >= 0 && bx < W && by < H && !L.kind[b]) locked[b] = 1;
+    const s = slide(L, pos, dir);
+    if (!s) continue;
+    pos = s.end; last = dir;
+    if (carved) done++;
+  }
+  return L;
+}
+function floorsOf(L){ const a = []; for (let i = 0; i < L.kind.length; i++) if (L.kind[i]) a.push(i); return a; }
+function nb(L, c, d){ const x = c % L.W + DX[d], y = (c / L.W | 0) + DY[d]; return x < 0 || y < 0 || x >= L.W || y >= L.H ? -1 : y * L.W + x; }
+function cloneLevel(L){ return { W: L.W, H: L.H, kind: L.kind.slice(), need: L.need.slice(), door: L.door.slice(), pair: L.pair.slice(), start: L.start }; }
+// Replay a list of swipes from the start; true if it paints everything. Also counts each tile's passes and the
+// directions it was entered in, which is how doors and double tiles are placed without breaking the route.
+function replay(L, moves){
+  const paint = newPaint(L), pass = new Array(L.kind.length).fill(0), dirs = new Array(L.kind.length).fill(0);
+  let pos = L.start;
+  for (const d of moves){ const r = slide(L, pos, d); if (!r) return { ok: false }; for (const p of r.path){ pass[p.c]++; if (!p.jump) dirs[p.c] |= 1 << d; } paintPath(L, paint, r.path); pos = r.end; }
+  return { ok: isDone(L, paint), pass, dirs };
+}
+// Trim the cloth to its tiles plus a one-cake rim, so small levels fill the screen.
+function crop(L){
+  let x0 = L.W, y0 = L.H, x1 = 0, y1 = 0;
+  for (let c = 0; c < L.kind.length; c++) if (L.kind[c]){ const x = c % L.W, y = c / L.W | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  x0--; y0--; x1++; y1++;
+  const W = x1 - x0 + 1, H = y1 - y0 + 1, M = emptyLevel(W, H), map = c => ((c / L.W | 0) - y0) * W + (c % L.W - x0);
+  for (let c = 0; c < L.kind.length; c++) if (L.kind[c]){ const m = map(c); M.kind[m] = L.kind[c]; M.need[m] = L.need[c]; M.door[m] = L.door[c]; M.pair[m] = L.pair[c] >= 0 ? map(L.pair[c]) : -1; }
+  M.start = map(L.start); return M;
+}
+function generateLevel(n, seed, diff){
+  const spec = levelSpec(n, diff), base = (seed == null ? 7177 : seed) >>> 0;
+  let best = null;
+  for (let attempt = 0; attempt < 24; attempt++){
+    const r = rng(mixSeed(base, spec.n, attempt));
+    let L = carve(spec, r);
+    if (floorsOf(L).length < Math.min(spec.w * spec.h * .5, 6 + spec.e * 2)) continue;
+    let sol = solve(L, null, null, LIM.GENCAP);
+    if (!sol) continue;
+    const pick = arr => arr[Math.floor(r() * arr.length)];
+    let teapots = 0, doors = 0, doubles = 0;
+    // Teapots change every route, so each pair is checked by the solver.
+    for (let i = 0; i < spec.teapots; i++){
+      for (let t = 0; t < 4; t++){
+        const M = cloneLevel(L), free = floorsOf(M).filter(c => M.kind[c] === 1 && c !== M.start);
+        if (free.length < 6) break;
+        const a = pick(free), far = free.filter(c => c !== a && Math.abs(c % M.W - a % M.W) + Math.abs((c / M.W | 0) - (a / M.W | 0)) > 2);
+        if (!far.length) continue;
+        const b = pick(far); M.kind[a] = M.kind[b] = 2; M.pair[a] = b; M.pair[b] = a;
+        const s = solve(M, null, null, LIM.GENCAP);
+        if (s){ L = M; sol = s; teapots++; break; }
+      }
+    }
+    // Doors and doubles are placed along the known best route so it stays valid: a door points the way the route
+    // crosses it, and a double tile sits where the route passes twice.
+    const rp = replay(L, sol.moves);
+    const doorCand = floorsOf(L).filter(c => L.kind[c] === 1 && c !== L.start && rp.pass[c] >= 1 && [1, 2, 4, 8].includes(rp.dirs[c]));
+    for (let i = 0; i < spec.doors && doorCand.length; i++){
+      const j = Math.floor(r() * doorCand.length), c = doorCand.splice(j, 1)[0];
+      L.kind[c] = 3; L.door[c] = [1, 2, 4, 8].indexOf(rp.dirs[c]); doors++;
+    }
+    const dblCand = floorsOf(L).filter(c => L.kind[c] === 1 && c !== L.start && rp.pass[c] >= 2);
+    for (let i = 0; i < spec.doubles && dblCand.length; i++){ const j = Math.floor(r() * dblCand.length); L.need[dblCand.splice(j, 1)[0]] = 2; doubles++; }
+    if (doors || doubles){
+      if (!replay(L, sol.moves).ok) continue;
+      const s = solve(L, null, null, LIM.GENCAP);
+      if (!s) continue;
+      sol = s;
+    }
+    L = crop(L);
+    const lv = { n: spec.n, spec, seed: base, attempt, ...L, par: sol.par, solution: sol.moves, nodes: sol.nodes, teapots, doors, doubles, floors: floorsOf(L).length };
+    if (sol.par >= spec.minPar) return lv;
+    if (!best || lv.par > best.par) best = lv;
+  }
+  if (best) return best;
+  // Never reached in tests; a tiny hand-made cloth so the game can always go on.
+  const L = emptyLevel(5, 5); for (const c of [6, 7, 8, 13, 18, 17, 16]) { L.kind[c] = 1; L.need[c] = 1; } L.start = 6;
+  const s = solve(L);
+  return { n: spec.n, spec, seed: base, attempt: -1, ...L, par: s.par, solution: s.moves, nodes: s.nodes, teapots: 0, doors: 0, doubles: 0, floors: 7 };
+}
+function starsFor(moves, par, rescued){
+  let s = moves <= par ? 3 : moves <= Math.max(par + 2, Math.ceil(par * 1.25)) ? 2 : 1;
+  return rescued ? Math.min(2, s) : s;
+}
+// Play state for one level, with a move history the rescue can rewind.
+function newPlay(lv){ return { lv, pos: lv.start, paint: newPaint(lv), moves: 0, hist: [], rescued: false, done: false }; }
+function move(P, dir){
+  if (P.done) return null;
+  const r = slide(P.lv, P.pos, dir | 0); if (!r) return null;
+  P.hist.push({ pos: P.pos, paint: P.paint.slice(), moves: P.moves }); if (P.hist.length > LIM.MAXHIST) P.hist.shift();
+  const before = P.paint.slice();
+  paintPath(P.lv, P.paint, r.path); P.pos = r.end; P.moves++;
+  const fresh = r.path.filter((p, i) => P.paint[p.c] > before[p.c] && r.path.findIndex(q => q.c === p.c) === i).length;
+  P.done = isDone(P.lv, P.paint);
+  return { ...r, fresh, done: P.done };
+}
+// The one rescue per level: rewind up to three moves. Returns how many were undone, or 0.
+function rescue(P){
+  if (P.rescued || P.done || !P.hist.length) return 0;
+  let k = 0; while (k < 3 && P.hist.length){ const h = P.hist.pop(); P.pos = h.pos; P.paint = h.paint; P.moves = h.moves; k++; }
+  P.rescued = true; return k;
+}
+// Recipe: everything optional, every string and number clamped again.
+const HEX = /^#[0-9a-fA-F]{6}$/, ART = /^\/art\/[a-z0-9][a-z0-9-]{0,40}\.webp$/;
+const ORIGINAL = {
+  title: "The Mad Hatter's Tea Spill", tagline: "Swipe the teacup. Paint every tile with tea.",
+  hero: { name: "The Mad Hatter", art: "/art/madhatter-480.webp" }, rival: { name: "" },
+  palette: { sky: "#2a1838", ground: "#f3e6cc", accent: "#c4702a" },
+  words: {
+    start: "Swipe to slide the cup. Paint every tile with tea.",
+    win: ["Spotless spill! Clean cups, move down!", "Not a dry square on the cloth. Splendid!", "That is how a proper mess is made.", "Six o'clock again. Pour another!", "A perfect puddle. I'll wear it as a hat."],
+    lose: ["Stuck in a saucer. Rewind or restart!", "A dead end. Even tea needs a way out.", "The cup is cornered. Try another way round."],
+    quips: ["Why is a teacup like a racing snail? Neither stops till it hits something.", "More tea? There's always more tea.", "Mind the teapots. They don't mind you.", "Arrows mean one way. Rudeness, I call it.", "Pale tiles want a second pour.", "Clean cup! Move down!", "I never stop at the edge of a sentence either."]
+  },
+  items: { good: "tea" }, difficulty: 3, seed: 7177
+};
+function str(v, max, d){ if (typeof v !== "string") return d; const s = v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max); return s || d; }
+function lines(v, d){ if (!Array.isArray(v)) return d; const a = v.map(x => str(x, 80, "")).filter(Boolean).slice(0, 12); return a.length ? a : d; }
+function applyRecipe(R){
+  const O = ORIGINAL; if (!R || typeof R !== "object") return JSON.parse(JSON.stringify(O));
+  const h = R.hero || {}, rv = R.rival || {}, p = R.palette || {}, w = R.words || {}, it = R.items || {};
+  const col = (v, d) => typeof v === "string" && HEX.test(v) ? v.toLowerCase() : d;
+  const seed = clampN(R.seed, 1, 2147483646, O.seed);
+  return {
+    title: str(R.title, 40, O.title), tagline: str(R.tagline, 80, O.tagline),
+    hero: { name: str(h.name, 24, O.hero.name), art: typeof h.art === "string" && ART.test(h.art) ? h.art : O.hero.art },
+    rival: { name: str(rv.name, 24, "") },
+    palette: { sky: col(p.sky, O.palette.sky), ground: col(p.ground, O.palette.ground), accent: col(p.accent, O.palette.accent) },
+    words: { start: str(w.start, 80, it.good ? str("Swipe to slide the cup. Paint every tile with " + str(it.good, 20, "tea") + ".", 80, O.words.start) : O.words.start), win: lines(w.win, O.words.win), lose: lines(w.lose, O.words.lose), quips: lines(w.quips, O.words.quips) },
+    items: { good: str(it.good, 20, O.items.good) },
+    difficulty: Math.round(clampN(R.difficulty, 1, 5, 3)), seed: Math.floor(seed)
+  };
+}
+// Today's challenge: five cloths from the day's seed at fixed points on the curve (plain, teapots, doors, then
+// all three), always at the original difficulty so every player's cloths are the same, recipe or not.
+// The score is stars: three per cloth finished at par, up to 15.
+const DAILY = { LEVELS: [1, 5, 8, 11, 14] };
+function dailyLevel(seed, i){ i = Math.max(0, Math.min(DAILY.LEVELS.length - 1, i | 0)); return generateLevel(DAILY.LEVELS[i], Math.floor(clampN(seed, 1, 2147483646, 1)), 3); }
+function dailyScore(stars){ let s = 0; for (const v of (Array.isArray(stars) ? stars : []).slice(0, DAILY.LEVELS.length)) s += Math.floor(clampN(v, 0, 3, 0)); return s; }
+// How many tiles still want tea: a dead end with one or two left is a near miss.
+function tilesLeftOf(L, paint){ let n = 0; for (let i = 0; i < paint.length; i++) if (paint[i] < L.need[i]) n++; return n; }
+// LOGIC END
+
+/* ---------------------------------------------------------------- setup */
+const $ = id => document.getElementById(id);
+const cv = $("c"), F = Kit.fit(cv), X = F.ctx;
+const hud = Kit.hud("Tea Spill");
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+const DEBUG = /[?&]debug\b/.test(location.search);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+let C = applyRecipe(null);                         // the game's words, art and colours (recipe or original)
+const face = new Image();
+const portrait = () => C.hero.art;
+
+function hexRgb(h){ const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function shade(h, k){ const c = hexRgb(h).map(v => k >= 0 ? v + (255 - v) * k : v * (1 + k)); return "rgb(" + c.map(v => clamp(Math.round(v), 0, 255)).join(",") + ")"; }
+function rgba(h, a){ const c = hexRgb(h); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+function lum(h){ const c = hexRgb(h); return (c[0] * .299 + c[1] * .587 + c[2] * .114) / 255; }
+
+/* ---------------------------------------------------------------- state */
+let level = 1, lv = null, P = null, phase = "menu", nextGen = null;
+let lay = null, boardCv = null, bgCv = null, tileFull = null, tileHalf = null;
+let vis = [], rip = [], cup = null, anim = null, queued = -1, stuck = false, stuckT = 0, streak = 0;
+let shake = 0, flash = 0, winT = 0, T = 0, endShown = false, saidHalf = false, seenTea = false, seenDoor = false, seenDbl = false;
+const parts = [], floats = [], MAXF = 8;
+const PCOL = ["#8fe0c8", "#f59ab5"];         // teapot pair colours
+const LINK_DAILY = Kit.daily();                // ?daily=1 (today) or a friend's ?daily=YYYY-MM-DD
+let D = null, dIdx = 0, dStars = [];           // the daily run in play; null in the main game
+let hintOn = false, hintDone = false, firstPour = false;
+const genKey = (n, i = dIdx) => D ? "d" + D.day + ":" + i : "m" + n;
+const genFor = (n, i = dIdx) => D ? dailyLevel(D.seed, i) : generateLevel(n, C.seed, C.difficulty);
+
+/* ---------------------------------------------------------------- the Hatter speaks */
+let sayTimer = 0, lastSay = -9;
+function pickOf(a){ return a[Math.floor(Math.random() * a.length)]; }
+function say(text, force){
+  if (!text || (!force && T - lastSay < 1.8)) return; lastSay = T;
+  const b = $("say"); b.textContent = text; b.classList.add("on");
+  const f = $("face"); f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop");
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => b.classList.remove("on"), 2800);
+}
+
+/* ---------------------------------------------------------------- layout and pre-rendered art */
+function computeLayout(){
+  const W = F.W, H = F.H, top = 122, bottom = 130;
+  const ts = Math.floor(clamp(Math.min((W - 16) / (lv.W + .8), (H - top - bottom) / (lv.H + .6)), 14, 60));
+  const bw = ts * lv.W, bh = ts * lv.H;
+  const x = Math.round((W - bw) / 2), y = Math.round(top + Math.max(0, (H - top - bottom - bh) / 2));
+  lay = { ts, x, y, bw, bh };
+}
+const cellXY = c => ({ x: lay.x + (c % lv.W + .5) * lay.ts, y: lay.y + ((c / lv.W | 0) + .5) * lay.ts });
+function isFloor(c){ return c >= 0 && c < lv.kind.length && lv.kind[c] > 0; }
+function nearFloor(c){ const x = c % lv.W, y = c / lv.W | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < lv.W && b < lv.H && lv.kind[b * lv.W + a]) return true; } return false; }
+function hash(n){ n = Math.imul(n ^ 0x5bd1e995, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; }
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function mk(w, h){ const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+const ICING = ["#f4a6c0", "#c9a7f0", "#9fdcc4", "#ffe08a", "#f7c6a3"];
+
+function buildBoard(){
+  const dpr = F.dpr, ts = lay.ts, pad = ts * .6;
+  boardCv = mk((lay.bw + pad * 2) * dpr, (lay.bh + pad * 2) * dpr);
+  const g = boardCv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.translate(pad, pad);
+  // the silver tray under the cloth
+  g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 26; g.shadowOffsetY = 12;
+  rr(g, -pad * .55, -pad * .55, lay.bw + pad * 1.1, lay.bh + pad * 1.1, ts * .5);
+  const tg = g.createLinearGradient(0, -pad, 0, lay.bh + pad); tg.addColorStop(0, "#e9e2d6"); tg.addColorStop(.5, "#a89f93"); tg.addColorStop(1, "#d6cec2");
+  g.fillStyle = tg; g.fill(); g.restore();
+  rr(g, -pad * .4, -pad * .4, lay.bw + pad * .8, lay.bh + pad * .8, ts * .42);
+  const ig = g.createLinearGradient(0, 0, lay.bw, lay.bh); ig.addColorStop(0, "#5a3a2a"); ig.addColorStop(1, "#3a2418"); g.fillStyle = ig; g.fill();
+  g.strokeStyle = "rgba(255,240,210,.35)"; g.lineWidth = 1.5; g.stroke();
+  // wood grain on the table inside the tray
+  g.save(); rr(g, -pad * .4, -pad * .4, lay.bw + pad * .8, lay.bh + pad * .8, ts * .42); g.clip();
+  g.strokeStyle = "rgba(255,210,160,.07)"; g.lineWidth = 2;
+  for (let i = 0; i < 14; i++){ const yy = (i + .5) / 14 * lay.bh; g.beginPath(); g.moveTo(-pad, yy); g.bezierCurveTo(lay.bw * .3, yy + 6, lay.bw * .6, yy - 6, lay.bw + pad, yy + 2); g.stroke(); }
+  g.restore();
+  const ground = C.palette.ground, alt = shade(ground, lum(ground) > .5 ? -.07 : .08), weave = lum(ground) > .5 ? "rgba(120,80,60,.10)" : "rgba(255,255,255,.08)";
+  // cloth tiles: gingham with a weave, with a scalloped lace edge where the cloth meets a cake
+  for (let c = 0; c < lv.kind.length; c++){
+    if (!lv.kind[c]) continue;
+    const x = (c % lv.W) * ts, y = (c / lv.W | 0) * ts;
+    g.fillStyle = ((c % lv.W) + (c / lv.W | 0)) % 2 ? alt : ground; g.fillRect(x, y, ts + .5, ts + .5);
+    g.fillStyle = weave;
+    for (let k = 1; k < 4; k++){ g.fillRect(x + k * ts / 4, y, 1, ts); g.fillRect(x, y + k * ts / 4, ts, 1); }
+  }
+  // shadows cast by the cakes onto the cloth
+  for (let c = 0; c < lv.kind.length; c++){
+    if (!lv.kind[c]) continue;
+    const x = (c % lv.W) * ts, y = (c / lv.W | 0) * ts;
+    if (!isFloor(c - lv.W)){ const sg = g.createLinearGradient(0, y, 0, y + ts * .3); sg.addColorStop(0, "rgba(40,15,30,.38)"); sg.addColorStop(1, "rgba(40,15,30,0)"); g.fillStyle = sg; g.fillRect(x, y, ts, ts * .3); }
+    if (!isFloor(c - 1) && c % lv.W > 0){ const sg = g.createLinearGradient(x, 0, x + ts * .18, 0); sg.addColorStop(0, "rgba(40,15,30,.25)"); sg.addColorStop(1, "rgba(40,15,30,0)"); g.fillStyle = sg; g.fillRect(x, y, ts * .18, ts); }
+  }
+  // iced cake blocks for the walls next to the cloth; drawn top to bottom so each sits in front of the one above
+  for (let c = 0; c < lv.kind.length; c++){
+    if (lv.kind[c] || !nearFloor(c)) continue;
+    const x = (c % lv.W) * ts, y = (c / lv.W | 0) * ts, ice = ICING[Math.floor(hash(c + lv.n * 31) * ICING.length)], side = ts * .2, i = ts * .05;
+    g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = ts * .15; g.shadowOffsetY = ts * .08;
+    rr(g, x + i, y + i - side * .35, ts - i * 2, ts - i * 2 + side * .35, ts * .2);
+    g.fillStyle = "#c98a5a"; g.fill(); g.restore();
+    // sponge side with a jam stripe
+    g.fillStyle = "#e2a873"; g.fillRect(x + i + 1, y + ts * .55, ts - i * 2 - 2, ts * .34);
+    g.fillStyle = "#b8324a"; g.fillRect(x + i + 1, y + ts * .7, ts - i * 2 - 2, Math.max(1.5, ts * .06));
+    // icing top with drips
+    const top = y + i - side * .35;
+    g.fillStyle = ice;
+    g.beginPath(); g.moveTo(x + i + ts * .2, top);
+    g.arcTo(x + ts - i, top, x + ts - i, top + ts, ts * .2); g.lineTo(x + ts - i, y + ts * .55);
+    const drips = 3; for (let k = drips; k >= 0; k--){ const dx = x + i + (ts - 2 * i) * k / drips, dy = y + ts * .55 + (k % 2 ? ts * .1 : 0) * (hash(c * 7 + k) > .4 ? 1 : .3); g.quadraticCurveTo(dx + ts * .08, dy + ts * .06, dx, dy); }
+    g.lineTo(x + i, top + ts * .2); g.arcTo(x + i, top, x + ts - i, top, ts * .2); g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,255,255,.45)"; rr(g, x + ts * .2, top + ts * .08, ts * .45, ts * .08, ts * .04); g.fill();
+    // sprinkles
+    for (let k = 0; k < 4; k++){ const h = hash(c * 13 + k * 101); g.fillStyle = ["#fff", "#5ad1ff", "#ff6b8b", "#ffd84a"][k]; g.save(); g.translate(x + ts * (.2 + .6 * h), top + ts * (.2 + .25 * hash(c * 5 + k))); g.rotate(h * 6); g.fillRect(-ts * .05, -ts * .015, ts * .1, ts * .03); g.restore(); }
+  }
+  // the paint sprites: full tea and a first-pour half tint
+  const mkTile = a => { const t = mk(ts * dpr, ts * dpr), q = t.getContext("2d"); q.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ac = C.palette.accent, gr = q.createRadialGradient(ts * .4, ts * .35, ts * .05, ts * .5, ts * .5, ts * .75);
+    gr.addColorStop(0, shade(ac, .25)); gr.addColorStop(.6, ac); gr.addColorStop(1, shade(ac, -.18));
+    q.globalAlpha = a; q.fillStyle = gr; q.fillRect(0, 0, ts + .5, ts + .5);
+    q.fillStyle = "rgba(255,255,255,.16)"; q.beginPath(); q.ellipse(ts * .36, ts * .3, ts * .2, ts * .08, -.5, 0, 6.283); q.fill();
+    return t; };
+  tileFull = mkTile(.92); tileHalf = mkTile(.45);
+}
+
+// The tea-party table around the board: a garden at dusk, lanterns, a pocket watch stuck at six, cups and cakes.
+const deco = [];
+function buildBg(){
+  const W = F.W, H = F.H, dpr = F.dpr; bgCv = mk(W * dpr, H * dpr);
+  const g = bgCv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sky = C.palette.sky, sg = g.createLinearGradient(0, 0, 0, H);
+  sg.addColorStop(0, shade(sky, -.35)); sg.addColorStop(.45, sky); sg.addColorStop(1, shade(sky, .12));
+  g.fillStyle = sg; g.fillRect(0, 0, W, H);
+  // big soft tree shapes and garden hedges
+  g.fillStyle = "rgba(20,40,30,.35)";
+  for (let i = 0; i < 7; i++){ const x = hash(i + 5) * W, r = 60 + hash(i + 9) * 90; g.beginPath(); g.arc(x, H * .1 + hash(i) * 50, r, 0, 6.283); g.fill(); }
+  // tablecloth: a long table filling the lower view, gingham in the accent's opposite tone
+  const ty = H * .16;
+  const tg = g.createLinearGradient(0, ty, 0, H); tg.addColorStop(0, "#7a4e38"); tg.addColorStop(1, "#4a2c20");
+  g.fillStyle = tg; g.fillRect(0, ty, W, H - ty);
+  g.save(); g.globalAlpha = .55;
+  const cs = 34;
+  for (let y = ty; y < H; y += cs) for (let x = 0; x < W; x += cs){ g.fillStyle = (((x / cs) | 0) + (((y - ty) / cs) | 0)) % 2 ? "rgba(255,240,225,.22)" : "rgba(180,40,70,.18)"; g.fillRect(x, y, cs, cs); }
+  g.restore();
+  // lace edge of the cloth
+  g.fillStyle = "#fbf3e4"; g.fillRect(0, ty - 3, W, 5);
+  for (let x = 0; x < W + 14; x += 14){ g.beginPath(); g.arc(x, ty + 2, 7, 0, Math.PI); g.fill(); }
+  g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, ty + 9, W, 4);
+  // a vignette
+  const vg = g.createRadialGradient(W / 2, H * .55, Math.min(W, H) * .3, W / 2, H * .55, Math.max(W, H) * .8);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  // tableware scattered around the edges, kept clear of the board
+  deco.length = 0;
+  const free = (x, y, r) => !lay || x + r < lay.x - 8 || x - r > lay.x + lay.bw + 8 || y + r < lay.y - 8 || y - r > lay.y + lay.bh + 8;
+  const spots = [[.1, .2], [.88, .22], [.06, .92], [.94, .9], [.5, .975], [.25, .98], [.75, .97], [.04, .55], [.96, .5], [.3, .2], [.7, .19]];
+  spots.forEach(([fx, fy], i) => {
+    const x = fx * W, y = fy * H, kind = ["cup", "cake", "pot", "cup", "cake", "plate", "cup", "cake", "cup", "plate", "cake"][i], r = kind === "pot" ? 30 : 22;
+    if (!free(x, y, r)) return;
+    deco.push({ x, y, kind, r, h: hash(i * 3 + 1) });
+    drawDeco(g, x, y, kind, i);
+  });
+}
+function drawDeco(g, x, y, kind, i){
+  g.save(); g.translate(x, y);
+  g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(3, 6, 26, 12, 0, 0, 6.283); g.fill();
+  if (kind === "cup" || kind === "plate"){
+    g.fillStyle = "#f7f1e6"; g.beginPath(); g.ellipse(0, 2, 26, 12, 0, 0, 6.283); g.fill();
+    g.strokeStyle = "#c9a24a"; g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, 2, 22, 9.5, 0, 0, 6.283); g.stroke();
+    if (kind === "cup"){
+      const cg = g.createLinearGradient(-14, 0, 14, 0); cg.addColorStop(0, "#d8d0c4"); cg.addColorStop(.4, "#fffaf0"); cg.addColorStop(1, "#c8bfb2");
+      g.fillStyle = cg; g.beginPath(); g.moveTo(-14, -12); g.lineTo(14, -12); g.quadraticCurveTo(13, 6, 0, 7); g.quadraticCurveTo(-13, 6, -14, -12); g.fill();
+      g.strokeStyle = "#e8e0d2"; g.lineWidth = 3.5; g.beginPath(); g.arc(16, -4, 5, -1.2, 1.4); g.stroke();
+      g.fillStyle = ["#e88aa6", "#7cc0e8", "#9bd49a"][i % 3]; g.fillRect(-13, -6, 26, 2.5);
+      g.fillStyle = "#f7f1e6"; g.beginPath(); g.ellipse(0, -12, 14, 4.5, 0, 0, 6.283); g.fill();
+      g.fillStyle = C.palette.accent; g.beginPath(); g.ellipse(0, -11.5, 11.5, 3.3, 0, 0, 6.283); g.fill();
+    } else {
+      // a slice of cake on the plate
+      g.fillStyle = "#e8b27c"; g.beginPath(); g.moveTo(-12, 2); g.lineTo(12, -2); g.lineTo(10, -14); g.lineTo(-12, -8); g.closePath(); g.fill();
+      g.fillStyle = "#f4a6c0"; g.beginPath(); g.moveTo(-12, -8); g.lineTo(10, -14); g.lineTo(2, -18); g.lineTo(-14, -12); g.closePath(); g.fill();
+      g.fillStyle = "#d22f4c"; g.beginPath(); g.arc(-2, -17, 3, 0, 6.283); g.fill();
+    }
+  } else if (kind === "cake"){
+    g.fillStyle = "#c98a5a"; rr(g, -18, -16, 36, 22, 6); g.fill();
+    g.fillStyle = "#b8324a"; g.fillRect(-18, -6, 36, 3);
+    g.fillStyle = ICING[i % ICING.length]; rr(g, -19, -22, 38, 12, 6); g.fill();
+    for (let k = 0; k < 5; k++){ g.beginPath(); g.arc(-15 + k * 7.5, -10, 3, 0, Math.PI); g.fill(); }
+    g.fillStyle = "#fff"; g.font = "700 9px ui-serif,Georgia,serif"; g.textAlign = "center"; g.fillText(i % 2 ? "EAT ME" : C.items.good.toUpperCase().slice(0, 6), 0, -13);
+  } else if (kind === "pot"){
+    drawTeapot(g, 0, -6, 30, "#f7f1e6", "#c9a24a");
+  }
+  g.restore();
+}
+function drawTeapot(g, x, y, s, body, trim){
+  g.save(); g.translate(x, y); const k = s / 30;
+  g.scale(k, k);
+  g.fillStyle = body; g.strokeStyle = "rgba(60,30,20,.55)"; g.lineWidth = 1.4;
+  // spout and handle
+  g.beginPath(); g.moveTo(12, 2); g.quadraticCurveTo(24, 0, 27, -12); g.lineTo(30, -12); g.quadraticCurveTo(26, 6, 12, 9); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.arc(-15, 0, 8, Math.PI * .5, Math.PI * 1.5); g.lineWidth = 4.5; g.strokeStyle = body; g.stroke(); g.lineWidth = 1.4; g.strokeStyle = "rgba(60,30,20,.55)";
+  const bg = g.createRadialGradient(-5, -6, 2, 0, 0, 18); bg.addColorStop(0, "#fff"); bg.addColorStop(1, body);
+  g.fillStyle = bg; g.beginPath(); g.ellipse(0, 1, 15, 12, 0, 0, 6.283); g.fill(); g.stroke();
+  g.fillStyle = trim; g.fillRect(-13, -1, 26, 2.5);
+  g.fillStyle = body; g.beginPath(); g.ellipse(0, -10, 9, 3.5, 0, 0, 6.283); g.fill(); g.stroke();
+  g.fillStyle = trim; g.beginPath(); g.arc(0, -14, 3, 0, 6.283); g.fill();
+  g.restore();
+}
+function relayout(){ if (!lv) return; computeLayout(); buildBoard(); buildBg(); }
+
+/* ---------------------------------------------------------------- particles and pops */
+const MAXP = RM ? 60 : 160;
+function addPart(p){ if (parts.length < MAXP) parts.push(p); }
+function burst(x, y, color, n, power = 1, kind = "drop"){
+  for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, sp = rnd(60, 220) * power; addPart({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60 * power, life: 0, max: rnd(.45, .9), color, size: rnd(2, 4.5) * (kind === "star" ? 1.6 : 1), kind, rot: Math.random() * 6 }); }
+}
+function ringFx(x, y, color, r0, r1){ addPart({ x, y, vx: 0, vy: 0, life: 0, max: .5, color, r0, r1, kind: "ring" }); }
+function floatText(x, y, text, color = "#ffd166", size = 22){ if (floats.length >= MAXF) floats.shift(); floats.push({ x, y, text, color, size, t: 0 }); }
+
+/* ---------------------------------------------------------------- level flow */
+function startLevel(n, counted = true){
+  level = clamp(n | 0, 1, 9999);
+  lv = nextGen && nextGen.key === genKey(level) ? nextGen.lv : genFor(level);
+  nextGen = null;
+  P = newPlay(lv); vis = P.paint.slice(); rip = new Array(lv.kind.length).fill(-9);
+  anim = null; queued = -1; stuck = false; stuckT = 0; streak = 0; winT = 0; endShown = false; saidHalf = false; shake = 0; flash = 0;
+  parts.length = 0; floats.length = 0;
+  cup = { c: lv.start, x: 0, y: 0, sq: 0, dir: 2, scale: 0, wob: 0 };
+  relayout();
+  const p = cellXY(lv.start); cup.x = p.x; cup.y = p.y;
+  phase = "play";
+  document.querySelector(".k-ov")?.remove();
+  $("start").hidden = true; $("medal").hidden = false; $("stats").hidden = false; $("bar").hidden = false;
+  hud.set(D ? "Daily #" + D.n + " · " + (dIdx + 1) + "/" + DAILY.LEVELS.length : "Level " + level);
+  $("sDaily").hidden = !D; if (D) $("sDaily").textContent = dailyScore(dStars) + "★ so far";
+  // the first cloth of a session shows a hand doing the first swipe; it goes after the first pour
+  hintOn = !hintDone && (D ? dIdx === 0 : level === 1);
+  if (counted) Kit.count("start");
+  Kit.sfx("whoosh");
+  const feat = lv.teapots && !seenTea ? (seenTea = true, "Teapots pour you out of the other teapot. Same colour, same pot.")
+    : lv.doors && !seenDoor ? (seenDoor = true, "Arrow tiles only let you pass the way they point.")
+    : lv.doubles && !seenDbl ? (seenDbl = true, "Ringed tiles need two pours of " + C.items.good + ".")
+    : level === 1 ? C.words.start : pickOf(C.words.quips);
+  setTimeout(() => { if (phase === "play") say(feat, true); }, 400);
+  updateUI();
+}
+function updateUI(){
+  $("sMoves").textContent = P.moves; $("sPar").textContent = "Par " + lv.par;
+  const s = starsFor(Math.max(P.moves, 1), lv.par, P.rescued), el = $("sStars"); el.textContent = "";
+  for (let i = 0; i < 3; i++){ if (i < s) el.append("★"); else { const k = document.createElement("i"); k.textContent = "★"; el.append(k); } }
+  $("nUndo").textContent = P.rescued ? 0 : 1; $("bUndo").classList.toggle("off", P.rescued || !P.hist.length);
+}
+function swipe(dir){
+  if (phase !== "play") return false;
+  if (anim){ queued = dir; return true; }
+  const res = move(P, dir);
+  if (!res){ cup.wob = 1; cup.dir = dir; Kit.sfx("tap", .6); return false; }
+  stuck = false;
+  if (hintOn){ hintOn = false; hintDone = true; firstPour = true; }
+  anim = { path: res.path, i: 0, u: 0, v: 7, from: cup.c, jumpT: -1, dir, fresh: res.fresh, done: res.done };
+  cup.dir = dir; Kit.sfx("whoosh"); Kit.buzz(6);
+  updateUI();
+  return true;
+}
+function arrive(p){
+  cup.c = p.c;
+  if (vis[p.c] < lv.need[p.c]){
+    vis[p.c]++; rip[p.c] = T;
+    const q = cellXY(p.c);
+    if (Math.random() < .55) burst(q.x, q.y, C.palette.accent, 2, .35);
+    Kit.sfx("pop", .9 + Math.min(1.2, anim.i * .05));
+  }
+}
+function finishAnim(){
+  const a = anim, P0 = P; anim = null;
+  vis = P.paint.slice(); cup.c = P.pos; const q = cellXY(P.pos); cup.x = q.x; cup.y = q.y; cup.sq = 1; cup.scale = 1;
+  Kit.sfx("land", 1.1); Kit.buzz(10);
+  burst(q.x + DX[a.dir] * lay.ts * .4, q.y + DY[a.dir] * lay.ts * .4, C.palette.accent, RM ? 4 : 9, .55);
+  if (!RM) shake = Math.max(shake, 2.5);
+  if (firstPour && a.fresh > 0){
+    // the first success of the session: make it land
+    firstPour = false; floatText(q.x, q.y - lay.ts * .8, "Nice pour!", "#fff6d0", 26);
+    Kit.sfx("good"); ringFx(q.x, q.y, "#fff1c0", 6, lay.ts * 2.2); burst(q.x, q.y, "#ffd166", RM ? 5 : 14, .8, "star");
+    if (!RM) shake = Math.max(shake, 6);
+  }
+  if (a.fresh > 0){
+    streak++;
+    if (a.fresh >= 5) floatText(q.x, q.y - lay.ts * .6, "+" + a.fresh, "#fff6d0", 20);
+    if (streak >= 3 && streak % 3 === 0){ floatText(q.x, q.y - lay.ts * 1.1, "Splash x" + streak, "#7dffa8", 22); Kit.sfx("combo", 1 + streak * .03); }
+  } else streak = 0;
+  if (a.done){ startWin(); return; }
+  const left = tilesLeft();
+  if (left > 0 && left <= 2 && a.fresh > 0){ floatText(F.W / 2, lay.y - 14, left === 1 ? "One tile left!" : "Two tiles left!", "#ffd166", 22); Kit.sfx("coin", 1.1); }
+  if (!saidHalf && progress(lv, P.paint) >= .5){ saidHalf = true; say(pickOf(C.words.quips)); }
+  if (queued < 0) setTimeout(() => { if (phase === "play" && !anim && P === P0) checkStuck(); }, 80);
+  if (queued >= 0){ const d = queued; queued = -1; swipe(d); }
+}
+function tilesLeft(){ return tilesLeftOf(lv, P.paint); }
+// After each move, look ahead: if no sequence of swipes can finish the cloth, say so and point at the rescue.
+function checkStuck(){
+  const info = {}, r = solve(lv, P.paint, P.pos, 8000, info);
+  if (!r && !info.capped){
+    stuck = true; stuckT = T;
+    const left = tilesLeft();
+    if (left <= 2){ say("So close! " + (left === 1 ? "One tile" : "Two tiles") + " short. Tap to pour again.", true); floatText(F.W / 2, lay.y + lay.bh / 2, "So close!", "#ffd166", 30); }
+    else say(pickOf(C.words.lose), true);
+    Kit.sfx("bad"); Kit.buzz(30);
+    for (const id of P.rescued ? ["bRestart"] : ["bUndo", "bRestart"]){ const e = $(id); e.classList.remove("pulse"); void e.offsetWidth; e.classList.add("pulse"); }
+  }
+}
+async function useRescue(){
+  if (phase !== "play" || anim) return;
+  if (P.rescued || !P.hist.length){ Kit.sfx("bad"); return; }
+  P.rescued = true; updateUI();                  // spent the moment it is asked for
+  await Kit.breakpoint("continue");
+  if (phase !== "play") return;
+  P.rescued = false; const k = rescue(P);
+  if (!k) return;
+  vis = P.paint.slice(); stuck = false; streak = 0; cup.c = P.pos;
+  const q = cellXY(P.pos); cup.x = q.x; cup.y = q.y; cup.sq = 1;
+  Kit.sfx("whoosh"); Kit.sfx("good"); burst(q.x, q.y, "#ffd166", 16, .8, "star"); ringFx(q.x, q.y, "#ffd166", 8, lay.ts * 2);
+  say("Back three sips. Time is a friend of mine.", true);
+  updateUI();
+}
+function restart(){
+  if (phase !== "play") return;
+  if (!D) Kit.count("over");
+  Kit.sfx("tap", .8); startLevel(level, !D);
+}
+function startWin(){
+  phase = "win"; winT = 0; queued = -1;
+  Kit.count("level");
+  Kit.sfx("perfect"); setTimeout(() => Kit.sfx("win"), 260); Kit.buzz(30);
+  const q = cellXY(P.pos); flash = .35; ringFx(q.x, q.y, "#fff1c0", 10, Math.max(F.W, F.H) * .7);
+  say(pickOf(C.words.win), true);
+  $("bar").hidden = true;
+  // build the next daily cloth during the celebration
+  if (D && dIdx < DAILY.LEVELS.length - 1) setTimeout(() => { if (D && phase === "win"){ const i = dIdx + 1, n = DAILY.LEVELS[i]; nextGen = { key: genKey(n, i), lv: genFor(n, i) }; } }, 150);
+}
+function frameFace(){
+  const img = document.querySelector(".k-ov")?.querySelector("img");
+  if (img){ const fr = document.createElement("div"); fr.className = "frame sm"; const im = document.createElement("img"); im.src = portrait(); im.alt = C.hero.name; fr.append(im); img.replaceWith(fr); }
+}
+function startDaily(d){ D = d; dIdx = 0; dStars = []; nextGen = null; Kit.count("daily"); startLevel(DAILY.LEVELS[0]); }
+function mainLevel(){ return Math.max(1, Kit.get("level", 1) | 0); }
+// Between daily cloths there is no end card: the stars pop and the next cloth slides in.
+function nextDaily(){
+  const stars = starsFor(P.moves, lv.par, P.rescued); dStars[dIdx] = stars;
+  if (dIdx < DAILY.LEVELS.length - 1){
+    dIdx++; startLevel(DAILY.LEVELS[dIdx], false);
+    floatText(F.W / 2, lay.y - 14, "★".repeat(stars) + "☆".repeat(3 - stars), "#ffd166", 28);
+    return;
+  }
+  endShown = true; phase = "end";
+  $("stats").hidden = true; $("medal").hidden = true; $("bar").hidden = true;
+  Kit.count("over");
+  const Dd = D, max = DAILY.LEVELS.length * 3, score = dailyScore(dStars), rec = Kit.dailyBest(Dd.day, score), next = mainLevel();
+  Kit.end({
+    title: score === max ? "Every cloth at par!" : "All five cloths spilled!",
+    big: score + "★",
+    face: portrait(),
+    sub: C.hero.name + ": \"" + pickOf(C.words.win) + "\" " + score + " of " + max + " stars. Today's best: " + rec.best + "★." + (score < max ? " Hit par on every cloth for " + max + "." : ""),
+    best: { best: rec.best + "★", isNew: rec.isNew, label: "Today's best" },
+    daily: Dd, gameTitle: C.title,
+    card: { title: C.title, score: score + "★", label: "stars out of " + max, daily: Dd },
+    primary: { label: next > 1 ? "Play level " + next : "Play the main game", fn: () => { D = null; nextGen = null; startLevel(mainLevel()); } },
+    retry: () => startDaily(Dd),
+    shareText: "Daily #" + Dd.n + " in " + C.title + ": I got " + score + "★ of " + max + ". Beat it:",
+    shareUrl: Kit.dailyUrl(Dd.day)
+  });
+  frameFace();
+}
+function showEnd(){
+  if (D){ nextDaily(); return; }
+  endShown = true; phase = "end";
+  $("stats").hidden = true; $("medal").hidden = true;
+  const stars = starsFor(P.moves, lv.par, P.rescued), solved = level;
+  const best = Kit.best(solved);
+  Kit.set("level", solved + 1);
+  const bs = Kit.get("stars", {}); if (typeof bs === "object" && bs && !Array.isArray(bs)){ const key = "L" + solved; if (!(bs[key] >= stars)){ bs[key] = stars; const keys = Object.keys(bs); if (keys.length > 300) delete bs[keys[0]]; Kit.set("stars", bs); } }
+  const hint = stars < 3 ? (P.rescued && P.moves <= lv.par ? " Skip the rewind for 3 stars." : " Finish in " + lv.par + " moves for 3 stars.") : "";
+  Kit.end({
+    title: "Level " + solved + " spilled!",
+    big: "★".repeat(stars) + "☆".repeat(3 - stars),
+    face: portrait(),
+    sub: C.hero.name + ": \"" + pickOf(C.words.win) + "\" " + P.moves + " moves, par " + lv.par + "." + hint,
+    best: { best: best.best, isNew: best.isNew, label: "Highest level" },
+    primary: { label: "Next level", fn: () => startLevel(solved + 1) },
+    retry: () => startLevel(solved),
+    shareText: "I spilled tea on every tile of level " + solved + " in " + P.moves + " moves (" + "★".repeat(stars) + "). Beat that:"
+  });
+  // build the next cloth while the end card is up, so the hitch is never seen
+  setTimeout(() => { if (phase === "end" && !D && (!nextGen || nextGen.key !== genKey(solved + 1))) nextGen = { key: genKey(solved + 1), lv: genFor(solved + 1) }; }, 120);
+  frameFace();
+}
+
+/* ---------------------------------------------------------------- simulation: fixed 1/60 s steps */
+function update(dt){
+  T += dt;
+  if (anim){
+    const a = anim;
+    if (a.jumpT >= 0){
+      a.jumpT += dt;
+      cup.scale = a.jumpT < .13 ? 1 - a.jumpT / .13 : Math.min(1, (a.jumpT - .13) / .13);
+      if (a.jumpT >= .13 && !a.jumped){
+        a.jumped = true; const p = a.path[a.i]; arrive(p); const q = cellXY(p.c); cup.x = q.x; cup.y = q.y;
+        Kit.sfx("coin", 1.2); burst(q.x, q.y, PCOL[pairIdx(p.c)], 12, .6, "star"); ringFx(q.x, q.y, PCOL[pairIdx(p.c)], 6, lay.ts * 1.3);
+      }
+      if (a.jumpT >= .26){ a.jumpT = -1; a.jumped = false; cup.scale = 1; a.from = a.path[a.i].c; a.i++; a.u = 0; }
+    } else {
+      a.v = Math.min(30, a.v + 95 * dt); a.u += a.v * dt;
+      while (a.u >= 1 && a.i < a.path.length && a.jumpT < 0){
+        const p = a.path[a.i];
+        if (p.jump){ a.jumpT = 0; a.u = 0; const q = cellXY(a.from); burst(q.x, q.y, PCOL[pairIdx(a.from)], 8, .5, "star"); Kit.sfx("whoosh"); break; }
+        arrive(p); a.u -= 1; a.from = p.c; a.i++;
+      }
+      if (a.i >= a.path.length){ finishAnim(); }
+      else if (a.jumpT < 0){ const A = cellXY(a.from), B = cellXY(a.path[a.i].c), u = Math.min(1, a.u); cup.x = A.x + (B.x - A.x) * u; cup.y = A.y + (B.y - A.y) * u; if (Math.random() < .5) addPart({ x: cup.x + rnd(-3, 3), y: cup.y + rnd(-3, 3), vx: -DX[a.dir] * 30, vy: -DY[a.dir] * 30, life: 0, max: .35, color: C.palette.accent, size: rnd(1.5, 3), kind: "drop", rot: 0 }); }
+    }
+  }
+  if (cup){ cup.sq = Math.max(0, cup.sq - dt * 4); cup.wob = Math.max(0, cup.wob - dt * 4); if (!anim) cup.scale = Math.min(1, cup.scale + dt * 5); }
+  if (phase === "win"){
+    winT += dt;
+    if (winT > .2 && winT < 1.1 && Math.random() < (RM ? .2 : .6)){ const c = randomFloor(); if (c >= 0){ const q = cellXY(c); burst(q.x, q.y, Math.random() < .5 ? "#fff1c0" : C.palette.accent, 3, .5, "star"); } }
+    if (winT > (D ? 1.2 : 1.7) && !endShown) showEnd();
+  }
+  shake *= Math.exp(-dt * 10); if (shake < .05) shake = 0;
+  flash = Math.max(0, flash - dt * 1.2);
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life += dt;
+    if (p.life >= p.max){ parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+    if (p.kind === "steam"){ p.x += Math.sin(p.life * 3 + p.rot) * .3; p.y += p.vy * dt; p.size += dt * 6; }
+    else if (p.kind !== "ring"){ p.vy += 420 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 6; }
+  }
+  for (let i = floats.length - 1; i >= 0; i--){ floats[i].t += dt; if (floats[i].t > 1.1) floats.splice(i, 1); }
+  // steam from the cups on the table
+  if (deco.length && Math.random() < dt * 5){ const d = deco[Math.floor(Math.random() * deco.length)]; if (d.kind === "cup" || d.kind === "pot") addPart({ x: d.x + rnd(-4, 4), y: d.y - (d.kind === "pot" ? 26 : 16), vx: 0, vy: -rnd(14, 24), life: 0, max: 1.8, color: "#fff", size: 3, kind: "steam", rot: Math.random() * 6 }); }
+}
+function pairIdx(c){ if (!lv || lv.kind[c] !== 2) return 0; let k = 0; for (let i = 0; i < Math.min(c, lv.pair[c]); i++) if (lv.kind[i] === 2 && lv.pair[i] > i) k++; return k % PCOL.length; }
+function randomFloor(){ for (let t = 0; t < 8; t++){ const c = Math.floor(Math.random() * lv.kind.length); if (lv.kind[c]) return c; } return -1; }
+
+/* ---------------------------------------------------------------- drawing */
+function draw(){
+  const W = F.W, H = F.H;
+  X.setTransform(F.dpr, 0, 0, F.dpr, 0, 0);
+  if (bgCv) X.drawImage(bgCv, 0, 0, W, H); else { X.fillStyle = C.palette.sky; X.fillRect(0, 0, W, H); }
+  drawLanterns(W);
+  drawWatch(W, H);
+  if (!lv || !lay) return;
+  X.save();
+  if (shake && !RM) X.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  const ts = lay.ts, pad = ts * .6;
+  X.drawImage(boardCv, lay.x - pad, lay.y - pad, lay.bw + pad * 2, lay.bh + pad * 2);
+  // tea on the cloth, with a ripple as each tile fills
+  for (let c = 0; c < lv.kind.length; c++){
+    if (!lv.kind[c]) continue;
+    const x = lay.x + (c % lv.W) * ts, y = lay.y + (c / lv.W | 0) * ts, v = vis[c];
+    if (v > 0){
+      const e = T - rip[c], pop = e < .3 ? 1 + .14 * Math.sin(e / .3 * Math.PI) : 1, img = v >= lv.need[c] ? tileFull : tileHalf;
+      if (pop !== 1){ const s = ts * pop; X.drawImage(img, x + (ts - s) / 2, y + (ts - s) / 2, s, s); }
+      else X.drawImage(img, x, y, ts, ts);
+      if (e < .45){ X.strokeStyle = "rgba(255,248,225," + (1 - e / .45) * .8 + ")"; X.lineWidth = 2; X.beginPath(); X.arc(x + ts / 2, y + ts / 2, ts * (.15 + e / .45 * .55), 0, 6.283); X.stroke(); }
+    }
+    if (phase === "win"){
+      const q = cellXY(c), cq = cellXY(P.pos), d = Math.hypot(q.x - cq.x, q.y - cq.y) / ts, w = winT * 9 - d;
+      if (w > 0 && w < 1.4){ X.fillStyle = "rgba(255,250,220," + Math.sin(w / 1.4 * Math.PI) * .55 + ")"; X.fillRect(x, y, ts, ts); }
+    }
+    // gadgets on the cloth
+    if (lv.kind[c] === 2){
+      const col = PCOL[pairIdx(c)], bobY = RM ? 0 : Math.sin(T * 3 + c) * ts * .03;
+      X.fillStyle = rgba(col, .28); X.beginPath(); X.arc(x + ts / 2, y + ts / 2, ts * .42, 0, 6.283); X.fill();
+      X.strokeStyle = rgba(col, .7 + .3 * Math.sin(T * 4)); X.lineWidth = 2; X.setLineDash([ts * .1, ts * .07]); X.lineDashOffset = -T * 12;
+      X.beginPath(); X.arc(x + ts / 2, y + ts / 2, ts * .42, 0, 6.283); X.stroke(); X.setLineDash([]);
+      drawTeapot(X, x + ts / 2 - ts * .04, y + ts * .56 + bobY, ts * .62, col, "#fff6d8");
+    } else if (lv.kind[c] === 3){
+      const d = lv.door[c], cx = x + ts / 2, cy = y + ts / 2;
+      X.save(); X.translate(cx, cy); X.rotate([0, Math.PI / 2, Math.PI, -Math.PI / 2][d]);
+      X.fillStyle = "rgba(60,30,40,.18)"; rr(X, -ts * .38, -ts * .38, ts * .76, ts * .76, ts * .14); X.fill();
+      for (let k = 0; k < 2; k++){
+        const o = ((T * 1.2 + k * .5) % 1), a = Math.sin(o * Math.PI);
+        X.strokeStyle = "rgba(201,120,30," + (.35 + .65 * a) + ")"; X.lineWidth = Math.max(2, ts * .08); X.lineCap = "round"; X.lineJoin = "round";
+        const yy = ts * (.18 - o * .36);
+        X.beginPath(); X.moveTo(-ts * .2, yy + ts * .12); X.lineTo(0, yy - ts * .06); X.lineTo(ts * .2, yy + ts * .12); X.stroke();
+      }
+      X.restore();
+    }
+    if (lv.need[c] === 2 && vis[c] < 2){
+      X.strokeStyle = vis[c] ? "rgba(255,248,225,.9)" : "rgba(160,90,60,.75)"; X.lineWidth = Math.max(1.5, ts * .05);
+      X.beginPath(); X.arc(x + ts / 2, y + ts / 2, ts * .3, 0, 6.283); X.stroke();
+      X.beginPath(); X.arc(x + ts / 2, y + ts / 2, ts * .18, 0, 6.283); X.stroke();
+      X.fillStyle = vis[c] ? "#fff6e2" : "rgba(150,80,50,.85)"; X.font = "900 " + Math.round(ts * .2) + "px system-ui,sans-serif"; X.textAlign = "center"; X.textBaseline = "middle";
+      X.fillText(vis[c] ? "1" : "2", x + ts / 2, y + ts / 2 + 1);
+    }
+  }
+  drawCup();
+  drawParts();
+  if (hintOn && phase === "play" && !anim && P.moves === 0) drawHint();
+  X.restore();
+  if (flash > 0){ X.fillStyle = "rgba(255,246,220," + flash * .5 + ")"; X.fillRect(0, 0, W, H); }
+  // the tea gauge under the board
+  if (phase === "play" || phase === "win"){
+    const pr = progress(lv, vis), bw = Math.min(260, lay.bw), bx = (W - bw) / 2, by = lay.y + lay.bh + Math.max(12, lay.ts * .55);
+    if (by + 28 < H - 76){
+      X.fillStyle = "rgba(0,0,0,.4)"; rr(X, bx, by, bw, 10, 5); X.fill();
+      X.fillStyle = C.palette.accent; rr(X, bx, by, Math.max(10, bw * pr), 10, 5); X.fill();
+      X.fillStyle = "rgba(255,255,255,.3)"; X.fillRect(bx + 4, by + 2, Math.max(0, bw * pr - 8), 2);
+      X.font = "800 12px system-ui,sans-serif"; X.textAlign = "center"; X.textBaseline = "top"; X.fillStyle = "#f6efe2";
+      X.fillText(cap(C.items.good) + " " + Math.round(pr * 100) + "%", W / 2, by + 14);
+    }
+  }
+  if (stuck && phase === "play"){
+    const a = Math.min(1, (T - stuckT) * 3);
+    X.globalAlpha = a; X.font = "900 22px ui-serif,Georgia,serif"; X.textAlign = "center"; X.textBaseline = "middle";
+    X.lineWidth = 5; X.strokeStyle = "rgba(0,0,0,.6)"; X.strokeText("No way out!", W / 2, lay.y - 34); X.fillStyle = "#ff9b8a"; X.fillText("No way out!", W / 2, lay.y - 34);
+    X.font = "800 14px system-ui,sans-serif"; X.lineWidth = 4; X.strokeText("Tap to try again", W / 2, lay.y - 12); X.fillStyle = "#fff6e2"; X.fillText("Tap to try again", W / 2, lay.y - 12);
+    X.globalAlpha = 1;
+  }
+  // floating words
+  X.textAlign = "center"; X.textBaseline = "middle";
+  for (const f of floats){
+    const e = f.t / 1.1, s = e < .15 ? .6 + e / .15 * .5 : 1.1 - Math.min(.1, e - .15);
+    X.globalAlpha = Math.min(1, (1 - e) * 2.2);
+    X.font = "900 " + Math.round(f.size * s) + "px ui-serif,Georgia,serif";
+    X.lineWidth = 4; X.strokeStyle = "rgba(0,0,0,.55)"; X.strokeText(f.text, f.x, f.y - e * 40); X.fillStyle = f.color; X.fillText(f.text, f.x, f.y - e * 40);
+  }
+  X.globalAlpha = 1;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// The teaching hand: it does the first swipe of the best route over the real cloth, and the trail ends where the cup stops.
+function drawHint(){
+  const d = lv.solution[0], r = slide(lv, P.pos, d); if (!r) return;
+  const ts = lay.ts, A = cellXY(P.pos), B = cellXY(r.end);
+  const u = RM ? .7 : (T % 1.4) / 1.4, e = u < .15 ? 0 : Math.min(1, (u - .15) / .5), k = 1 - Math.pow(1 - e, 3), a = u > .82 ? (1 - u) / .18 : 1;
+  const hx = A.x + (B.x - A.x) * k, hy = A.y + (B.y - A.y) * k;
+  X.save(); X.globalAlpha = .9 * a; X.lineCap = "round"; X.lineJoin = "round";
+  X.strokeStyle = "rgba(255,246,208,.85)"; X.lineWidth = Math.max(4, ts * .14); X.setLineDash([ts * .18, ts * .16]); X.lineDashOffset = -T * 40;
+  X.beginPath(); X.moveTo(A.x, A.y); X.lineTo(B.x, B.y); X.stroke(); X.setLineDash([]);
+  const ang = Math.atan2(B.y - A.y, B.x - A.x), hs = ts * .32;
+  X.fillStyle = "#fff6d0"; X.beginPath(); X.moveTo(B.x + Math.cos(ang) * hs, B.y + Math.sin(ang) * hs);
+  X.lineTo(B.x + Math.cos(ang + 2.4) * hs, B.y + Math.sin(ang + 2.4) * hs); X.lineTo(B.x + Math.cos(ang - 2.4) * hs, B.y + Math.sin(ang - 2.4) * hs); X.closePath(); X.fill();
+  if (u < .2){ X.strokeStyle = "rgba(255,246,208," + (1 - u / .2) + ")"; X.lineWidth = 3; X.beginPath(); X.arc(A.x, A.y, ts * (.3 + u * 2), 0, 6.283); X.stroke(); }
+  X.font = Math.round(Math.max(30, ts * .9)) + "px system-ui,sans-serif"; X.textAlign = "center"; X.textBaseline = "top";
+  X.shadowColor = "rgba(0,0,0,.5)"; X.shadowBlur = 8; X.fillText("\u{1F446}", hx + ts * .05, hy - ts * .05);
+  X.shadowBlur = 0; X.font = "800 15px system-ui,sans-serif"; X.lineWidth = 4; X.strokeStyle = "rgba(0,0,0,.6)"; X.fillStyle = "#fff6e2";
+  X.strokeText("Swipe!", W2(), lay.y - 16); X.fillText("Swipe!", W2(), lay.y - 16);
+  X.restore();
+}
+const W2 = () => F.W / 2;
+function drawCup(){
+  if (!cup) return;
+  const ts = lay.ts, r = ts * .36, sc = cup.scale, moving = !!anim && anim.jumpT < 0, d = cup.dir;
+  if (sc <= .01) return;
+  X.save(); X.translate(cup.x, cup.y);
+  // squash along the direction of travel on stopping, stretch while sliding, a shake when blocked
+  const horiz = d === 1 || d === 3, sq = cup.sq * .28 * Math.cos(cup.sq * 5), st = moving ? .14 : 0;
+  let sx = 1 + (horiz ? st - sq : sq * .6), sy = 1 + (horiz ? sq * .6 : st - sq);
+  if (cup.wob) X.translate(Math.sin(cup.wob * 30) * ts * .06 * cup.wob, 0);
+  X.scale(sx * sc, sy * sc);
+  X.fillStyle = "rgba(30,10,20,.35)"; X.beginPath(); X.ellipse(r * .12, r * .28, r * 1.18, r * 1.05, 0, 0, 6.283); X.fill();
+  // saucer
+  const sg = X.createRadialGradient(-r * .3, -r * .4, r * .2, 0, 0, r * 1.2); sg.addColorStop(0, "#ffffff"); sg.addColorStop(1, "#d9d0c2");
+  X.fillStyle = sg; X.beginPath(); X.arc(0, 0, r * 1.12, 0, 6.283); X.fill();
+  X.strokeStyle = "#c9a24a"; X.lineWidth = Math.max(1, r * .08); X.beginPath(); X.arc(0, 0, r * .98, 0, 6.283); X.stroke();
+  // handle, rolling round as it slides
+  const ang = (anim ? T * 14 : 0) + [-.5, 0, .5, 1][d] * Math.PI + Math.PI;
+  X.strokeStyle = "#f4ede0"; X.lineWidth = r * .22; X.beginPath(); X.arc(Math.cos(ang) * r * .82, Math.sin(ang) * r * .82, r * .22, 0, 6.283); X.stroke();
+  // cup with gold rim and the tea inside
+  const cg = X.createRadialGradient(-r * .25, -r * .3, r * .1, 0, 0, r * .85); cg.addColorStop(0, "#ffffff"); cg.addColorStop(1, "#e2d8ca");
+  X.fillStyle = cg; X.beginPath(); X.arc(0, 0, r * .78, 0, 6.283); X.fill();
+  X.strokeStyle = "#d8a93a"; X.lineWidth = Math.max(1.2, r * .09); X.stroke();
+  const tg = X.createRadialGradient(-r * .15, -r * .2, r * .05, 0, 0, r * .6); tg.addColorStop(0, shade(C.palette.accent, .3)); tg.addColorStop(1, shade(C.palette.accent, -.15));
+  const slosh = anim ? Math.sin(T * 20) * r * .06 : 0;
+  X.fillStyle = tg; X.beginPath(); X.ellipse(slosh * DX[d], slosh * DY[d], r * .6, r * .6, 0, 0, 6.283); X.fill();
+  X.fillStyle = "rgba(255,255,255,.55)"; X.beginPath(); X.ellipse(-r * .22, -r * .25, r * .2, r * .09, -.6, 0, 6.283); X.fill();
+  X.restore();
+}
+function drawParts(){
+  for (const p of parts){
+    const a = 1 - p.life / p.max;
+    if (p.kind === "ring"){ const e = p.life / p.max; X.strokeStyle = rgba(p.color, (1 - e) * .9); X.lineWidth = 3 * (1 - e) + .5; X.beginPath(); X.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - e, 3)), 0, 6.283); X.stroke(); }
+    else if (p.kind === "steam"){ X.fillStyle = "rgba(255,255,255," + .14 * a + ")"; X.beginPath(); X.arc(p.x, p.y, p.size, 0, 6.283); X.fill(); }
+    else if (p.kind === "star"){ X.save(); X.translate(p.x, p.y); X.rotate(p.rot); X.fillStyle = rgba(p.color, a); const s = p.size; X.beginPath(); for (let k = 0; k < 8; k++){ const rr2 = k % 2 ? s * .35 : s; X.lineTo(Math.cos(k * Math.PI / 4) * rr2, Math.sin(k * Math.PI / 4) * rr2); } X.closePath(); X.fill(); X.restore(); }
+    else { X.fillStyle = rgba(p.color, a); X.beginPath(); X.arc(p.x, p.y, p.size * (.5 + a * .5), 0, 6.283); X.fill(); }
+  }
+}
+// paper lanterns strung across the top, swaying and glowing
+function drawLanterns(W){
+  const y0 = 44, n = Math.max(4, Math.round(W / 90));
+  X.strokeStyle = "rgba(255,240,210,.35)"; X.lineWidth = 1.2; X.beginPath(); X.moveTo(0, y0 - 14);
+  for (let i = 0; i <= 20; i++){ const x = i / 20 * W; X.lineTo(x, y0 - 14 + Math.sin(i / 20 * Math.PI) * 18); } X.stroke();
+  for (let i = 0; i < n; i++){
+    const fx = (i + .5) / n, x = fx * W, y = y0 - 14 + Math.sin(fx * Math.PI) * 18 + 10, sw = RM ? 0 : Math.sin(T * 1.3 + i) * .08;
+    X.save(); X.translate(x, y - 10); X.rotate(sw); X.translate(0, 10);
+    const col = ["#ff9f6b", "#ffd36b", "#f48fb1", "#9fd8ff"][i % 4], fl = .75 + .25 * Math.sin(T * 5 + i * 2.1) * Math.sin(T * 3.3 + i);
+    const gl = X.createRadialGradient(0, 0, 2, 0, 0, 34); gl.addColorStop(0, rgba(col, .35 * fl)); gl.addColorStop(1, rgba(col, 0)); X.fillStyle = gl; X.fillRect(-34, -34, 68, 68);
+    X.fillStyle = col; X.beginPath(); X.ellipse(0, 0, 9, 11, 0, 0, 6.283); X.fill();
+    X.strokeStyle = "rgba(120,50,30,.4)"; X.lineWidth = 1; X.beginPath(); X.ellipse(0, 0, 4.5, 11, 0, 0, 6.283); X.stroke();
+    X.fillStyle = "#4a2c20"; X.fillRect(-4, -12, 8, 2.5); X.fillRect(-4, 9.5, 8, 2.5);
+    X.restore();
+  }
+}
+// a pocket watch on the table, stuck at six o'clock (it is always tea time)
+function drawWatch(W, H){
+  if (!lay) return;
+  const r = 20, x = W - 34, y = H - 128;
+  if (y < lay.y + lay.bh + 4 && x - r < lay.x + lay.bw + 4) return;
+  X.save(); X.translate(x, y);
+  X.fillStyle = "rgba(0,0,0,.3)"; X.beginPath(); X.arc(3, 4, r + 3, 0, 6.283); X.fill();
+  const g = X.createLinearGradient(-r, -r, r, r); g.addColorStop(0, "#ffe9a8"); g.addColorStop(.5, "#c8922c"); g.addColorStop(1, "#ffe08a");
+  X.fillStyle = g; X.beginPath(); X.arc(0, 0, r + 3, 0, 6.283); X.fill(); X.fillRect(-3, -r - 8, 6, 6);
+  X.fillStyle = "#fffaf0"; X.beginPath(); X.arc(0, 0, r - 1, 0, 6.283); X.fill();
+  X.fillStyle = "#3a2418"; for (let k = 0; k < 12; k++){ const a = k / 12 * 6.283; X.fillRect(Math.cos(a) * (r - 5) - 1, Math.sin(a) * (r - 5) - 1, 2, 2); }
+  const wob = RM ? 0 : Math.sin(T * 6) * .06;
+  X.strokeStyle = "#3a2418"; X.lineCap = "round"; X.lineWidth = 2.2;
+  X.beginPath(); X.moveTo(0, 0); X.lineTo(Math.cos(Math.PI / 2 + wob) * r * .5, Math.sin(Math.PI / 2 + wob) * r * .5); X.stroke();
+  X.lineWidth = 1.5; X.beginPath(); X.moveTo(0, 0); X.lineTo(Math.cos(-Math.PI / 2 - wob) * r * .75, Math.sin(-Math.PI / 2 - wob) * r * .75); X.stroke();
+  X.restore();
+}
+
+/* ---------------------------------------------------------------- input: swipes, arrows, WASD */
+let sw = null;
+const DIRK = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
+function dirOf(dx, dy){ return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0); }
+cv.addEventListener("pointerdown", e => { e.preventDefault(); sw = { x: e.clientX, y: e.clientY, id: e.pointerId, used: false }; try { cv.setPointerCapture(e.pointerId); } catch {} });
+cv.addEventListener("pointermove", e => {
+  if (!sw || sw.used || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (Math.hypot(dx, dy) > 22){ sw.used = true; swipe(dirOf(dx, dy)); }
+});
+const endSw = e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.used && Math.hypot(dx, dy) > 12) swipe(dirOf(dx, dy));
+  else if (!sw.used){
+    if (stuck && phase === "play") restart();                         // one tap, instant retry
+    else if (phase === "win" && winT > .4 && !endShown) showEnd();    // skip the celebration
+  }
+  sw = null;
+};
+cv.addEventListener("pointerup", endSw); cv.addEventListener("pointercancel", () => { sw = null; });
+addEventListener("keydown", e => {
+  if (document.querySelector(".k-ov")) return;
+  if (phase === "menu"){ if (e.code === "Enter" || e.code === "Space"){ e.preventDefault(); if (document.activeElement === $("daily")) beginDaily(); else begin(); } return; }
+  if (e.code in DIRK){ e.preventDefault(); if (!e.repeat) swipe(DIRK[e.code]); }
+  else if (e.code === "KeyR"){ e.preventDefault(); restart(); }
+  else if (e.code === "KeyU" || (e.code === "KeyZ" && (e.metaKey || e.ctrlKey))){ e.preventDefault(); useRescue(); }
+});
+addEventListener("contextmenu", e => e.preventDefault());
+$("bUndo").addEventListener("click", e => { e.stopPropagation(); useRescue(); });
+$("bRestart").addEventListener("click", e => { e.stopPropagation(); restart(); });
+addEventListener("resize", () => { if (lv){ relayout(); const q = cellXY(cup.c); cup.x = q.x; cup.y = q.y; } else buildBg(); });
+
+/* ---------------------------------------------------------------- start screen and recipe */
+function applyLook(){
+  $("face").style.backgroundImage = "url(\"" + portrait() + "\")";
+  $("startArt").src = portrait(); $("startArt").alt = C.hero.name;
+  const t = $("startTitle"); t.textContent = "";
+  const m = C.title === ORIGINAL.title ? ["The Mad Hatter's", "Tea Spill"] : (() => { const w = C.title.split(" "); const k = Math.max(1, Math.ceil(w.length / 2)); return [w.slice(0, w.length - k).join(" "), w.slice(w.length - k).join(" ")]; })();
+  if (m[0]) t.append(m[0] + " "); const em = document.createElement("em"); em.textContent = m[1]; t.append(em);
+  $("startLine").textContent = C.title === ORIGINAL.title && C.tagline === ORIGINAL.tagline ? C.words.start : C.tagline;
+  document.title = C.title + " · Kirdaar Play";
+  $("comm").hidden = !Kit.recipeId;
+  if (C.rival.name) C.words.quips = C.words.quips.concat(["Not a drop for " + C.rival.name + ". Well, maybe one."]).slice(0, 13);
+  const saved = mainLevel();
+  $("go").textContent = saved > 1 ? "Play level " + saved : "Play";
+  const b = Kit.get("best", 0); $("bst").textContent = b ? "Highest level: " + b : "";
+  const dl = $("daily"); dl.textContent = "";
+  if (LINK_DAILY.on){
+    // a challenge link: Play starts that day's cloths
+    $("go").textContent = "Play daily #" + LINK_DAILY.n; dl.hidden = true;
+    const lb = Kit.dailyBest(LINK_DAILY.day).best; $("bst").textContent = lb ? "Your best on this daily: " + lb + "★" : "Five cloths. Same for everyone.";
+  } else {
+    const td = Kit.dailyFor(Kit.today()), tb = Kit.dailyBest(td.day).best;
+    dl.append("Today's challenge #" + td.n);
+    if (tb){ const sm = document.createElement("small"); sm.textContent = "Today's best: " + tb + "★"; dl.append(sm); }
+  }
+  if (phase === "menu") try { $("go").focus({ preventScroll: true }); } catch {}
+  document.documentElement.style.background = C.palette.sky; document.body.style.background = C.palette.sky;
+  buildBg();
+}
+function begin(){ if (phase !== "menu") return; Kit.sfx("good"); if (LINK_DAILY.on) startDaily(LINK_DAILY); else startLevel(mainLevel()); }
+function beginDaily(){ if (phase !== "menu") return; Kit.sfx("good"); startDaily(Kit.dailyFor(Kit.today())); }
+$("start").addEventListener("pointerdown", e => { if (e.target.closest("a")) return; e.preventDefault(); if (e.target.closest("#daily")) beginDaily(); else begin(); });
+applyLook();
+Kit.recipe().then(R => { if (R && phase === "menu"){ C = applyRecipe(R); applyLook(); } }).catch(() => {});
+
+/* ---------------------------------------------------------------- loop */
+const DT = 1 / 60;
+let acc = 0, last = 0;
+function frame(ts){
+  const dt = Math.min(.1, last ? (ts - last) / 1000 : 0); last = ts;
+  acc += dt;
+  while (acc >= DT){ update(DT); acc -= DT; }
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------------------------------------------------------------- debug hook: deterministic stepping for reviewers and bots */
+if (DEBUG) window.__game = {
+  start(n, recipe){ nextGen = null; D = null; if (recipe !== undefined){ C = applyRecipe(recipe); applyLook(); } phase = "play"; startLevel(n || 1); return lv.par; },
+  daily(day, recipe){ nextGen = null; if (recipe !== undefined){ C = applyRecipe(recipe); applyLook(); } phase = "play"; startDaily(Kit.dailyFor(day || Kit.today())); return lv.par; },
+  swipe, rescue: useRescue, restart,
+  // play the solver's best route from wherever the cup is now; returns the number of swipes queued
+  solve(){ if (phase !== "play") return 0; const r = solve(lv, P.paint, P.pos, LIM.CAP); if (!r) return 0; this.plan = r.moves.slice(); return r.moves.length; },
+  plan: [],
+  tick(seconds, policy){ const n = Math.round(seconds * 60); for (let i = 0; i < n; i++){ if (policy) policy(this); else if (this.plan.length && !anim && phase === "play") swipe(this.plan.shift()); update(DT); } draw(); return P ? P.moves : 0; },
+  draw,
+  get level(){ return level; }, get par(){ return lv ? lv.par : 0; }, get moves(){ return P ? P.moves : 0; },
+  get phase(){ return phase; }, get busy(){ return !!anim; }, get stuck(){ return stuck; },
+  get progress(){ return P ? progress(lv, P.paint) : 0; }, get pos(){ return P ? P.pos : -1; },
+  get rescued(){ return P ? P.rescued : false; }, get hint(){ return hintOn; },
+  get daily(){ return D ? { day: D.day, n: D.n, i: dIdx, stars: dStars.slice(), score: dailyScore(dStars), seed: D.seed } : null; }, get config(){ return C; }, get counts(){ return { parts: parts.length, floats: floats.length }; },
+  get grid(){ return lv && { W: lv.W, H: lv.H, kind: lv.kind.slice(), need: lv.need.slice(), door: lv.door.slice(), pair: lv.pair.slice(), start: lv.start, teapots: lv.teapots, doors: lv.doors, doubles: lv.doubles }; },
+  generateLevel, levelSpec, dailyLevel
+};
+})();
+</script>
+</body>
+</html>

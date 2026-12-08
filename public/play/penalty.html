@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en" data-game="penalty">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Gulliver's Giant Penalties · Kirdaar Play</title>
+<meta name="description" content="Giant Gulliver takes penalties against teams of tiny Lilliputian keepers, then dives to save their shots. Win the knockout of Lilliput, Blefuscu, Laputa and Brobdingnag.">
+<meta property="og:title" content="Gulliver's Giant Penalties">
+<meta property="og:description" content="Swipe to shoot, tap to dive. Beat the tiny keepers of Lilliput.">
+<meta name="theme-color" content="#1d2a1a">
+<style>
+html,body{margin:0;height:100%;background:#1d2a1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.st{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:12px;padding:64px 18px 24px;box-sizing:border-box;overflow:auto;text-align:center;background:radial-gradient(circle at 50% 34%,rgba(29,42,26,.35),rgba(12,18,10,.93) 72%);animation:fin .35s ease-out}
+.st[hidden]{display:none}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.st .fr{position:relative;flex:none;width:124px;height:166px;border-radius:66px 66px 18px 18px;border:4px solid #f2b33d;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 7px rgba(242,179,61,.18);background:#efe6d2}
+.st .fr img{position:absolute;width:165%;height:auto;left:-14%;top:-46%;display:block}
+.st h1{font:900 34px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}
+.st h1 em{font-style:normal;color:#f2b33d;display:block;font-size:42px}
+.st p{margin:0;max-width:32ch;color:#e6d9c2;font-size:16px;line-height:1.4}
+.st .bst{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b8a98f;min-height:1em}
+#go{border:0;border-radius:999px;padding:16px 30px;font:800 18px system-ui,sans-serif;background:#f2b33d;color:#1b1408;min-width:230px;cursor:pointer;box-shadow:0 8px 24px rgba(242,179,61,.35)}
+.st .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.st .dl{border:2px solid #f2b33d;border-radius:999px;background:rgba(0,0,0,.3);color:#f6efe2;padding:11px 18px;font:800 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.st .dl[hidden]{display:none}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:8px;justify-content:center}
+.maps[hidden]{display:none}
+.maps button{border:2px solid #5d5040;background:rgba(0,0,0,.35);color:#f6efe2;border-radius:14px;padding:7px 10px;font:800 14px/1.2 system-ui,sans-serif;min-height:50px;cursor:pointer}
+.maps button small{display:block;font-size:12px;color:#f2b33d;letter-spacing:.04em;font-weight:700}
+.maps button[aria-pressed=true]{border-color:#f2b33d;background:rgba(242,179,61,.2)}
+.maps button.lk{opacity:.55}.maps button.lk small{color:#b8a98f}
+.maps button.nope{animation:no .35s}
+@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (min-width:700px){.maps{grid-template-columns:repeat(4,minmax(0,150px))}}
+@media (max-height:740px){.st{gap:9px;padding-top:56px}.st .fr{width:92px;height:122px}.st h1{font-size:28px}.st h1 em{font-size:34px}.st p{font-size:15px}}
+#hint{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;background:rgba(24,18,10,.72);color:#f6efe2;border-radius:999px;padding:8px 16px;font:700 14px/1.3 system-ui,sans-serif;text-align:center;max-width:92vw;box-sizing:border-box;transition:opacity .3s;white-space:nowrap}
+#hint.off{opacity:0}
+#shop{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,7,6,.6)}
+#shop[hidden]{display:none}
+#shop .in{width:min(520px,100%);max-height:86vh;overflow:auto;box-sizing:border-box;background:#1f1a12;border:1px solid #4a3a26;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px)}}
+#shop h3{margin:0;font:800 22px ui-serif,Georgia,serif;color:#f2b33d}
+#shop p{margin:4px 0 10px;color:#b5a993;font-size:13px;line-height:1.4}
+.it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #3a2d1e;text-align:left}
+.it b{display:block;font-size:15px}.it span{font-size:13px;color:#b5a993}
+.it button{border:0;border-radius:999px;padding:10px 14px;font:800 14px system-ui,sans-serif;background:#f2b33d;color:#1b1408;cursor:pointer;min-width:84px;min-height:44px}
+.it button:disabled{background:#4a3d2c;color:#9e927d;cursor:default}
+#shop .cl{margin-top:10px;width:100%;border:1px solid #6a5a40;background:transparent;color:#f6efe2;border-radius:999px;padding:12px;font:800 15px system-ui,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion: reduce){.st{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint" class="off"></div>
+<div class="st" id="start">
+  <div class="fr"><img src="/art/gulliver-480.webp" alt="Gulliver"></div>
+  <h1>Gulliver's <em>Giant Penalties</em></h1>
+  <p id="startLine">Tiny keepers, one giant striker. Swipe to shoot, tap to dive. Win the knockout of four lands!</p>
+  <div class="maps" id="maps"></div>
+  <button id="go" autofocus>Play</button>
+  <div class="row"><button id="daily" class="dl" hidden></button><button id="shopB" class="dl">Boots</button></div>
+  <div class="bst" id="bst"></div>
+</div>
+<div id="shop" hidden><div class="in" id="shopIn"></div></div>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const ART = "/art/gulliver-480.webp", TITLE = "Gulliver's Giant Penalties";
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const approach = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
+const R = (a = 0, b = 1) => a + (b - a) * Math.random(), randn = () => (Math.random() + Math.random() + Math.random() - 1.5);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function mulberry(seed){ let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// LOGIC START
+// Goal-plane units: x runs -1..1 between the posts, y runs up from the ground; the crossbar is at GH. The ball's radius is RB.
+const GH = 0.72, RB = 0.055;
+// Keeper: feet at (x, lift), body a capsule of length h and radius w, leaning by ang (radians, + = to the right).
+function kp(hx, hy, h, w, o = {}){ return Object.assign({ hx, hy, x: hx, lift: hy, ang: 0, h, w, spd: 1.6, angRate: 6, maxAng: 1.35, jump: .1, range: .3, grp: 0 }, o); }
+const TEAMS = [
+  { id: "lilliput", name: "Lilliput", col: "#c8402f", col2: "#f3d36b", theme: 0, skill: .2, kick: .2,
+    line: "Three tiny keepers. Aim high, over their heads!",
+    keepers: () => [kp(-.55, 0, .21, .055), kp(0, 0, .21, .055), kp(.55, 0, .21, .055)] },
+  { id: "blefuscu", name: "Blefuscu", col: "#2f6fc8", col2: "#ffffff", theme: 1, skill: .42, kick: .4, breeze: 1,
+    line: "Their keepers stand in a human pyramid. Find the corners!",
+    keepers: () => [kp(-.25, 0, .2, .06, { grp: 1, maxAng: .25 }), kp(0, 0, .2, .06, { grp: 1, maxAng: .25 }), kp(.25, 0, .2, .06, { grp: 1, maxAng: .25 }),
+      kp(-.125, .2, .2, .06, { grp: 1, maxAng: .3 }), kp(.125, .2, .2, .06, { grp: 1, maxAng: .3 }), kp(0, .4, .2, .06, { grp: 1, maxAng: 1.0, jump: .05 })] },
+  { id: "laputa", name: "Laputa", col: "#7a4fc0", col2: "#9fe3ff", theme: 2, skill: .58, kick: .6, float: 1, windy: 1,
+    line: "A floating goal on a windy sky island. Lead your shot!",
+    keepers: () => [kp(-.36, 0, .23, .06, { range: .35, spd: 1.9 }), kp(.36, 0, .23, .06, { range: .35, spd: 1.9 })] },
+  { id: "brob", name: "Brobdingnag", col: "#2f8a4a", col2: "#f2b33d", theme: 3, skill: .62, kick: .85, giant: 1,
+    line: "The final. Their keeper is a giant! Curl it into the top corners.",
+    keepers: () => [kp(0, 0, .56, .14, { range: .26, spd: .6, angRate: 2.6, maxAng: 1.05, jump: .04 })] }
+];
+const WIN_COINS = [20, 30, 45, 70];
+const BOOTS = [
+  { k: "p", name: "Power Boots", line: "Faster shots, and more power before it flies over the bar." },
+  { k: "c", name: "Curve Boots", line: "Your curled swipes bend the ball further." },
+  { k: "a", name: "Accuracy Boots", line: "Shots land closer to where you aim." }
+];
+const BOOT_COST = [40, 90, 160];
+const LINES = {
+  win: ["Even a giant needs good boots.", "The little people cheer for me now!", "I shall write this in my travel journal.", "What a splendid little team they were."],
+  lose: ["Small keepers, big hearts. Again!", "Those tiny hands are quicker than they look.", "Back to the boot maker, then.", "I have been out-thought by men six inches tall."]
+};
+
+const cv = $("c"), view = Kit.fit(cv), g = view.ctx;
+const hud = Kit.hud("Giant Penalties");
+const hintEl = $("hint"), startEl = $("start"), shopEl = $("shop");
+let PR = Object.assign({ open: 1, sel: 0, coins: 0, boots: { p: 0, c: 0, a: 0 }, cups: [0, 0, 0, 0], taught: 0, champ: 0 }, Kit.get("prog", null) || {});
+PR.boots = Object.assign({ p: 0, c: 0, a: 0 }, PR.boots || {});
+const saveProg = () => Kit.set("prog", PR);
+const URL_D = Kit.daily(), TODAY = URL_D.on ? URL_D : Kit.dailyFor(Kit.today());
+let D = URL_D;
+
+// The portrait: a cropped face for Gulliver's head on the pitch and for the end screen.
+const img = new Image(); let faceCv = null, faceURL = ART;
+img.onload = () => { try { faceCv = document.createElement("canvas"); faceCv.width = faceCv.height = 128; const c = faceCv.getContext("2d"); c.drawImage(img, img.width * .19, img.height * .35, img.width * .25, img.width * .25, 0, 0, 128, 128); faceURL = faceCv.toDataURL("image/jpeg", .85); } catch { faceCv = null; } };
+img.src = ART;
+
+/* ---------- state */
+let W = 0, H = 0, gw = 0, unit = 1, gh = 0, gx = 0, gy = 0, by = 0, r0 = 20, hy = 0, ZD = 2.4, standH = 40;
+let phase = "intro", S = null, T = 0, shake = 0, flash = 0, flashCol = "255,255,255";
+let parts = [], texts = [], fans = [], streaks = [];
+let ptr = null, aimK = { x: 0, y: .3, on: false };
+
+function newMatch(o){
+  const daily = !!o.daily;
+  const s = { daily, round: daily ? 0 : o.round, team: TEAMS[daily ? 0 : o.round], gG: 0, gO: 0, shotsG: [], shotsO: [], goals: 0, saves: 0, earned: 0,
+    turn: "shoot", st: "wait", stT: 0, shot: null, fx: null, keepers: [], gul: kp(0, 0, .56, .12, { spd: 2.6, angRate: 9, maxAng: 1.45, jump: .15, range: .55 }),
+    dive: null, early: false, wind: 0, banner: null, kickN: 0, set: null, plan: null, shift: 0, cheer: 0, boot: 0, kicker: 0, over: false, result: 0 };
+  if (daily){ const r = mulberry(D.seed); s.set = []; for (let i = 0; i < 10; i++){ const ti = Math.floor(r() * 4); let w = Math.round((r() * 2 - 1) * 3); s.set.push({ ti, wind: w, sk: .3 + .04 * i }); } }
+  return s;
+}
+function teamNow(){ return S.daily ? TEAMS[S.set[Math.min(9, S.shotsG.length)].ti] : S.team; }
+function skillNow(){ return S.daily ? S.set[Math.min(9, S.shotsG.length)].sk : S.team.skill + Math.min(.15, S.kickN * .022); }
+function goalOff(t){ if (!S || S.turn !== "shoot" || !teamNow().float) return { x: 0, y: 0 }; return { x: .22 * Math.sin(t * .9), y: .12 + .07 * Math.sin(t * 1.7) }; }
+
+/* ---------- layout */
+function layout(){
+  W = view.W; H = view.H;
+  gw = Math.min(W * .92, H * .85, 620); unit = gw / 2; gh = GH * unit; gx = W / 2;
+  gy = Math.max(122 + 34 + gh, H * (H > W * 1.5 ? .44 : .42)) + (S && teamNow().float ? unit * .19 : 0);
+  by = Math.min(H * .79, gy + (H - gy) * .72);
+  r0 = clamp(unit * .13, 18, 40); ZD = r0 / (RB * unit);
+  hy = gy - unit * .32; standH = unit * .5;
+  fans = [];
+  const th = S ? teamNow().theme : 0, big = th === 3;
+  const rows = big ? 2 : 5, sp = big ? unit * .2 : Math.max(9, unit * .075);
+  for (let r = 0; r < rows; r++){
+    const y = hy - standH + (r + .8) * standH / rows;
+    for (let x = -sp * Math.random(); x < W + sp; x += sp * (big ? 1.2 : .9)){
+      fans.push({ x: x + R(-2, 2), y, s: big ? unit * .12 : sp * .42 * (1 + r * .06), col: pick(["#c8402f", "#2f6fc8", "#f3d36b", "#7a4fc0", "#2f8a4a", "#e07a2f", "#f6efe2"]), ph: R(0, 6), sk: pick(["#f1c9a0", "#d9a77c", "#a8754f", "#f5d6b8"]) });
+    }
+  }
+}
+
+/* ---------- geometry */
+const proj = (X, Y) => [gx + X * unit, gy - Y * unit];
+function ballAt(sh, t){
+  const X = lerp(0, sh.X1 - sh.dX, t) + sh.B * 4 * t * (1 - t) + sh.dX * t * t;
+  const Y = sh.Y1 * t + sh.arc * Math.sin(Math.PI * t);
+  const z = 1 + (ZD - 1) * t, f = (1 - 1 / z) / (1 - 1 / ZD);
+  const [px, py] = proj(X, Y), [qx, qy] = proj(X, 0);
+  return { x: lerp(W / 2, px, f), y: lerp(by, py, f), r: r0 / z, sx: lerp(W / 2, qx, f), sy: lerp(by + r0 * .7, qy, f), X, Y };
+}
+function segDist(px, py, ax, ay, bx, by2){ const dx = bx - ax, dy = by2 - ay, l = dx * dx + dy * dy || 1e-6; const t = clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1); return Math.hypot(px - ax - dx * t, py - ay - dy * t); }
+const hand = k => [k.x + Math.sin(k.ang) * k.h, k.lift + Math.cos(k.ang) * k.h];
+const hits = (k, X, Y) => { const [hx2, hy2] = hand(k); return segDist(X, Y, k.x, k.lift, hx2, hy2) < k.w + RB; };
+// Moves a keeper toward reaching point (tx, ty); active=false means stand ready at home.
+function solve(k, tx, ty, dt, active, shift = 0){
+  const home = k.hx + shift;
+  if (k.grp) k.x = home; else k.x = approach(k.x, active ? clamp(tx, home - k.range, home + k.range) : home, k.spd * dt);
+  let ang = 0, lift = k.hy;
+  if (active){
+    const dx = tx - k.x, dy = ty - k.hy;
+    if (Math.abs(dx) > k.w * .6 || dy > k.h * .9){
+      ang = clamp(Math.atan2(dx, Math.max(.02, dy)), -k.maxAng, k.maxAng);
+      lift = k.hy + clamp(ty - k.hy - Math.cos(ang) * k.h * .95, 0, k.jump);
+    }
+  }
+  k.ang = approach(k.ang, ang, k.angRate * dt);
+  k.lift = approach(k.lift, lift, 1.6 * dt);
+}
+
+/* ---------- flow */
+function start(o){
+  document.querySelector(".k-ov")?.remove();
+  startEl.hidden = true; shopEl.hidden = true;
+  const daily = !!o.daily; if (daily && !D.on) D = TODAY;
+  const round = daily ? 0 : clamp(o.round | 0, 0, o.any ? TEAMS.length - 1 : PR.open - 1);
+  S = newMatch({ daily, round }); phase = "play";
+  parts.length = 0; texts.length = 0; shake = 0; flash = 0;
+  layout();
+  hud.set(daily ? "Daily #" + D.n : "vs " + S.team.name);
+  Kit.count("start"); if (daily) Kit.count("daily"); Kit.sfx("whoosh");
+  setBanner(daily ? "Daily #" + D.n : "Round " + (round + 1) + ": " + S.team.name, daily ? "10 shots, same keepers for everyone" : S.team.line, "#ffe27a", 2.2);
+  beginShoot();
+}
+function setHint(t){ if (!t){ hintEl.classList.add("off"); return; } hintEl.textContent = t; hintEl.classList.remove("off"); }
+function rollWind(){
+  if (S.daily) return S.set[Math.min(9, S.shotsG.length)].wind;
+  const t = S.team; if (t.windy) return pick([-3, -2, -1, 1, 2, 3]); if (t.breeze && Math.random() < .5) return pick([-1, 1]); return 0;
+}
+function beginShoot(){
+  S.turn = "shoot"; S.st = "aim"; S.stT = 0; S.shot = null; S.fx = null; S.boot = 0; S.plan = null; S.shift = 0;
+  const tm = teamNow(); S.keepers = tm.keepers(); S.wind = rollWind();
+  if (S.daily) layout();
+  aimK.on = false;
+  setHint(!PR.taught ? "Swipe up from the ball to shoot · faster = higher" : S.wind ? "Wind " + (S.wind > 0 ? "→" : "←").repeat(Math.abs(S.wind)) + " · aim against it" : tm.giant ? "Curl your swipe to bend it round the giant" : "Swipe to shoot · curl the swipe to bend it");
+}
+function beginKeep(){
+  S.turn = "keep"; S.st = "prep"; S.stT = 0; S.shot = null; S.fx = null; S.dive = null; S.early = false; S.kicker = 0;
+  const g2 = S.gul; g2.x = 0; g2.lift = 0; g2.ang = 0;
+  S.wind = rollWind();
+  S.prepT = R(1.0, 1.4) - skillNow() * .25;
+  setBanner("Save it!", "Tap where the ball goes", "#9fe3ff", 1.1);
+  setHint("Tap or drag to dive · wait for the kick!");
+}
+function next(){
+  if (S.daily){ if (S.shotsG.length >= 10) return finish(); return beginShoot(); }
+  const d = decided(); if (d) return finish(d > 0);
+  if (S.turn === "shoot") beginKeep(); else beginShoot();
+}
+function decided(){
+  const a = S.gG, b = S.gO, na = S.shotsG.length, nb = S.shotsO.length;
+  if (!(na >= 5 && nb >= 5)){ if (a > b + (5 - nb)) return 1; if (b > a + (5 - na)) return -1; return 0; }
+  if (na === nb && a !== b) return a > b ? 1 : -1;
+  return 0;
+}
+
+/* ---------- shooting */
+// Turns a finished swipe (screen points with times) into a shot. Returns false if it wasn't a shot.
+function swipeShot(pts){
+  const a = pts[0], b = pts[pts.length - 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  if (len < 14) return tapShot(b.x, b.y);
+  if (dy > -20) return false;
+  // Speed over the last part of the swipe (a flick), in screen heights per second.
+  let k = pts.length - 1; while (k > 0 && b.t - pts[k].t < 90) k--;
+  const q = pts[k], dt = Math.max(16, b.t - q.t), sp = Math.hypot(b.x - q.x, b.y - q.y) / dt, spAll = len / Math.max(30, b.t - a.t);
+  const scale = Math.min(H, 900) / 812, p = clamp(Math.max(sp, spAll) / scale / 1.7, .15, 1.8);
+  // Curl: the swipe's biggest sideways bulge from its straight line, as a share of its length.
+  let dev = 0; const nx = -dy / len, ny = dx / len;
+  for (const s of pts){ const d = (s.x - a.x) * nx + (s.y - a.y) * ny; if (Math.abs(d) > Math.abs(dev)) dev = d; }
+  const bend = clamp(dev / len, -.45, .45);
+  const pb = PR.boots.p | 0, Y1 = GH * (p - .22) / (.95 + .1 * pb);
+  const X1 = (W / 2 + dx * (by - (gy - Y1 * unit)) / -dy - gx) / unit;
+  return kick(clamp(X1, -2.5, 2.5), Y1, p, bend, false);
+}
+function tapShot(x, y){
+  if (y > by - r0 * 1.5) return false;
+  const X = (x - gx) / unit, Y = clamp((gy - y) / unit, 0, GH + .3);
+  return kick(X, Y, .62, 0, true);
+}
+// X, Y: aimed point on the goal plane; p: power 0..1.8; bend: curl -0.45..0.45; placed: a tap or key shot.
+function kick(X, Y, p, bend, placed){
+  if (phase !== "play" || S.turn !== "shoot" || S.st !== "aim") return false;
+  const B = PR.boots, sc = (placed ? .16 : .05 + .09 * Math.min(p, 1.4)) * (1 - .22 * (B.a | 0));
+  const dur = clamp((placed ? .95 : 1.0 - .42 * Math.min(p, 1.3)) * (1 - .06 * (B.p | 0)), .4, 1.05);
+  const dX = S.wind * .07 * (dur / .8);
+  const X1 = X + randn() * sc + dX, Y1 = Math.max(0, Y + randn() * sc * .8);
+  const Bn = -bend * 1.5 * (1 + .35 * (B.c | 0));
+  S.shot = { X1, Y1, B: clamp(Bn, -.75, .75), dX, dur, t: 0, arc: .05 + .1 * Math.max(0, 1 - Y1 / GH), pow: p, by: "g" };
+  S.st = "fly"; S.stT = 0; S.boot = .001; aimK.on = false;
+  planKeepers();
+  Kit.sfx("whoosh"); Kit.sfx("land", .7); Kit.buzz(15); shake = Math.max(shake, 3 + p * 3);
+  burst(W / 2, by + r0 * .6, 10, "grass", r0 * 6);
+  if (!PR.taught){ PR.taught = 1; saveProg(); }
+  setHint("");
+  return true;
+}
+// The keepers read the shot: smarter teams react faster, guess less and read the curl.
+function planKeepers(){
+  const sh = S.shot, sk = skillNow(), arrive = T + sh.dur, off = goalOff(arrive);
+  const tx = sh.X1 - off.x, ty = sh.Y1 - off.y;
+  let px, py, react = clamp(.42 - .3 * sk, .1, .45);
+  if (Math.random() < (1 - sk) * .42){ px = pick([-1, 1]) * R(.3, .8); py = R(.05, .4); react = 0; }
+  else {
+    const fooled = Math.random() > sk ? sh.B * 1.3 : 0, err = (1 - sk) * .45;
+    px = tx + fooled + randn() * err; py = Math.max(0, ty + randn() * err * .6);
+  }
+  const ks = S.keepers; let best = 0;
+  ks.forEach((k, i) => { if (Math.abs(k.hx - px) < Math.abs(ks[best].hx - px)) best = i; });
+  S.plan = { px, py, react, diver: best };
+}
+function updateKeepers(dt){
+  const ks = S.keepers, pl = S.plan, flying = S.st === "fly" && pl && S.stT >= pl.react;
+  const grp = ks.some(k => k.grp);
+  if (grp) S.shift = approach(S.shift, flying ? clamp(pl.px, -.42, .42) : Math.sin(T * 1.3) * .05, .85 * dt);
+  ks.forEach((k, i) => {
+    if (S.st === "res" || S.st === "post"){ return; }
+    const act = flying && (grp ? (k.maxAng > .5 || Math.abs(pl.px - (k.hx + S.shift)) < .2) : i === pl.diver);
+    if (!flying && S.st === "aim"){ // idle bounce
+      k.x = approach(k.x, k.hx + (grp ? S.shift : Math.sin(T * 2 + i) * .03), k.spd * dt * .4);
+    }
+    solve(k, flying ? pl.px : 0, flying ? pl.py : 0, dt, act, grp ? S.shift : 0);
+  });
+}
+
+/* ---------- keeping */
+function setDive(x, y){
+  if (phase !== "play" || S.turn !== "keep" || !(S.st === "prep" || S.st === "fly")) return;
+  const X = clamp((x - gx) / unit, -1.3, 1.3), Y = y > gy ? .08 : clamp((gy - y) / unit, .04, GH + .05);
+  if (!S.dive){ Kit.sfx("whoosh"); if (S.st === "prep") S.early = true; }
+  S.dive = { x: X, y: Y };
+}
+function oppKick(){
+  const sk = skillNow(), tm = teamNow();
+  let side = pick([-1, 1]), ax = lerp(R(.15, .85), R(.55, .92), sk), Y = Math.random() < .25 + sk * .35 ? R(.42, .66) : R(.03, .4);
+  if (S.early && S.dive && Math.random() < sk * .85) side = S.dive.x > 0 ? -1 : 1;
+  let X = side * ax;
+  if (Math.random() < .14 - sk * .1){ if (Math.random() < .5) X = side * R(1.08, 1.3); else Y = GH + R(.06, .2); }
+  const dur = lerp(1.08, .6, sk) * R(.94, 1.06) * (tm.giant ? .88 : 1);
+  const dX = S.wind * .07 * (dur / .8);
+  S.shot = { X1: X, Y1: Y, B: Math.random() < sk * .5 ? R(-.35, .35) : 0, dX, dur, t: 0, arc: .05 + .1 * Math.max(0, 1 - Y / GH), pow: .8, by: "o" };
+  S.shot.X1 += 0; S.st = "fly"; S.stT = 0;
+  Kit.sfx("land", tm.giant ? .5 : .9); Kit.sfx("whoosh"); shake = Math.max(shake, tm.giant ? 8 : 3);
+  burst(W / 2, by + r0 * .6, 8, "grass", r0 * 5);
+}
+
+/* ---------- results */
+function resolve(){
+  const sh = S.shot, b = ballAt(sh, 1), mine = sh.by === "g";
+  const off = goalOff(T), X = sh.X1 - off.x, Y = sh.Y1 - off.y;
+  let res = "", saverK = null;
+  const inside = Math.abs(X) < 1 - RB && Y < GH - RB && Y > (off.y ? RB * .5 : -1);
+  const near = Math.abs(X) < 1 + RB && Y < GH + RB && Y > (off.y ? -RB : -1);
+  if (near){
+    const ks = mine ? S.keepers : [S.gul];
+    for (const k of ks) if (hits(k, X, Y)){ res = "save"; saverK = k; break; }
+  }
+  if (!res){
+    if (inside) res = "goal";
+    else if (near) res = Y >= GH - RB ? "bar" : (off.y && Y < RB) ? "under" : "post";
+    else res = Y > GH ? "over" : (off.y && Y < 0) ? "under" : "wide";
+  }
+  const top = res === "goal" && Math.abs(X) > .68 && Y > .42;
+  // The ball after the goal plane: into the net, off a keeper, off the woodwork, or away.
+  const prev = ballAt(sh, .97), vx = (b.x - prev.x) / (sh.dur * .03), vy = (b.y - prev.y) / (sh.dur * .03);
+  S.fx = { x: b.x, y: b.y, r: b.r, vx: vx * .5, vy: vy * .5, vr: -b.r * .4, g: 0, kind: res, t: 0, spin: 0, a: 1, ny: 0 };
+  if (res === "goal"){ S.fx.vx = vx * .12; S.fx.vy = -unit * .25; S.fx.vr = -b.r * 1.2; S.fx.bulge = { x: b.x, y: b.y, a: 1 }; S.fx.floor = gy - (off.y * unit) - unit * .07; }
+  else if (res === "save"){ const [hx2] = hand(saverK); const s = Math.sign(X - hx2) || pick([-1, 1]); S.fx.vx = s * unit * R(1.2, 2); S.fx.vy = unit * R(.6, 1.4); S.fx.vr = b.r * 2.2; S.fx.g = unit * 3; }
+  else if (res === "post" || res === "bar"){ S.fx.vx = -vx * .25 + (res === "post" ? -Math.sign(X) * unit * .8 : 0); S.fx.vy = unit * 1.1; S.fx.vr = b.r * 1.6; S.fx.g = unit * 3; }
+  S.st = "res"; S.stT = 0;
+  const [cx, cy] = [b.x, b.y];
+  if (mine){
+    const ok = res === "goal"; S.shotsG.push(ok);
+    if (ok){
+      S.gG++; S.goals++; const c = S.daily ? 2 : top ? 8 : 5; addCoins(c, cx, cy - 30);
+      setBanner("GOAL!", top ? "Top corner!" : pick(["What a strike!", "Giant goal!", "Into the net!"]), "#ffe27a", 1.3);
+      Kit.sfx("perfect"); Kit.sfx("coin", 1.1); Kit.buzz([20, 40, 30]); shake = 10; flash = .35; flashCol = "255,236,170"; S.cheer = 2;
+      confetti(40);
+    } else {
+      const lines = { save: ["SAVED!", teamNow().giant ? "The giant got a hand to it" : teamNow().id === "blefuscu" ? "The pyramid stopped it!" : "Tiny hands, big save"], over: ["OVER THE BAR!", "Too hard. Swipe a little slower"], wide: ["WIDE!", S.wind ? "Mind the wind" : "Just past the post"], post: ["POST!", "So close!"], bar: ["CROSSBAR!", "Off the woodwork"], under: ["UNDER IT!", "The goal floats. Aim higher"] }[res];
+      setBanner(lines[0], lines[1], "#ff9d7a", 1.3);
+      Kit.sfx(res === "save" ? "pop" : "bad"); Kit.buzz(60); shake = res === "post" || res === "bar" ? 14 : 6;
+      if (res === "save"){ burst(cx, cy, 14, "star", unit); }
+    }
+  } else {
+    const ok = res === "goal"; S.shotsO.push(ok);
+    if (ok){ S.gO++; setBanner("They scored", pick(["Read their run-up next time", "Wait for the kick, then dive", "Unlucky, giant!"]), "#ff9d7a", 1.3); Kit.sfx("bad"); Kit.buzz(80); shake = 6; }
+    else if (res === "save"){ S.saves++; addCoins(5, cx, cy - 30); setBanner("SAVED!", pick(["Giant hands!", "What a dive!", "Not past Gulliver!"]), "#7dffa8", 1.3); Kit.sfx("good"); Kit.sfx("coin", 1.2); Kit.buzz([20, 30, 20]); shake = 12; flash = .3; flashCol = "200,255,220"; burst(cx, cy, 22, "star", unit * 1.2); S.cheer = 1.4; }
+    else { setBanner(res === "over" ? "OVER!" : res === "wide" ? "MISSED!" : "OFF THE POST!", "Phew!", "#7dffa8", 1.3); Kit.sfx("good", .9); shake = res === "post" || res === "bar" ? 14 : 4; }
+  }
+  S.kickN++; S.result = res;
+}
+function addCoins(n, x, y){ S.earned += n; PR.coins += n; saveProg(); addText("+" + n, x, y, "#ffe27a", 22); }
+
+function finish(win){
+  phase = "over"; S.over = true; setHint("");
+  const score = S.goals + S.saves, tm = S.team, ri = S.round;
+  if (S.daily){
+    Kit.count("over");
+    const db = Kit.dailyBest(D.day, S.goals);
+    Kit.end({ title: "Daily #" + D.n + " done!", big: S.goals + "/10", face: faceURL, gameTitle: TITLE,
+      best: { best: db.best + "/10", isNew: db.isNew, label: "Today's best" },
+      sub: "Ten shots against today's keepers and winds. " + (S.goals >= 8 ? "A giant performance!" : "Same shots for everyone today. Beat your best!"),
+      primary: { label: "Try today's again", fn: () => start({ daily: true }) }, daily: D,
+      shareText: `Daily #${D.n} in ${TITLE}: I scored ${S.goals} out of 10. Beat it:`, shareUrl: Kit.dailyUrl(D.day) });
+    addBackBtn(); return;
+  }
+  let newR = -1, champ = false;
+  if (win){
+    Kit.runEnd(); Kit.count("level", { z: ri + 1 });
+    PR.coins += WIN_COINS[ri]; S.earned += WIN_COINS[ri]; PR.cups[ri] = 1;
+    if (ri + 1 < TEAMS.length && PR.open < ri + 2){ PR.open = ri + 2; newR = ri + 1; PR.sel = newR; }
+    if (ri === TEAMS.length - 1){ champ = true; PR.champ = (PR.champ | 0) + 1; }
+    saveProg();
+  } else Kit.count("over");
+  const b = Kit.best(score, "best_" + tm.id);
+  const quote = "Gulliver: \"" + pick(win ? LINES.win : LINES.lose) + "\"";
+  const sub = (win ? "Won " : "Lost ") + S.gG + "–" + S.gO + " on penalties. " + S.goals + " goals + " + S.saves + " saves. +" + S.earned + " coins. " + (newR >= 0 ? TEAMS[newR].name + " is open! " : "") + quote;
+  const again = () => start({ round: ri });
+  Kit.end({ title: champ ? "Champion of the Four Lands!" : win ? "You beat " + tm.name + "!" : "Knocked out by " + tm.name, big: score, face: faceURL, gameTitle: TITLE,
+    best: { best: b.best, isNew: b.isNew, label: "Best vs " + tm.name }, sub,
+    primary: newR >= 0 ? { label: "Next round: " + TEAMS[newR].name, fn: () => start({ round: newR }) } : { label: "Play again", fn: again },
+    retry: newR >= 0 ? again : undefined,
+    shareText: champ ? `I won the Four Lands cup in ${TITLE}! Can you?` : win ? `Gulliver beat ${tm.name} ${S.gG}–${S.gO} on penalties. Your turn:` : `${tm.name} knocked my giant out ${S.gO}–${S.gG}. Beat them:` });
+  addBackBtn();
+  if (win){ confetti(70); Kit.sfx("win"); } else Kit.sfx("lose");
+}
+function addBackBtn(){
+  const ov = document.querySelector(".k-ov"), row = ov?.querySelector(".k-row"); if (!row) return;
+  const mb = document.createElement("button"); mb.className = "k-btn k-g"; mb.textContent = "Rounds & boots";
+  mb.addEventListener("click", () => { ov.remove(); showIntro(); }); row.prepend(mb);
+}
+
+/* ---------- juice */
+function burst(x, y, n, kind, sp){ for (let i = 0; i < n; i++){ const a = R(0, Math.PI * 2), v = R(.3, 1) * sp; parts.push({ kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (kind === "grass" ? sp * .6 : 0), life: 0, max: R(.4, .8), size: R(2, 4.5) * (unit / 160), rot: R(0, 6), hue: 0 }); } }
+function confetti(n){ for (let i = 0; i < n; i++) parts.push({ kind: "conf", x: R(0, W), y: R(-120, -10), vx: R(-30, 30), vy: R(70, 150), life: 0, max: R(2, 3.2), size: R(3, 6), rot: R(0, 6), hue: pick([0, 45, 120, 200, 280, 330]) }); }
+function addText(t, x, y, col, size){ texts.push({ t, x, y, col, size, life: 0 }); }
+function setBanner(text, sub, col, dur){ S.banner = { text, sub, col, t: 0, dur }; }
+
+/* ---------- update */
+function update(dt){
+  T += dt;
+  shake = Math.max(0, shake - dt * 30); flash = Math.max(0, flash - dt * 1.6);
+  for (const p of parts){ p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.kind === "conf" ? 20 : p.kind === "grass" ? 900 : 120) * dt; p.rot += dt * 5; if (p.kind === "conf") p.vx += Math.sin(p.life * 4 + p.rot) * 30 * dt; }
+  parts = parts.filter(p => p.life < p.max);
+  for (const t of texts){ t.life += dt; t.y -= 40 * dt; } texts = texts.filter(t => t.life < 1.1);
+  if (S && S.wind && Math.random() < dt * Math.abs(S.wind) * 5) streaks.push({ x: S.wind > 0 ? -60 : W + 60, y: R(H * .1, H * .9), v: S.wind * R(140, 220), l: R(30, 80), life: 0 });
+  for (const s of streaks){ s.x += s.v * dt; s.life += dt; } streaks = streaks.filter(s => s.life < 4 && s.x > -100 && s.x < W + 100);
+  if (!S || phase !== "play") return;
+  S.stT += dt; S.cheer = Math.max(0, S.cheer - dt);
+  if (S.banner){ S.banner.t += dt; if (S.banner.t > S.banner.dur) S.banner = null; }
+  if (S.boot) S.boot = Math.min(1, S.boot + dt * 4);
+  if (S.turn === "shoot"){
+    updateKeepers(dt);
+    if (S.st === "fly"){ S.shot.t = Math.min(1, S.stT / S.shot.dur); if (S.shot.t >= 1) resolve(); }
+  } else {
+    const gu = S.gul;
+    if (S.st === "prep"){ S.kicker = Math.min(1, S.stT / S.prepT); if (S.stT >= S.prepT) oppKick(); }
+    else if (S.st === "fly"){ S.shot.t = Math.min(1, S.stT / S.shot.dur); if (S.shot.t >= 1) resolve(); }
+    if (S.st !== "res") solve(gu, S.dive ? S.dive.x : 0, S.dive ? S.dive.y : .3, dt, !!S.dive);
+    else if (S.stT > .5){ gu.ang = approach(gu.ang, 0, dt * 2); gu.lift = approach(gu.lift, 0, dt); }
+  }
+  if (S.fx){
+    const f = S.fx; f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.g * dt; f.r = Math.max(f.r * .4, f.r + f.vr * dt); f.spin += dt * 8;
+    if (f.kind === "goal"){ f.vx *= .9; if (f.t > .22){ f.g = unit * 3; f.vr = 0; } if (f.y > f.floor && f.t > .2){ f.y = f.floor; f.vy = -f.vy * .3; } if (f.bulge) f.bulge.a = Math.max(0, 1 - f.t * 1.4); }
+    if (f.kind !== "goal" && f.t > .5) f.a = Math.max(0, 1 - (f.t - .5) * 2);
+  }
+  if (S.st === "res" && S.stT > 1.5) next();
+}
+
+/* ---------- draw */
+const SKY = [["#86cdf0", "#e8f6ff"], ["#9fd2ea", "#f6ead2"], ["#6f7fd6", "#f2c6e8"], ["#f2b46a", "#fde9c0"]];
+const GRASS = [["#6fb54a", "#5ea33f"], ["#79b752", "#68a647"], ["#6aae5a", "#5b9d4e"], ["#88b24a", "#77a03e"]];
+function rr(x, y, w, h, r){ g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+function drawBG(th){
+  const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, SKY[th][0]); sk.addColorStop(1, SKY[th][1]);
+  g.fillStyle = sk; g.fillRect(0, 0, W, hy + 2);
+  const top = hy - standH;
+  // Far scenery
+  if (th === 0){
+    g.fillStyle = "#9ccf7a"; g.beginPath(); g.moveTo(0, top); for (let x = 0; x <= W; x += 20) g.lineTo(x, top - 26 - Math.sin(x / 90) * 14 - Math.sin(x / 37) * 5); g.lineTo(W, top); g.fill();
+    for (let i = 0; i < 14; i++){ const x = (i * 97 + 30) % (W + 40) - 20, y = top - 16 - Math.sin(x / 90) * 12, s = 7 + (i % 3) * 2; g.fillStyle = "#f2e6cf"; g.fillRect(x, y - s, s * 1.2, s); g.fillStyle = "#c8553a"; g.beginPath(); g.moveTo(x - 2, y - s); g.lineTo(x + s * .6, y - s * 1.8); g.lineTo(x + s * 1.2 + 2, y - s); g.fill(); }
+    g.fillStyle = "#c8553a"; g.fillRect(W * .7, top - 70, 10, 50); g.beginPath(); g.moveTo(W * .7 - 3, top - 70); g.lineTo(W * .7 + 5, top - 86); g.lineTo(W * .7 + 13, top - 70); g.fill();
+  } else if (th === 1){
+    g.fillStyle = "#3f8fbf"; g.fillRect(0, top - 34, W, 34); g.fillStyle = "rgba(255,255,255,.35)"; for (let i = 0; i < 12; i++) g.fillRect((i * 131 + T * 8) % W, top - 30 + (i % 4) * 7, 18, 2);
+    for (let i = 0; i < 3; i++){ const x = ((i * 0.33 + T * .01) % 1) * (W + 80) - 40, y = top - 30; g.fillStyle = "#6b4a2b"; g.fillRect(x - 12, y, 24, 5); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 20); g.lineTo(x + 12, y - 2); g.fill(); }
+  } else if (th === 2){
+    g.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 7; i++){ const x = ((i * 173 + T * 6) % (W + 200)) - 100, y = top * (.25 + (i % 3) * .2); cloud(x, y, 26 + (i % 3) * 10); }
+    g.fillStyle = "rgba(80,70,130,.55)"; const ix = W * .78, iy = top * .38; g.beginPath(); g.ellipse(ix, iy, 60, 12, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(ix - 55, iy); g.lineTo(ix, iy + 40); g.lineTo(ix + 55, iy); g.fill(); g.fillRect(ix - 30, iy - 30, 12, 30); g.fillRect(ix - 8, iy - 44, 14, 44); g.fillRect(ix + 16, iy - 24, 12, 24);
+  } else {
+    for (let i = 0; i < 5; i++){ const x = (i + .5) * W / 5 + Math.sin(i * 3) * 30; g.strokeStyle = "#5f8a3a"; g.lineWidth = 14; g.beginPath(); g.moveTo(x, top); g.quadraticCurveTo(x + 20, top * .5, x - 10, top * .15); g.stroke(); g.fillStyle = i % 2 ? "#f2c23d" : "#e0603a"; for (let p = 0; p < 10; p++){ const a = p / 10 * Math.PI * 2; g.beginPath(); g.ellipse(x - 10 + Math.cos(a) * 26, top * .15 + Math.sin(a) * 26, 16, 8, a, 0, Math.PI * 2); g.fill(); } g.fillStyle = "#6b4423"; g.beginPath(); g.arc(x - 10, top * .15, 18, 0, Math.PI * 2); g.fill(); }
+  }
+  // Stands and the crowd
+  g.fillStyle = th === 2 ? "#8c8fb0" : th === 3 ? "#9a6b3d" : "#a07a4c"; g.fillRect(0, top, W, standH);
+  g.fillStyle = "rgba(0,0,0,.12)"; for (let r = 0; r < 5; r++) g.fillRect(0, top + r * standH / 5, W, 2);
+  const cheer = S ? S.cheer : 0;
+  for (const f of fans){
+    const j = cheer > 0 ? Math.abs(Math.sin(T * 10 + f.ph)) * f.s * .8 : Math.sin(T * 2 + f.ph) * f.s * .06;
+    g.fillStyle = f.col; g.fillRect(f.x - f.s * .45, f.y - f.s * .6 - j, f.s * .9, f.s);
+    g.fillStyle = f.sk; g.beginPath(); g.arc(f.x, f.y - f.s * .85 - j, f.s * .38, 0, Math.PI * 2); g.fill();
+    if (cheer > 0 && f.s > 6){ g.strokeStyle = f.sk; g.lineWidth = Math.max(1, f.s * .15); g.beginPath(); g.moveTo(f.x - f.s * .4, f.y - f.s * .5 - j); g.lineTo(f.x - f.s * .6, f.y - f.s * 1.3 - j); g.moveTo(f.x + f.s * .4, f.y - f.s * .5 - j); g.lineTo(f.x + f.s * .6, f.y - f.s * 1.3 - j); g.stroke(); }
+  }
+  g.fillStyle = "#5a3d22"; g.fillRect(0, hy - 6, W, 6);
+  // Pitch with mown stripes in perspective
+  const gr = GRASS[th]; let y = hy, hgt = 10;
+  for (let i = 0; y < H; i++){ g.fillStyle = gr[i % 2]; g.fillRect(0, y, W, hgt + 1); y += hgt; hgt *= 1.32; }
+  // Lines: goal line, six-yard box, penalty spot
+  g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = Math.max(2, unit * .015);
+  g.beginPath(); g.moveTo(0, gy); g.lineTo(W, gy);
+  const yb = gy + (by - gy) * .32;
+  g.moveTo(gx - unit * 1.45, gy); g.lineTo(gx - unit * 1.7, yb); g.lineTo(gx + unit * 1.7, yb); g.lineTo(gx + unit * 1.45, gy);
+  const yp = gy + (by - gy) * 1.25; g.moveTo(gx - unit * 3, gy); g.lineTo(gx - unit * 3.8, yp); g.moveTo(gx + unit * 3, gy); g.lineTo(gx + unit * 3.8, yp);
+  g.stroke();
+  g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.ellipse(W / 2, by + r0 * .75, r0 * .55, r0 * .2, 0, 0, Math.PI * 2); g.fill();
+}
+function cloud(x, y, s){ g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.arc(x + s, y + s * .2, s * .8, 0, Math.PI * 2); g.arc(x - s, y + s * .25, s * .7, 0, Math.PI * 2); g.fill(); }
+
+// The goal: back net, side nets, then (drawn later) the posts in front.
+function drawNet(off, bulge){
+  const [lx, ly] = proj(-1 + off.x, off.y), [rx] = proj(1 + off.x, off.y), ty = ly - gh;
+  const bx0 = lx + unit * .1, bx1 = rx - unit * .1, bty = ty - unit * .06, bby = ly - unit * .07;
+  if (off.y){ // the floating island under Laputa's goal
+    g.fillStyle = "#8a7a6a"; g.beginPath(); g.moveTo(lx - unit * .2, ly + 4); g.lineTo(rx + unit * .2, ly + 4); g.lineTo(gx + off.x * unit + unit * .3, ly + unit * .3); g.lineTo(gx + off.x * unit - unit * .4, ly + unit * .26); g.closePath(); g.fill();
+    g.fillStyle = "#6aae5a"; g.fillRect(lx - unit * .2, ly, rx - lx + unit * .4, 6);
+    g.fillStyle = "rgba(255,255,255,.8)"; cloud(lx - unit * .1, ly + unit * .25, unit * .1); cloud(rx + unit * .05, ly + unit * .22, unit * .09);
+  }
+  g.fillStyle = "rgba(240,240,240,.1)"; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx, ty); g.lineTo(rx, ty); g.lineTo(rx, ly); g.lineTo(bx1, bby); g.lineTo(bx1, bty); g.lineTo(bx0, bty); g.lineTo(bx0, bby); g.closePath(); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 1;
+  const bp = (x, y) => { if (!bulge || bulge.a <= 0) return [x, y]; const d = Math.hypot(x - bulge.x, y - bulge.y), k = Math.exp(-d * d / (unit * unit * .05)) * bulge.a; return [x + (x - bulge.x) * k * .3, y - k * unit * .08]; };
+  const N = 16, M = 7; g.beginPath();
+  for (let i = 0; i <= N; i++){ const x = lerp(bx0, bx1, i / N); for (let j = 0; j <= M; j++){ const p = bp(x, lerp(bty, bby, j / M)); j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } }
+  for (let j = 0; j <= M; j++){ const y = lerp(bty, bby, j / M); for (let i = 0; i <= N; i++){ const p = bp(lerp(bx0, bx1, i / N), y); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } }
+  for (let j = 0; j <= 4; j++){ const t = j / 4; g.moveTo(lerp(lx, bx0, t), lerp(ty, bty, t)); g.lineTo(lerp(lx, bx0, t), lerp(ly, bby, t)); g.moveTo(lerp(rx, bx1, t), lerp(ty, bty, t)); g.lineTo(lerp(rx, bx1, t), lerp(ly, bby, t)); }
+  for (let i = 0; i <= 8; i++){ const x = lerp(lx, rx, i / 8), x2 = lerp(bx0, bx1, i / 8); g.moveTo(x, ty); g.lineTo(x2, bty); }
+  g.stroke();
+}
+function drawPosts(off){
+  const [lx, ly] = proj(-1 + off.x, off.y), [rx] = proj(1 + off.x, off.y), ty = ly - gh, pw = Math.max(4, unit * .035);
+  g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(lx + 3, ly - 2, rx - lx, 4);
+  g.fillStyle = "#fbf8f0"; g.fillRect(lx - pw, ty - pw, pw, ly - ty + pw); g.fillRect(rx, ty - pw, pw, ly - ty + pw); g.fillRect(lx - pw, ty - pw, rx - lx + pw * 2, pw);
+  g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(lx - pw * .35, ty, pw * .35, ly - ty); g.fillRect(rx + pw * .65, ty, pw * .35, ly - ty);
+}
+// A little Lilliputian: feet at (sx, sy), hp px tall to the raised hands, leaning by ang.
+function drawMan(sx, sy, hp, ang, col, col2, up, face){
+  g.save(); g.translate(sx, sy); g.rotate(ang); const u = hp;
+  g.lineCap = "round"; g.strokeStyle = "#3a2a1c"; g.lineWidth = Math.max(1.5, u * .085);
+  g.beginPath(); g.moveTo(-u * .08, 0); g.lineTo(-u * .06, -u * .3); g.moveTo(u * .08, 0); g.lineTo(u * .06, -u * .3); g.stroke();
+  g.fillStyle = col2; rr(-u * .13, -u * .42, u * .26, u * .14, u * .04); g.fill();
+  g.fillStyle = col; rr(-u * .15, -u * .72, u * .3, u * .34, u * .08); g.fill();
+  g.strokeStyle = col; g.lineWidth = Math.max(1.5, u * .08);
+  const hx = up ? u * .17 : u * .32, hyy = up ? -u * .95 : -u * .52;
+  g.beginPath(); g.moveTo(-u * .12, -u * .66); g.lineTo(-hx, hyy); g.moveTo(u * .12, -u * .66); g.lineTo(hx, hyy); g.stroke();
+  g.fillStyle = "#f3d36b"; g.beginPath(); g.arc(-hx, hyy, u * .06, 0, Math.PI * 2); g.arc(hx, hyy, u * .06, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#f1c9a0"; g.beginPath(); g.arc(0, -u * .82, u * .11, 0, Math.PI * 2); g.fill();
+  g.fillStyle = col2; g.beginPath(); g.arc(0, -u * .85, u * .11, Math.PI, 0); g.fill();
+  if (face){ g.fillStyle = "#2a1a10"; g.fillRect(-u * .045, -u * .82, u * .025, u * .025); g.fillRect(u * .02, -u * .82, u * .025, u * .025); }
+  g.restore();
+}
+// Gulliver in goal: blue coat, white stockings, and his own face from the portrait.
+function drawGulliver(sx, sy, hp, ang, up){
+  g.save(); g.translate(sx, sy); g.rotate(ang); const u = hp;
+  g.lineCap = "round";
+  g.strokeStyle = "#f4f1ea"; g.lineWidth = u * .09; g.beginPath(); g.moveTo(-u * .08, -u * .02); g.lineTo(-u * .07, -u * .28); g.moveTo(u * .08, -u * .02); g.lineTo(u * .07, -u * .28); g.stroke();
+  g.fillStyle = "#2a1a10"; g.beginPath(); g.ellipse(-u * .1, 0, u * .07, u * .03, 0, 0, Math.PI * 2); g.ellipse(u * .1, 0, u * .07, u * .03, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#6b5a2e"; rr(-u * .14, -u * .42, u * .28, u * .16, u * .05); g.fill();
+  g.fillStyle = "#2c4f86"; g.beginPath(); g.moveTo(-u * .17, -u * .72); g.lineTo(u * .17, -u * .72); g.lineTo(u * .21, -u * .3); g.lineTo(-u * .21, -u * .3); g.closePath(); g.fill();
+  g.fillStyle = "#6b5a2e"; g.fillRect(-u * .06, -u * .72, u * .12, u * .36);
+  g.fillStyle = "#f2b33d"; for (let i = 0; i < 4; i++){ g.beginPath(); g.arc(0, -u * (.66 - i * .08), u * .014, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = "#2c4f86"; g.lineWidth = u * .085;
+  const hx = up ? u * .2 : u * .34, hyy = up ? -u * .97 : -u * .55;
+  g.beginPath(); g.moveTo(-u * .14, -u * .68); g.lineTo(-hx, hyy); g.moveTo(u * .14, -u * .68); g.lineTo(hx, hyy); g.stroke();
+  g.fillStyle = "#c98a3a"; g.beginPath(); g.arc(-hx, hyy, u * .065, 0, Math.PI * 2); g.arc(hx, hyy, u * .065, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-u * .06, -u * .72); g.lineTo(u * .06, -u * .72); g.lineTo(0, -u * .62); g.fill();
+  const hr = u * .15, hcY = -u * .84;
+  g.fillStyle = "#6b4423"; g.beginPath(); g.arc(0, hcY + hr * .2, hr * 1.18, 0, Math.PI * 2); g.fill();
+  g.save(); g.beginPath(); g.arc(0, hcY, hr, 0, Math.PI * 2); g.clip();
+  if (faceCv) g.drawImage(faceCv, -hr, -hr + hcY, hr * 2, hr * 2); else { g.fillStyle = "#f1c9a0"; g.fillRect(-hr, hcY - hr, hr * 2, hr * 2); }
+  g.restore();
+  g.strokeStyle = "#f2b33d"; g.lineWidth = Math.max(1.5, u * .018); g.beginPath(); g.arc(0, hcY, hr, 0, Math.PI * 2); g.stroke();
+  g.restore();
+}
+// A giant buckled shoe (Gulliver's, or a Brobdingnagian's) at the ball.
+function drawBoot(x, y, s, rot, stock, breech, shoe){
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.fillStyle = stock; g.beginPath(); g.moveTo(s * .42, -s * .34); g.lineTo(s * .9, -s * .44); g.quadraticCurveTo(s * 1.35, s * .7, s * 1.5, s * 2.6); g.lineTo(s * .6, s * 2.6); g.quadraticCurveTo(s * .45, s * 1.0, s * .42, -s * .34); g.closePath(); g.fill();
+  g.strokeStyle = "rgba(0,0,0,.1)"; g.lineWidth = s * .03; g.beginPath(); g.moveTo(s * .7, -s * .2); g.quadraticCurveTo(s * .95, s * .9, s * 1.05, s * 2.4); g.stroke();
+  g.fillStyle = breech; g.beginPath(); g.moveTo(s * .7, s * 1.5); g.lineTo(s * 1.32, s * 1.4); g.lineTo(s * 1.7, s * 3); g.lineTo(s * .7, s * 3); g.closePath(); g.fill();
+  g.fillStyle = shoe; g.beginPath(); g.moveTo(-s * .06, s * .02); g.quadraticCurveTo(-s * .16, -s * .24, s * .16, -s * .28); g.lineTo(s * .5, -s * .36); g.lineTo(s * .88, -s * .44); g.lineTo(s * .92, s * .04); g.lineTo(s * .7, s * .06); g.closePath(); g.fill();
+  g.fillStyle = "rgba(0,0,0,.4)"; g.fillRect(-s * .06, s * .02, s * .76, s * .07); g.fillRect(s * .66, s * .02, s * .26, s * .16);
+  g.fillStyle = "rgba(255,255,255,.2)"; g.beginPath(); g.ellipse(s * .1, -s * .18, s * .14, s * .05, -.3, 0, Math.PI * 2); g.fill();
+  g.fillStyle = shoe; g.beginPath(); g.moveTo(s * .42, -s * .34); g.lineTo(s * .52, -s * .56); g.lineTo(s * .7, -s * .5); g.lineTo(s * .66, -s * .38); g.fill();
+  g.strokeStyle = "#f2b33d"; g.lineWidth = Math.max(2, s * .05); g.strokeRect(s * .38, -s * .46, s * .2, s * .14);
+  g.restore();
+}
+function drawBall(x, y, r, spin, a = 1){
+  g.save(); g.globalAlpha = a; g.translate(x, y);
+  g.fillStyle = "#fbfaf6"; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+  g.save(); g.clip(); g.fillStyle = "#2b2b33";
+  for (let i = 0; i < 5; i++){ const a2 = spin + i * 1.2566, d = r * (.55 + .1 * Math.sin(spin * .7 + i)); pent(Math.cos(a2) * d, Math.sin(a2) * d * .9, r * .28); }
+  pent(Math.cos(spin * .5) * r * .12, Math.sin(spin * .5) * r * .1, r * .3);
+  const sh = g.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r * 1.1); sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(60,50,40,.35)"); g.fillStyle = sh; g.fillRect(-r, -r, r * 2, r * 2);
+  g.restore(); g.restore();
+}
+function pent(x, y, r){ g.beginPath(); for (let i = 0; i < 5; i++){ const a = -Math.PI / 2 + i * 1.2566; g[i ? "lineTo" : "moveTo"](x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); }
+
+function drawKeepers(off){
+  const tm = teamNow(), up = S.st === "fly" || S.st === "res";
+  for (const k of S.keepers){
+    const [sx, sy] = proj(k.x + off.x, k.lift + off.y), hp = k.h * unit;
+    g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.ellipse(proj(k.x + off.x, off.y)[0], proj(0, off.y)[1], k.w * unit * 1.4, k.w * unit * .4, 0, 0, Math.PI * 2); g.fill();
+    drawMan(sx, sy, hp, k.ang, tm.col, tm.col2, up || k.grp, hp > 40);
+  }
+}
+function drawScore(){
+  const pw = Math.min(W - 24, 380), x0 = (W - pw) / 2, y0 = 52, ph = 54;
+  g.fillStyle = "rgba(24,18,10,.72)"; rr(x0, y0, pw, ph, 16); g.fill();
+  const tm = teamNow();
+  g.textBaseline = "middle"; g.font = "800 13px system-ui,sans-serif";
+  if (S.daily){
+    g.textAlign = "left"; g.fillStyle = "#f2b33d"; g.fillText("DAILY #" + D.n, x0 + 14, y0 + 17);
+    g.textAlign = "right"; g.fillStyle = "#f6efe2"; g.fillText("Goals " + S.goals + "/10", x0 + pw - 14, y0 + 17);
+    const n = 10, sp = Math.min(22, (pw - 40) / n);
+    for (let i = 0; i < n; i++) dot(W / 2 + (i - (n - 1) / 2) * sp, y0 + 38, S.shotsG[i], i === S.shotsG.length);
+  } else {
+    g.textAlign = "left"; g.fillStyle = "#f2b33d"; g.fillText("GULLIVER", x0 + 14, y0 + 16);
+    g.textAlign = "right"; g.fillStyle = tm.col2 === "#ffffff" ? "#9fc4ff" : tm.col2; g.fillText(tm.name.toUpperCase(), x0 + pw - 14, y0 + 16);
+    g.textAlign = "center"; g.fillStyle = "#f6efe2"; g.font = "900 22px ui-serif,Georgia,serif"; g.fillText(S.gG + " – " + S.gO, W / 2, y0 + 19);
+    const n = Math.max(5, S.shotsG.length, S.shotsO.length), st = Math.max(0, n - 5), sp = Math.min(16, (pw / 2 - 30) / 5);
+    for (let i = 0; i < 5; i++){ dot(x0 + 22 + i * sp, y0 + 38, S.shotsG[st + i], S.turn === "shoot" && S.shotsG.length === st + i); dot(x0 + pw - 22 - (4 - i) * sp, y0 + 38, S.shotsO[st + i], S.turn === "keep" && S.shotsO.length === st + i); }
+    if (st > 0){ g.font = "800 10px system-ui,sans-serif"; g.fillStyle = "#ff9d7a"; g.fillText("SUDDEN DEATH", W / 2, y0 + 39); }
+    else { g.font = "800 12px system-ui,sans-serif"; g.fillStyle = "#ffe39a"; g.fillText("● " + PR.coins, W / 2, y0 + 40); }
+  }
+  // Role tag and wind
+  const tag = S.turn === "shoot" ? "YOUR KICK" : "YOU'RE IN GOAL";
+  g.font = "800 12px system-ui,sans-serif"; g.textAlign = "center";
+  let t2 = tag + (S.wind ? "   ·   WIND " + (S.wind > 0 ? "→" : "←").repeat(Math.abs(S.wind)) : "");
+  const tw = g.measureText(t2).width + 22;
+  g.fillStyle = S.turn === "shoot" ? "rgba(242,179,61,.92)" : "rgba(120,200,255,.92)"; rr(W / 2 - tw / 2, y0 + ph + 6, tw, 22, 11); g.fill();
+  g.fillStyle = "#1b1408"; g.fillText(t2, W / 2, y0 + ph + 17.5);
+}
+function dot(x, y, v, cur){
+  g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2);
+  if (v === true){ g.fillStyle = "#7dffa8"; g.fill(); } else if (v === false){ g.fillStyle = "#ff6b5b"; g.fill(); }
+  else { g.strokeStyle = cur ? "#ffe27a" : "rgba(246,239,226,.45)"; g.lineWidth = cur ? 2.5 : 1.5; g.stroke(); }
+}
+
+function draw(){
+  const th = S ? teamNow().theme : 0;
+  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  g.save();
+  if (shake > 0) g.translate(R(-1, 1) * shake * .6, R(-1, 1) * shake * .6);
+  drawBG(th);
+  if (S){
+    const off = goalOff(T), keep = S.turn === "keep";
+    drawNet(off, S.fx && S.fx.bulge);
+    if (keep){
+      const gu = S.gul, [sx, sy] = proj(gu.x, gu.lift);
+      g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(proj(gu.x, 0)[0], gy, unit * .16, unit * .04, 0, 0, Math.PI * 2); g.fill();
+      if (S.dive && S.st !== "res"){ const [dx, dy] = proj(S.dive.x, S.dive.y); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(dx, dy, unit * .09, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
+      drawGulliver(sx, sy, gu.h * unit * 1.02, gu.ang, !!S.dive || S.st === "fly");
+    } else drawKeepers(off);
+    if (S.fx && S.fx.kind === "goal") drawBall(S.fx.x, S.fx.y, S.fx.r, S.fx.spin);
+    drawPosts(off);
+    // The ball in flight, its shadow, and the shooter
+    const fl = (S.st === "fly" || (S.st === "res" && !S.fx)) && S.shot;
+    if (keep) drawKicker();
+    if (fl){
+      const b = ballAt(S.shot, S.shot.t);
+      g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(b.sx, b.sy, b.r, b.r * .35, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = b.r * .8; g.lineCap = "round"; const bp = ballAt(S.shot, Math.max(0, S.shot.t - .08)); g.beginPath(); g.moveTo(bp.x, bp.y); g.lineTo(b.x, b.y); g.stroke();
+      drawBall(b.x, b.y, b.r, S.shot.t * 14);
+    } else if (S.st === "aim" || S.st === "prep"){
+      g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(W / 2, by + r0 * .75, r0, r0 * .32, 0, 0, Math.PI * 2); g.fill();
+      drawBall(W / 2, by, r0, 0);
+    }
+    if (S.fx && S.fx.kind !== "goal") drawBall(S.fx.x, S.fx.y, S.fx.r, S.fx.spin, S.fx.a);
+    if (!keep){
+      const sw = S.boot ? Math.sin(Math.min(1, S.boot) * Math.PI) : 0;
+      drawBoot(W / 2 + r0 * (1.25 - sw * .9), by + r0 * (.55 - sw * .6), r0 * 2.6, -.55 - sw * .5, "#f4f1ea", "#6b5a2e", "#4a2e1a");
+      drawAimAids();
+    }
+  }
+  // particles
+  for (const p of parts){
+    const a = 1 - p.life / p.max;
+    if (p.kind === "conf"){ g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = `hsla(${p.hue},85%,60%,${Math.min(1, a * 2)})`; g.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); g.restore(); }
+    else if (p.kind === "star"){ g.fillStyle = `rgba(255,236,150,${a})`; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillRect(-p.size, -p.size * .3, p.size * 2, p.size * .6); g.fillRect(-p.size * .3, -p.size, p.size * .6, p.size * 2); g.restore(); }
+    else { g.fillStyle = `rgba(70,130,40,${a})`; g.fillRect(p.x, p.y, p.size * .6, p.size * 1.4); }
+  }
+  g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 2; g.lineCap = "round";
+  for (const s of streaks){ g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - Math.sign(s.v) * s.l, s.y); g.stroke(); }
+  g.restore();
+  if (flash > 0){ g.fillStyle = `rgba(${flashCol},${flash * .5})`; g.fillRect(0, 0, W, H); }
+  if (S && phase !== "intro"){
+    drawScore();
+    for (const t of texts){ g.globalAlpha = Math.max(0, 1 - t.life / 1.1); g.font = `900 ${t.size}px system-ui,sans-serif`; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.5)"; g.strokeText(t.t, t.x, t.y); g.fillStyle = t.col; g.fillText(t.t, t.x, t.y); g.globalAlpha = 1; }
+    const bn = S.banner;
+    if (bn){
+      const k = Math.min(1, bn.t / .18), sc = k < 1 ? .6 + .5 * k : 1 + Math.max(0, .1 - (bn.t - .18) * .4), a = Math.min(1, (bn.dur - bn.t) / .25);
+      const size = Math.min(60, W * .13) * (bn.text.length > 12 ? .72 : 1), yb = gy + (by - gy) * .42;
+      g.save(); g.globalAlpha = Math.max(0, a); g.translate(W / 2, yb); g.scale(sc, sc); g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = `900 ${size}px ui-serif,Georgia,serif`; g.lineWidth = 7; g.strokeStyle = "rgba(30,18,8,.8)"; g.strokeText(bn.text, 0, 0); g.fillStyle = bn.col; g.fillText(bn.text, 0, 0);
+      if (bn.sub){ g.font = "800 16px system-ui,sans-serif"; g.lineWidth = 4; g.strokeText(bn.sub, 0, size * .72); g.fillStyle = "#f6efe2"; g.fillText(bn.sub, 0, size * .72); }
+      g.restore();
+    }
+  }
+}
+function drawKicker(){
+  const tm = teamNow(), k = S.st === "prep" ? S.kicker : 1, kickSw = S.st === "fly" ? Math.max(0, 1 - S.stT * 3) : 0;
+  if (tm.giant){
+    const sw = S.st === "prep" ? Math.max(0, (k - .7) / .3) : kickSw;
+    drawBoot(W / 2 + r0 * (1.6 - sw * 1.2) + (1 - k) * unit * .8, by + r0 * (.7 - sw * .8) + (1 - k) * unit * .3, r0 * 4.2, -.55 - sw * .4, "#d8c9a8", "#2f8a4a", "#3d2a18");
+    return;
+  }
+  const x = lerp(W / 2 - unit * 1.1, W / 2 - r0 * 1.6, k), y = lerp(by + unit * .45, by + r0 * .8, k), hp = r0 * 4.4;
+  const run = S.st === "prep" ? Math.sin(T * 16) * .12 : 0;
+  g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(x, y, hp * .2, hp * .05, 0, 0, Math.PI * 2); g.fill();
+  drawMan(x, y, hp, .12 + run - kickSw * .25, tm.col, tm.col2, false, false);
+}
+function drawAimAids(){
+  if (S.st !== "aim") return;
+  // live swipe trail and power gauge
+  if (ptr && ptr.pts.length > 1){
+    g.strokeStyle = "rgba(255,240,200,.7)"; g.lineWidth = 6; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); ptr.pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke();
+    const a = ptr.pts[0], b = ptr.pts[ptr.pts.length - 1], len = Math.hypot(b.x - a.x, b.y - a.y), p = clamp(len / Math.max(30, b.t - a.t) / (Math.min(H, 900) / 812) / 1.7, 0, 1.8);
+    const gx2 = W / 2 - r0 * 2.6, gy2 = by - r0 * 2.6, gh2 = r0 * 4;
+    g.fillStyle = "rgba(0,0,0,.45)"; rr(gx2 - 6, gy2 - 2, 12, gh2 + 4, 6); g.fill();
+    const lim = (1.17 + .1 * (PR.boots.p | 0)) / 1.8;
+    g.fillStyle = "rgba(255,90,70,.5)"; g.fillRect(gx2 - 4, gy2, 8, gh2 * (1 - lim));
+    const f = p / 1.8; g.fillStyle = f > lim ? "#ff6b5b" : f > .25 ? "#7dffa8" : "#ffe27a"; g.fillRect(gx2 - 4, gy2 + gh2 * (1 - f), 8, gh2 * f);
+  }
+  if (aimK.on){ const [ax, ay] = proj(aimK.x + goalOff(T).x, aimK.y + goalOff(T).y); g.strokeStyle = "#ffe27a"; g.lineWidth = 3; g.beginPath(); g.arc(ax, ay, unit * .08, 0, Math.PI * 2); g.moveTo(ax - unit * .13, ay); g.lineTo(ax + unit * .13, ay); g.moveTo(ax, ay - unit * .13); g.lineTo(ax, ay + unit * .13); g.stroke(); }
+  // first time: a finger shows the swipe
+  if (!PR.taught && !ptr){
+    const x0 = W / 2, y0 = by + r0 * .2, x1 = W / 2 + unit * .35, y1 = gy + (by - gy) * .35;
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 3; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.moveTo(x1 + 9, y1 - 14); g.lineTo(x1 - 10, y1 - 2); g.lineTo(x1 + 6, y1 + 8); g.fill();
+    const c = (T % 1.6) / 1.1; if (c <= 1){ const e = 1 - (1 - c) * (1 - c), x = lerp(x0, x1, e), y = lerp(y0, y1, e);
+      g.globalAlpha = 1 - Math.max(0, c - .75) / .25; g.fillStyle = "rgba(255,248,230,.85)"; g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill(); g.strokeStyle = "rgba(242,179,61,.9)"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 19, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+  }
+}
+
+/* ---------- input */
+const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
+cv.addEventListener("pointerdown", e => {
+  if (phase !== "play" || !S) return;
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  const p = pos(e);
+  if (S.turn === "keep"){ setDive(p.x, p.y); ptr = { pts: [p], keep: true }; return; }
+  if (S.st === "aim") ptr = { pts: [p] };
+});
+cv.addEventListener("pointermove", e => {
+  if (!ptr || phase !== "play") return;
+  const p = pos(e);
+  if (ptr.keep){ setDive(p.x, p.y); return; }
+  ptr.pts.push(p); if (ptr.pts.length > 80) ptr.pts.splice(1, 1);
+});
+const endPtr = e => {
+  if (!ptr) return; const p = ptr; ptr = null;
+  if (p.keep || phase !== "play" || S.turn !== "shoot" || S.st !== "aim") return;
+  if (e && e.type === "pointerup"){ const q = pos(e); const last = p.pts[p.pts.length - 1]; if (Math.hypot(q.x - last.x, q.y - last.y) > 1) p.pts.push(q); }
+  swipeShot(p.pts);
+};
+cv.addEventListener("pointerup", endPtr);
+cv.addEventListener("pointercancel", () => { ptr = null; });
+addEventListener("keydown", e => {
+  if (phase !== "play" || !S || document.querySelector(".k-sheet,.k-ov")) return;
+  const k = e.key;
+  if (S.turn === "shoot" && S.st === "aim"){
+    if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown"){
+      e.preventDefault(); if (!aimK.on){ aimK.on = true; aimK.x = 0; aimK.y = .35; }
+      if (k === "ArrowLeft") aimK.x = clamp(aimK.x - .2, -1.2, 1.2); if (k === "ArrowRight") aimK.x = clamp(aimK.x + .2, -1.2, 1.2);
+      if (k === "ArrowUp") aimK.y = clamp(aimK.y + .12, 0, GH + .15); if (k === "ArrowDown") aimK.y = clamp(aimK.y - .12, 0, GH + .15);
+      Kit.sfx("tap", 1 + aimK.y * .3);
+    } else if (k === " " || k === "Enter"){ e.preventDefault(); const o = goalOff(T); if (!aimK.on){ aimK.on = true; aimK.x = 0; aimK.y = .35; return; } kick(aimK.x + o.x, aimK.y + o.y, .7, 0, true); }
+  } else if (S.turn === "keep" && (S.st === "prep" || S.st === "fly")){
+    const d = S.dive || { x: 0, y: .25 };
+    let nx = null;
+    if (k === "ArrowLeft") nx = { x: -.8, y: d.y }; else if (k === "ArrowRight") nx = { x: .8, y: d.y };
+    else if (k === "ArrowUp") nx = { x: d.x, y: .6 }; else if (k === "ArrowDown") nx = { x: d.x, y: .1 }; else if (k === " " || k === "Enter") nx = { x: 0, y: .45 };
+    if (nx){ e.preventDefault(); const [sx, sy] = proj(nx.x, nx.y); setDive(sx, sy); }
+  }
+});
+addEventListener("contextmenu", e => e.preventDefault());
+
+/* ---------- intro: rounds, daily, boots */
+const mapsEl = $("maps"), goEl = $("go"), dailyEl = $("daily"), bstEl = $("bst"), shopB = $("shopB");
+function renderIntro(){
+  if (URL_D.on){
+    mapsEl.hidden = true; goEl.textContent = "Play Daily #" + URL_D.n; dailyEl.hidden = true; shopB.hidden = true;
+    const db = Kit.dailyBest(TODAY.day).best;
+    $("startLine").textContent = "Ten shots against today's keepers and winds. Same for everyone. Swipe to shoot!";
+    bstEl.textContent = db ? "Today's best: " + db + "/10" : "Score: goals out of 10";
+    return;
+  }
+  mapsEl.innerHTML = TEAMS.map((t, i) => { const open = i < PR.open;
+    return `<button data-m="${i}" aria-pressed="${i === PR.sel}" class="${open ? "" : "lk"}">${t.name}<small>${open ? (PR.cups[i] ? "★ Beaten" : ["Round 1", "Semi-final", "Round 3", "The Final"][i]) : "Beat " + TEAMS[i - 1].name}</small></button>`; }).join("");
+  goEl.textContent = "Play vs " + TEAMS[PR.sel].name;
+  const db = Kit.dailyBest(TODAY.day).best;
+  dailyEl.hidden = false; dailyEl.textContent = "Daily #" + TODAY.n + (db ? " · best " + db + "/10" : "");
+  shopB.hidden = false; shopB.textContent = "Boots · ● " + PR.coins;
+  const b = Kit.get("best_" + TEAMS[PR.sel].id, 0);
+  bstEl.textContent = (PR.champ ? "★ Champion ×" + PR.champ + " · " : "") + (b ? "Best vs " + TEAMS[PR.sel].name + ": " + b : "Score = goals + saves");
+}
+mapsEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-m]"); if (!b) return; const i = +b.dataset.m;
+  if (i >= PR.open){ Kit.sfx("bad", 1.3); b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); return; }
+  PR.sel = i; saveProg(); Kit.sfx("tap"); renderIntro();
+});
+goEl.addEventListener("click", () => start({ round: PR.sel, daily: URL_D.on }));
+dailyEl.addEventListener("click", () => start({ daily: true }));
+shopB.addEventListener("click", () => openShop());
+function openShop(){
+  $("shopIn").innerHTML = `<h3>Gulliver's Boots: ● ${PR.coins}</h3><p>Earn coins for goals, saves and wins. Each pair of boots has three levels.</p>` +
+    BOOTS.map(it => { const lv = PR.boots[it.k] | 0, maxed = lv >= 3, cost = BOOT_COST[lv], can = !maxed && PR.coins >= cost;
+      return `<div class="it"><div><b>${it.name} (${lv}/3)</b><span>${it.line}</span></div><button data-k="${it.k}" ${can ? "" : "disabled"}>${maxed ? "Maxed" : "● " + cost}</button></div>`; }).join("") +
+    `<button class="cl" data-x>Done</button>`;
+  shopEl.hidden = false;
+}
+shopEl.addEventListener("click", e => {
+  if (e.target === shopEl || e.target.closest("[data-x]")){ shopEl.hidden = true; renderIntro(); return; }
+  const b = e.target.closest("[data-k]"); if (!b || b.disabled) return;
+  const k = b.dataset.k, lv = PR.boots[k] | 0;
+  if (lv < 3 && PR.coins >= BOOT_COST[lv]){ PR.coins -= BOOT_COST[lv]; PR.boots[k] = lv + 1; saveProg(); Kit.sfx("perfect"); Kit.buzz(20); openShop(); }
+});
+for (const evn of ["pointerdown", "keydown"]) shopEl.addEventListener(evn, e => e.stopPropagation());
+function showIntro(){ phase = "intro"; S = null; setHint(""); layout(); renderIntro(); startEl.hidden = false; hud.set("Giant Penalties"); try { goEl.focus({ preventScroll: true }); } catch {} }
+
+/* ---------- loop */
+let lastTs = 0;
+function frame(ts){
+  const dt = Math.min(.05, lastTs ? (ts - lastTs) / 1000 : 0); lastTs = ts;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+addEventListener("resize", () => layout());
+renderIntro(); layout();
+requestAnimationFrame(frame);
+try { goEl.focus({ preventScroll: true }); } catch {}
+
+/* ---------- live state for reviewers and tests */
+window.__game = {
+  get phase(){ return phase; }, get score(){ return S ? (S.daily ? S.goals : S.goals + S.saves) : 0; }, get level(){ return S ? S.round + 1 : PR.sel + 1; },
+  get team(){ return S ? teamNow().id : null; }, get turn(){ return S ? S.turn : null; }, get step(){ return S ? S.st : null; },
+  get goals(){ return S ? S.gG : 0; }, get against(){ return S ? S.gO : 0; }, get saves(){ return S ? S.saves : 0; },
+  get kicks(){ return S ? { gulliver: S.shotsG.slice(), them: S.shotsO.slice() } : null; }, get result(){ return S ? S.result : null; },
+  get wind(){ return S ? S.wind : 0; }, get coins(){ return PR.coins; }, get boots(){ return Object.assign({}, PR.boots); }, get open(){ return PR.open; },
+  get daily(){ return S && S.daily ? { day: D.day, n: D.n, seed: D.seed } : null; }, get state(){ return S; },
+  start: (round = 0, daily = false) => start({ round, daily, any: true }),
+  shoot: (x = 0, y = .4, power = .8, bend = 0) => kick(x, y, power, bend, false),
+  dive: (x = 0, y = .3) => { const [sx, sy] = proj(x, y); setDive(sx, sy); return !!S?.dive; },
+  tick(seconds = 1){ const n = Math.round(seconds * 60); for (let i = 0; i < n; i++) update(1 / 60); draw(); return this.score; }
+};
+})();
+</script>
+</body>
+</html>

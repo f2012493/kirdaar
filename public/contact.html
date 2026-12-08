@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirdaar · Contact</title>
+<meta name="description" content="How to reach Kirdaar.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#070708;--s1:#0F0F12;--line:#26262E;--fg:#F4F1EA;--mut:#9C9AA5;--acc:#FFB21A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.6;margin:0}
+a{color:var(--acc)}
+main{max-width:720px;margin:0 auto;padding:40px max(18px,env(safe-area-inset-left,0px)) 64px}
+h1{font-family:Archivo,"Arial Narrow",Impact,system-ui,sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(30px,6vw,44px);line-height:1;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:18px;margin:32px 0 6px}
+.ver{font:500 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 24px}
+.box{border:1px solid var(--line);background:var(--s1);border-radius:14px;padding:14px 18px;margin:20px 0}
+.box ul{margin:6px 0;padding-left:20px}
+p,li{color:var(--fg)}
+.mut{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">Kirdaar</a></p>
+  <h1>Contact</h1>
+  <p class="ver">Updated 2026-12-04</p>
+
+  <div class="box" id="who">
+    <p style="margin:0"><strong id="cName">Kirdaar</strong></p>
+    <p style="margin:6px 0 0">Email: <a id="cEmail" href="#">loading…</a></p>
+    <p style="margin:6px 0 0" id="cPhoneRow">Phone: <span id="cPhone">loading…</span></p>
+    <p style="margin:6px 0 0" id="cAddrRow">Address: <span id="cAddr">loading…</span></p>
+  </div>
+  <p>Write to us about your account, a payment, an invoice, a refund or a contest entry. Include your top-up reference or payment id if it's about money. We reply within 2 working days.</p>
+  <p class="mut">To report misuse of a character or a reel, use <a href="/#misuse">Report misuse</a>.</p>
+
+  <p class="mut" style="margin-top:40px"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds and cancellations</a> · <a href="/delivery">Delivery</a> · <a href="/contact">Contact</a></p>
+</main>
+<script>
+fetch("/api/business/contact").then(r => r.ok ? r.json() : null).then(c => {
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  if(!c){ set("cEmail", "being added"); document.getElementById("cPhoneRow").hidden = true; document.getElementById("cAddrRow").hidden = true; return; }
+  set("cName", c.legalName);
+  const e = document.getElementById("cEmail"); e.textContent = c.email; e.href = "mailto:" + c.email;
+  if(c.phone) set("cPhone", c.phone); else document.getElementById("cPhoneRow").hidden = true;
+  if(c.address) set("cAddr", c.address); else document.getElementById("cAddrRow").hidden = true;
+}).catch(() => {});
+</script>
+</body>
+</html>
