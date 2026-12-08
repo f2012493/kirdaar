@@ -17,8 +17,7 @@ jobs:
       - name: Python tests
         run: python3 -m unittest discover -s tests -v
       - name: Studio tests
-        working-directory: studio
-        run: npm ci --no-audit --no-fund && npm test
+        run: sh scripts/assemble-studio.sh && cd studio && npm ci --no-audit --no-fund && npm test
 
   container:
     # Builds the image Railway runs and drives it end to end: Python API through the studio, a script from the

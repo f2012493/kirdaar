@@ -45,6 +45,7 @@ Optional:
 
 ## Test
 
+    sh ../scripts/assemble-studio.sh                     # builds studio/public from public/ and art-refs/
     npm ci && npm test                                   # unit tests
     node tools/fakehf.mjs & node tools/fakeclaude.mjs &   # stand-ins for Higgsfield and Claude
     ROSTER_ADMIN_TOKEN=... node tools/smoke.mjs http://127.0.0.1:8094
