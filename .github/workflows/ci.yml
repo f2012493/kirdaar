@@ -41,6 +41,9 @@ jobs:
             -e HIGGSFIELD_BASE=http://127.0.0.1:8095 -e HIGGSFIELD_KEY_ID=ci -e HIGGSFIELD_KEY_SECRET=ci \
             -e CASTLY_LEGAL_NAME="CI Test" -e CASTLY_GSTIN=27AAAAA0000A1Z5 -e CASTLY_STATE=MH -e CASTLY_UPI_ID=ci@upi \
             kirdaar:ci
+          sleep 3
+          if [ "$(docker inspect -f '{{.State.Running}}' k)" != true ]; then
+            echo "::error title=container exited::$(docker logs k 2>&1 | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"; exit 1; fi
           docker exec -d -e FAKEHF_DELAY_MS=3000 -e FAKEHF_429=0 -e FAKEHF_500=0 k node studio/tools/fakehf.mjs
           docker exec -d k node studio/tools/fakeclaude.mjs
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/api/v1/health && break; sleep 2; done
@@ -50,5 +53,5 @@ jobs:
             cat smoke.log; echo "::error title=smoke::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' smoke.log)%0A$(docker logs k 2>&1 | tail -20 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"; exit 1; }
           cat smoke.log
       - name: Container logs
-        if: always()
-        run: docker logs k 2>&1 | tail -100
+        if: failure()
+        run: echo "::notice title=container log::$(docker logs k 2>&1 | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
