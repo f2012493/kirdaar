@@ -40,7 +40,7 @@ jobs:
             -e ANTHROPIC_API_KEY=ci-fake -e ANTHROPIC_BASE_URL=http://127.0.0.1:8096 \
             -e HIGGSFIELD_BASE=http://127.0.0.1:8095 -e HIGGSFIELD_KEY_ID=ci -e HIGGSFIELD_KEY_SECRET=ci \
             -e CASTLY_LEGAL_NAME="CI Test" -e CASTLY_GSTIN=27AAAAA0000A1Z5 -e CASTLY_STATE=MH -e CASTLY_UPI_ID=ci@upi \
-            kirdaar:ci
+            kirdaar:ci 2> run.err || { echo "::error title=docker run::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' run.err)"; exit 1; }
           sleep 3
           if [ "$(docker inspect -f '{{.State.Running}}' k)" != true ]; then
             echo "::error title=container exited::$(docker logs k 2>&1 | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"; exit 1; fi
