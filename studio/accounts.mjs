@@ -148,7 +148,7 @@ async function start({ req, res, body }) {
   const m = mailer();
   if (!m) return send(res, 200, { ok: true, pilot: true, code });
   try { await m.send({ to: email, ...codeEmail(code, process.env.PUBLIC_URL || "") }); }
-  catch (e) { console.error("accounts: mail failed:", e.message); throw fail(502, "mail_failed", "We could not send the sign-in email. Try again in a minute."); }
+  catch (e) { console.error("accounts: mail failed:", e.message || "", e.code || e.errors?.map(x => x.code + " " + (x.address || "") + ":" + (x.port || "")).join(", ") || ""); throw fail(502, "mail_failed", "We could not send the sign-in email. Try again in a minute."); }
   return send(res, 200, { ok: true, pilot: false });
 }
 
