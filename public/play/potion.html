@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en" data-game="potion">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Alice's Potion Match · Kirdaar Play</title>
+<meta name="description" content="Swap Wonderland treats to match three. Fifteen levels of cakes, potions, teacups and pocket watches with Alice.">
+<meta property="og:title" content="Alice's Potion Match">
+<meta property="og:description" content="Match Wonderland treats with Alice. Fifteen levels and a daily challenge.">
+<meta name="theme-color" content="#2b1a2e">
+<style>
+html,body{margin:0;height:100%;background:#2b1a2e;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.st{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:11px;padding:62px 16px 22px;box-sizing:border-box;overflow:auto;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(50,24,48,.78),rgba(22,12,24,.95) 72%)}
+.st[hidden]{display:none}
+.st .fr{flex:none;width:120px;height:160px;border-radius:64px 64px 18px 18px;border:4px solid #f2b33d;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 7px rgba(242,179,61,.18);animation:inA .6s ease-out}
+.st .fr img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.st h1{font:900 34px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}
+.st h1 em{font-style:normal;color:#f2b33d;display:block;font-size:42px}
+.st p{margin:0;max-width:32ch;color:#eadcc6;font-size:15px;line-height:1.4}
+.map{display:grid;grid-template-columns:repeat(5,54px);gap:8px;justify-content:center}
+.map button{position:relative;width:54px;height:58px;border-radius:16px;border:2px solid #6d5238;background:linear-gradient(#4a2f3e,#341f2c);color:#f6efe2;font:900 18px/1 system-ui,sans-serif;cursor:pointer;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;gap:5px;touch-action:manipulation}
+.map button small{font-size:11px;letter-spacing:1px;color:#f2b33d}
+.map button.lk{opacity:.5;border-style:dashed}.map button.lk small{color:#b8a98f}
+.map button[aria-pressed=true]{border-color:#f2b33d;background:linear-gradient(#7a4a3a,#4e2c2a);box-shadow:0 0 0 3px rgba(242,179,61,.25)}
+.map button.nope{animation:no .35s}
+.gl{font:800 15px/1.3 system-ui,sans-serif;color:#ffe3a3;max-width:34ch;min-height:1.3em}
+#go{border:0;border-radius:999px;padding:16px 30px;font:800 18px system-ui,sans-serif;background:#f2b33d;color:#1b1408;min-width:230px;cursor:pointer;box-shadow:0 8px 24px rgba(242,179,61,.35)}
+.st .dl{border:2px solid #f2b33d;border-radius:999px;background:rgba(0,0,0,.3);color:#f6efe2;padding:11px 18px;font:800 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.st .dl[hidden]{display:none}
+.st .bst{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#c2b096;min-height:1em;max-width:40ch;line-height:1.5}
+@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes inA{from{transform:translateY(14px) scale(.94);opacity:0}}
+@media (max-height:760px){.st{gap:8px;padding-top:56px}.st .fr{width:84px;height:112px}.st h1{font-size:28px}.st h1 em{font-size:34px}.map button{height:50px;gap:3px}}
+@media (max-height:600px){.st .fr{display:none}}
+@media (prefers-reduced-motion: reduce){.st .fr{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="st" id="start">
+  <div class="fr"><img src="/art/alice-480.webp" alt="Alice"></div>
+  <h1>Alice's <em>Potion Match</em></h1>
+  <p>Swap two neighbouring treats to line up 3 or more.</p>
+  <div class="map" id="map"></div>
+  <div class="gl" id="gl"></div>
+  <button id="go">Play</button>
+  <button class="dl" id="daily" hidden></button>
+  <div class="bst" id="bst"></div>
+</div>
+<script src="/play/kit.js"></script>
+<script>
+(() => {
+"use strict";
+const TITLE = "Alice's Potion Match", ART = "/art/alice-480.webp";
+// LOGIC START: the board rules, no drawing. Pieces: t = colour 0..5 (-1 = Cheshire grin), s = 0 plain, 1 Shrink (row), 2 Shrink (column), 3 blast, 4 grin.
+const NAMES = ["Eat-Me cakes", "Drink-Me bottles", "teacups", "hearts", "pocket watches", "mushrooms"];
+const ONE = ["cake", "bottle", "teacup", "heart", "watch", "mushroom"];
+const CH = "CBTHWM";
+const at = (r, c) => r * 8 + c, inb = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+const adj = (i, j) => (Math.abs(i - j) === 1 && (i >> 3) === (j >> 3)) || Math.abs(i - j) === 8;
+function mkRng(seed){ let a = (seed >>> 0) || 1; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let PID = 1;
+const mkP = (t, s = 0) => ({ t, s, id: PID++, x: 0, y: 0, vy: 0, sq: 0, born: 0 });
+const F = rows => rows.join("").split("").map(Number);
+const LV = [
+  { m: 20, c: 5, g: { k: "score", n: 2500 }, st: [2500, 7500, 12000], tip: "Swap two neighbours to line up 3 or more!" },
+  { m: 18, c: 5, g: { k: "collect", it: [[2, 20]] }, st: [600, 5400, 7500], tip: "Match teacups. Line up 4 for a Shrink bottle!" },
+  { m: 20, c: 5, g: { k: "score", n: 6000 }, st: [6000, 8200, 12000], tip: "Cascades score double, triple, and more." },
+  { m: 20, c: 5, g: { k: "frost" }, f: F(["00000000", "00000000", "00111100", "00111100", "00111100", "00111100", "00000000", "00000000"]), st: [600, 6400, 9400], tip: "Match on the pink icing to clear it." },
+  { m: 18, c: 5, g: { k: "collect", it: [[0, 24], [3, 24]] }, st: [600, 6300, 8700], tip: "An L or T shape makes a 3×3 blast!" },
+  { m: 22, c: 6, g: { k: "score", n: 3500 }, st: [3500, 4900, 7000], tip: "Six kinds of treat now. Look closely!" },
+  { m: 22, c: 6, g: { k: "collect", it: [[1, 20]] }, st: [600, 4900, 6700], tip: "Match 5 in a row for a Cheshire grin!" },
+  { m: 24, c: 6, g: { k: "frost" }, f: F(["00000000", "01100110", "01100110", "00000000", "00000000", "01100110", "01100110", "00000000"]), st: [600, 5500, 7500], tip: "Four little patches of icing to clear." },
+  { m: 24, c: 6, g: { k: "collect", it: [[4, 22], [5, 22]] }, st: [600, 5200, 7300], tip: "Swap a grin with a treat to clear that colour." },
+  { m: 24, c: 6, g: { k: "score", n: 5000 }, st: [5000, 6000, 8000], tip: "Swap two specials together for a big surprise." },
+  { m: 28, c: 6, g: { k: "frost" }, f: F(["00000000", "01111110", "01222210", "01222210", "01222210", "01222210", "01111110", "00000000"]), st: [600, 6800, 9400], tip: "Thick icing takes two matches." },
+  { m: 21, c: 6, g: { k: "collect", it: [[2, 26]] }, st: [600, 5300, 7200], tip: "So many teacups. Save your moves!" },
+  { m: 22, c: 6, g: { k: "collect", it: [[0, 24], [1, 24], [3, 24]] }, st: [600, 6400, 7900], tip: "Three treats at once. Plan ahead!" },
+  { m: 29, c: 6, g: { k: "frost" }, f: F(["00000000", "00000000", "00000000", "00000000", "00000000", "11111111", "11111111", "11111111"]), st: [600, 6900, 9000], tip: "Icing along the bottom. Shrink bottles help!" },
+  { m: 25, c: 6, g: { k: "frost" }, f: F(["00000000", "01111110", "01222210", "12222221", "12222221", "01222210", "01111110", "00000000"]), st: [600, 6800, 8500], tip: "The Queen's own icing. Off with it!" }
+];
+function newBoard(o){
+  const B = { c: o.colors, rng: mkRng(o.seed), cells: new Array(64).fill(null), frost: o.frost ? o.frost.slice() : new Array(64).fill(0), got: [0, 0, 0, 0, 0, 0], score: 0 };
+  fill(B); return B;
+}
+const tt = (B, i) => B.cells[i] ? B.cells[i].t : -9;
+const rndT = B => Math.floor(B.rng() * B.c);
+function fill(B){
+  for (let tries = 0; tries < 60; tries++){
+    for (let i = 0; i < 64; i++){
+      const r = i >> 3, c = i & 7; let t, k = 0;
+      B.cells[i] = null;
+      do { t = rndT(B); k++; } while (k < 40 && ((c >= 2 && tt(B, i - 1) === t && tt(B, i - 2) === t) || (r >= 2 && tt(B, i - 8) === t && tt(B, i - 16) === t)));
+      const p = mkP(t); p.x = c; p.y = r; B.cells[i] = p;
+    }
+    if (!runs(B).length && findMove(B)) return;
+  }
+}
+function runs(B){
+  const out = [];
+  for (let r = 0; r < 8; r++){ let c = 0; while (c < 8){ const t = tt(B, at(r, c)); let e = c + 1; while (e < 8 && tt(B, at(r, e)) === t) e++;
+    if (t >= 0 && e - c >= 3){ const cs = []; for (let k = c; k < e; k++) cs.push(at(r, k)); out.push({ d: "h", t, cs }); } c = e; } }
+  for (let c = 0; c < 8; c++){ let r = 0; while (r < 8){ const t = tt(B, at(r, c)); let e = r + 1; while (e < 8 && tt(B, at(e, c)) === t) e++;
+    if (t >= 0 && e - r >= 3){ const cs = []; for (let k = r; k < e; k++) cs.push(at(k, c)); out.push({ d: "v", t, cs }); } r = e; } }
+  return out;
+}
+function lineAt(B, i){
+  const t = tt(B, i); if (t < 0) return false; const r = i >> 3, c = i & 7; let h = 1, v = 1;
+  for (let k = c - 1; k >= 0 && tt(B, at(r, k)) === t; k--) h++; for (let k = c + 1; k < 8 && tt(B, at(r, k)) === t; k++) h++;
+  for (let k = r - 1; k >= 0 && tt(B, at(k, c)) === t; k--) v++; for (let k = r + 1; k < 8 && tt(B, at(k, c)) === t; k++) v++;
+  return h >= 3 || v >= 3;
+}
+function findMove(B, all){
+  const res = [];
+  for (let i = 0; i < 64; i++) for (const j of [i + 1, i + 8]){
+    if ((j === i + 1 && (i & 7) === 7) || j >= 64) continue;
+    const a = B.cells[i], b = B.cells[j]; if (!a || !b) continue;
+    let ok = a.s === 4 || b.s === 4 || (a.s > 0 && b.s > 0);
+    if (!ok){ B.cells[i] = b; B.cells[j] = a; ok = lineAt(B, i) || lineAt(B, j); B.cells[i] = a; B.cells[j] = b; }
+    if (ok){ if (!all) return [i, j]; res.push([i, j]); }
+  }
+  return all ? res : null;
+}
+// Runs that touch become one group. 5 in a line -> grin, an L or T -> blast, 4 -> Shrink bottle.
+function analyse(B, prefer){
+  const R = runs(B); if (!R.length) return null;
+  const par = R.map((_, k) => k), find = x => par[x] === x ? x : (par[x] = find(par[x])), owner = new Map();
+  R.forEach((run, k) => run.cs.forEach(i => { if (owner.has(i)) par[find(k)] = find(owner.get(i)); else owner.set(i, k); }));
+  const groups = new Map();
+  R.forEach((run, k) => { const g = find(k); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(run); });
+  const clear = new Set(), make = [];
+  for (const rs of groups.values()){
+    const cells = new Set(); rs.forEach(r => r.cs.forEach(i => cells.add(i)));
+    cells.forEach(i => clear.add(i));
+    const maxL = Math.max(...rs.map(r => r.cs.length)), hasH = rs.some(r => r.d === "h"), hasV = rs.some(r => r.d === "v");
+    let s = 0;
+    if (maxL >= 5) s = 4; else if (hasH && hasV) s = 3; else if (maxL === 4) s = rs[0].d === "h" ? 1 : 2;
+    if (!s) continue;
+    let pos = prefer ? prefer.find(i => cells.has(i)) : undefined;
+    if (pos == null && s === 3){ const cnt = new Map(); rs.forEach(r => r.cs.forEach(i => cnt.set(i, (cnt.get(i) || 0) + 1))); for (const [i, n] of cnt) if (n > 1){ pos = i; break; } }
+    if (pos == null){ const L = rs.reduce((a, b) => b.cs.length > a.cs.length ? b : a); pos = L.cs[(L.cs.length - 1) >> 1]; }
+    make.push({ i: pos, t: s === 4 ? -1 : rs[0].t, s });
+  }
+  return { clear, make, fx: [] };
+}
+function mostColour(B){ const n = [0, 0, 0, 0, 0, 0]; B.cells.forEach(p => { if (p && p.t >= 0) n[p.t]++; }); let b = 0; n.forEach((v, i) => { if (v > n[b]) b = i; }); return b; }
+// A swap: returns what it clears, or null (and swaps back) when nothing matches.
+function trySwap(B, i, j){
+  const a = B.cells[i], b = B.cells[j]; if (!a || !b || !adj(i, j)) return null;
+  B.cells[i] = b; B.cells[j] = a;
+  const clear = new Set(), fx = [];
+  if (a.s === 4 || b.s === 4){
+    const bomb = a.s === 4 ? a : b, other = bomb === a ? b : a, bi = bomb === a ? j : i;
+    if (other.s === 4){ a.s = 0; b.s = 0; for (let k = 0; k < 64; k++) if (B.cells[k]) clear.add(k); fx.push({ k: "grin2", i: bi }); }
+    else {
+      bomb.s = 0; clear.add(bi); const t = other.t, ts = [];
+      for (let k = 0; k < 64; k++){ const p = B.cells[k]; if (p && p.t === t){ if (other.s && p.s === 0) p.s = other.s === 3 ? 3 : (B.rng() < .5 ? 1 : 2); clear.add(k); ts.push(k); } }
+      fx.push({ k: "grin", i: bi, ts });
+    }
+    return { clear, make: [], fx, special: true };
+  }
+  if (a.s && b.s){
+    const r = j >> 3, c = j & 7, sa = a.s, sb = b.s; a.s = 0; b.s = 0; clear.add(i); clear.add(j);
+    const line = x => x === 1 || x === 2, rows = [], cols = [];
+    if (line(sa) && line(sb)){ rows.push(r); cols.push(c); }
+    else if (sa === 3 && sb === 3){ for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) if (inb(r + dr, c + dc)) clear.add(at(r + dr, c + dc)); fx.push({ k: "blast", i: j, n: 2 }); }
+    else { for (let d = -1; d <= 1; d++){ if (inb(r + d, 0)) rows.push(r + d); if (inb(0, c + d)) cols.push(c + d); } }
+    rows.forEach(rr => { for (let k = 0; k < 8; k++) clear.add(at(rr, k)); fx.push({ k: "row", i: at(rr, c) }); });
+    cols.forEach(cc => { for (let k = 0; k < 8; k++) clear.add(at(k, cc)); fx.push({ k: "col", i: at(r, cc) }); });
+    return { clear, make: [], fx, special: true };
+  }
+  const A = analyse(B, [j, i]);
+  if (!A){ B.cells[i] = a; B.cells[j] = b; return null; }
+  return A;
+}
+// Specials caught in a clear fire too, chaining.
+function expand(B, res){
+  const clear = res.clear, q = [...clear], done = new Set();
+  const add = k => { if (!clear.has(k) && B.cells[k]){ clear.add(k); q.push(k); } };
+  while (q.length){
+    const i = q.shift(), p = B.cells[i]; if (!p || !p.s || done.has(i)) continue; done.add(i);
+    const r = i >> 3, c = i & 7;
+    if (p.s === 1){ for (let k = 0; k < 8; k++) add(at(r, k)); res.fx.push({ k: "row", i }); }
+    else if (p.s === 2){ for (let k = 0; k < 8; k++) add(at(k, c)); res.fx.push({ k: "col", i }); }
+    else if (p.s === 3){ for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (inb(r + dr, c + dc)) add(at(r + dr, c + dc)); res.fx.push({ k: "blast", i, n: 1 }); }
+    else if (p.s === 4){ const t = mostColour(B), ts = []; for (let k = 0; k < 64; k++) if (B.cells[k] && B.cells[k].t === t){ add(k); ts.push(k); } res.fx.push({ k: "grin", i, ts }); }
+  }
+}
+const MAKE_PTS = [0, 60, 60, 100, 200];
+function applyClear(B, res, depth){
+  const gone = [], iced = [];
+  for (const i of res.clear){ const p = B.cells[i]; if (!p) continue; if (p.t >= 0) B.got[p.t]++; if (B.frost[i] > 0){ B.frost[i]--; iced.push(i); } gone.push([i, p]); B.cells[i] = null; }
+  for (const m of res.make){ const p = mkP(m.t, m.s); p.x = m.i & 7; p.y = m.i >> 3; p.born = 1; B.cells[m.i] = p; }
+  const pts = (gone.length * 20 + res.make.reduce((a, m) => a + MAKE_PTS[m.s], 0)) * depth;
+  B.score += pts; return { gone, iced, pts };
+}
+function gravity(B){
+  for (let c = 0; c < 8; c++){
+    let w = 7;
+    for (let r = 7; r >= 0; r--){ const p = B.cells[at(r, c)]; if (p){ if (w !== r){ B.cells[at(w, c)] = p; B.cells[at(r, c)] = null; } w--; } }
+    for (let r = w, k = 0; r >= 0; r--, k++){ const p = mkP(rndT(B)); p.x = c; p.y = -1 - k; B.cells[at(r, c)] = p; }
+  }
+}
+function shuffle(B){
+  const idx = []; for (let i = 0; i < 64; i++) if (B.cells[i] && !B.cells[i].s) idx.push(i);
+  for (let k = 0; k < 300; k++){
+    const ts = idx.map(i => B.cells[i].t);
+    if (k > 150) ts.forEach((_, n) => ts[n] = rndT(B));
+    for (let a = ts.length - 1; a > 0; a--){ const b = Math.floor(B.rng() * (a + 1)); [ts[a], ts[b]] = [ts[b], ts[a]]; }
+    idx.forEach((i, n) => B.cells[i].t = ts[n]);
+    if (!runs(B).length && findMove(B)) return true;
+  }
+  return false;
+}
+function goalLeft(B, g){
+  if (g.k === "score") return Math.max(0, g.n - B.score);
+  if (g.k === "collect") return g.it.reduce((a, [t, n]) => a + Math.max(0, n - B.got[t]), 0);
+  if (g.k === "frost") return B.frost.reduce((a, f) => a + f, 0);
+  return 1;
+}
+// LOGIC END
+
+/* ---------- setup */
+const $ = id => document.getElementById(id);
+const cv = $("c"), view = Kit.fit(cv), g = view.ctx;
+const hud = Kit.hud("Potion Match");
+const ALICE = new Image(); ALICE.src = ART;
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let PR = Object.assign({ open: 1, stars: [], sel: 0, taught: 0 }, Kit.get("prog", null) || {});
+PR.stars = Array.from({ length: LV.length }, (_, i) => PR.stars[i] | 0); PR.open = clamp(PR.open | 0, 1, LV.length); PR.sel = clamp(PR.sel | 0, 0, PR.open - 1);
+const save = () => Kit.set("prog", PR);
+const totalStars = () => PR.stars.reduce((a, b) => a + b, 0);
+// Alice's pocket: stars earned across the map unlock a free special at the start of every level.
+const POCKET = [{ n: 6, s: 1, name: "a Shrink bottle" }, { n: 18, s: 3, name: "a 3×3 blast" }, { n: 33, s: 4, name: "a Cheshire grin" }];
+const URL_D = Kit.daily(), TODAY = URL_D.on ? URL_D : Kit.dailyFor(Kit.today());
+let D = URL_D;
+const DAILY = { m: 20, c: 6, g: { k: "daily" }, st: [0, 0, 0], tip: "Today's challenge: score big in 20 moves!" };
+const COL = ["#ff7eb0", "#58a8ff", "#4fd6a0", "#ff4f5e", "#ffc844", "#b47bff"];
+const LINES = {
+  start: ["Curious treats today!", "Let's tidy up this tea party.", "Eat me, drink me, match me!"],
+  win: ["How perfectly curious!", "That was a very good tea party.", "Off we go, down the rabbit hole!"],
+  lose: ["Oh dear, oh dear. Let's try again!", "So close! One more go?", "Even the Hatter needs a second cup."],
+  big: ["Curiouser and curiouser!", "What a cascade!", "Goodness, look at it go!"]
+};
+
+let B = null, L = LV[0], lvI = 0, runDaily = false, phase = "intro", st = "idle", moves = 0, depth = 1, moveCleared = 0, curious = false;
+let SW = null, popT = 0, idleT = 0, hint = null, sel = -1, cur = 27, grab = false, kbdOn = false, drag = null, settleT = 0, landSfx = false;
+let dayBest = 0, endT = 0, ended = false, bonusT = 0, winning = false, targetSaid = false, T = 0, shake = 0, flash = 0, comboN = 0, comboT = 0;
+const dying = [], parts = [], texts = [], beams = [], calls = [], goalPos = {}, goalPop = {};
+let speech = { t: "", until: 0 };
+const say = (t, s = 2.6) => { speech = { t, until: T + s }; };
+
+/* ---------- layout and art */
+let W = 0, H = 0, cs = 40, bx = 0, by = 0, bw = 320, px = 0, py = 0, pw = 0, ph = 66, wide = false, bg = null, SPR = [];
+function layout(){
+  W = view.W; H = view.H;
+  const top = 54;
+  wide = W > H * 1.15 && W >= 640;
+  const bottom = wide ? 14 : (H < 640 ? 70 : 96);
+  cs = Math.floor(Math.max(24, Math.min((W - (wide ? 40 : 18)) / 8, (H - top - ph - 12 - bottom - 10) / 8, 72)));
+  bw = cs * 8;
+  const groupH = ph + 12 + bw + (wide ? 0 : bottom);
+  const y0 = top + Math.max(0, (H - top - groupH - 8) * (wide ? .38 : .46));
+  bx = Math.round((W - bw) / 2); px = bx; pw = bw; py = Math.round(y0); by = py + ph + 12;
+  makeBg(); makeSprites();
+}
+function makeBg(){
+  const d = view.dpr; bg = document.createElement("canvas"); bg.width = Math.ceil(W * d); bg.height = Math.ceil(H * d);
+  const x = bg.getContext("2d"); x.scale(d, d);
+  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#2b1a2e"); gr.addColorStop(.55, "#45263a"); gr.addColorStop(1, "#5a3428"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  // Wonderland floor: a checkerboard in perspective.
+  const hz = H * .72; x.save(); x.beginPath(); x.rect(0, hz, W, H - hz); x.clip();
+  for (let row = 0; row < 14; row++){
+    const z0 = row / 14, z1 = (row + 1) / 14, y0 = hz + (H - hz) * z0 * z0, y1 = hz + (H - hz) * z1 * z1;
+    for (let k = -14; k < 14; k++){
+      const xa = W / 2 + k * (40 + 160 * z0), xb = W / 2 + (k + 1) * (40 + 160 * z0), xc = W / 2 + (k + 1) * (40 + 160 * z1), xd = W / 2 + k * (40 + 160 * z1);
+      x.fillStyle = (row + k) & 1 ? "rgba(255,240,220,.09)" : "rgba(0,0,0,.16)";
+      x.beginPath(); x.moveTo(xa, y0); x.lineTo(xb, y0); x.lineTo(xc, y1); x.lineTo(xd, y1); x.fill();
+    }
+  }
+  x.restore();
+  // Floating card suits and stars.
+  const r = mkRng(7);
+  for (let i = 0; i < 26; i++){
+    const sx = r() * W, sy = r() * H * .7, s = 8 + r() * 16;
+    x.globalAlpha = .06 + r() * .08; x.fillStyle = r() < .5 ? "#ffd9a0" : "#ff9cb8";
+    if (r() < .5){ x.font = `${s * 1.6}px Georgia,serif`; x.fillText(pick(["♥", "♠", "♦", "♣"]), sx, sy); }
+    else { x.beginPath(); x.arc(sx, sy, s * .18, 0, 7); x.fill(); }
+  }
+  x.globalAlpha = 1;
+  const v = x.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H * .45, Math.max(W, H) * .8);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(10,4,12,.55)"); x.fillStyle = v; x.fillRect(0, 0, W, H);
+}
+function rr(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function heart(x, cx, cy, s){ x.beginPath(); x.moveTo(cx, cy + s * .9); x.bezierCurveTo(cx - s * 1.3, cy + s * .1, cx - s * .75, cy - s * 1.0, cx, cy - s * .35); x.bezierCurveTo(cx + s * .75, cy - s * 1.0, cx + s * 1.3, cy + s * .1, cx, cy + s * .9); x.closePath(); }
+// One treat, centred on 0,0, about r across each way.
+function art(x, t, R){
+  const r = R * .84;
+  x.fillStyle = "rgba(60,25,10,.22)"; x.beginPath(); x.ellipse(0, r * .86, r * .62, r * .14, 0, 0, 7); x.fill();
+  x.lineJoin = "round";
+  if (t === 0){ // Eat-Me cake
+    let gr = x.createLinearGradient(0, 0, 0, r);
+    gr.addColorStop(0, "#ff6aa6"); gr.addColorStop(1, "#c42f6c");
+    x.beginPath(); x.moveTo(-r * .66, -r * .02); x.lineTo(r * .66, -r * .02); x.lineTo(r * .48, r * .8); x.lineTo(-r * .48, r * .8); x.closePath(); x.fillStyle = gr; x.fill();
+    x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = r * .07;
+    for (let k = -2; k <= 2; k++){ x.beginPath(); x.moveTo(k * r * .26, r * .04); x.lineTo(k * r * .19, r * .76); x.stroke(); }
+    gr = x.createRadialGradient(-r * .2, -r * .55, r * .1, 0, -r * .3, r * .8); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#ffc4dc");
+    x.beginPath(); x.moveTo(-r * .76, r * .04); x.bezierCurveTo(-r * .9, -r * .55, -r * .35, -r * .82, 0, -r * .74); x.bezierCurveTo(r * .35, -r * .82, r * .9, -r * .55, r * .76, r * .04);
+    x.quadraticCurveTo(r * .5, -r * .1, r * .25, r * .06); x.quadraticCurveTo(0, -r * .1, -r * .25, r * .06); x.quadraticCurveTo(-r * .5, -r * .1, -r * .76, r * .04); x.fillStyle = gr; x.fill();
+    [["#58a8ff", -.4, -.3], ["#ffc844", .3, -.42], ["#4fd6a0", .08, -.22], ["#b47bff", -.12, -.5]].forEach(([c, a, b]) => { x.fillStyle = c; x.fillRect(r * a, r * b, r * .14, r * .06); });
+    x.fillStyle = "#e3162e"; x.beginPath(); x.arc(r * .04, -r * .84, r * .17, 0, 7); x.fill();
+    x.fillStyle = "rgba(255,255,255,.7)"; x.beginPath(); x.arc(-r * .02, -r * .9, r * .05, 0, 7); x.fill();
+  } else if (t === 1){ // Drink-Me bottle
+    x.fillStyle = "#9a6a3a"; rr(x, -r * .2, -r * .98, r * .4, r * .26, r * .06); x.fill();
+    x.fillStyle = "#cfe9ff"; x.fillRect(-r * .15, -r * .74, r * .3, r * .36);
+    const gr = x.createRadialGradient(-r * .2, r * .05, r * .1, 0, r * .2, r * .7); gr.addColorStop(0, "#9fd2ff"); gr.addColorStop(1, "#1d63d6");
+    x.beginPath(); x.arc(0, r * .22, r * .62, 0, 7); x.fillStyle = gr; x.fill();
+    x.strokeStyle = "#0d3d8f"; x.lineWidth = r * .06; x.stroke();
+    x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.ellipse(-r * .28, r * .02, r * .1, r * .22, .5, 0, 7); x.fill();
+    x.fillStyle = "#fff6e0"; rr(x, -r * .26, r * .14, r * .52, r * .26, r * .05); x.fill();
+    x.fillStyle = "#1d63d6"; x.fillRect(-r * .16, r * .24, r * .32, r * .05);
+    x.strokeStyle = "#c9a46a"; x.lineWidth = r * .04; x.beginPath(); x.moveTo(0, r * .14); x.lineTo(r * .1, -r * .44); x.stroke();
+  } else if (t === 2){ // teacup
+    x.fillStyle = "#e9fff5"; x.beginPath(); x.ellipse(0, r * .66, r * .86, r * .18, 0, 0, 7); x.fill();
+    x.strokeStyle = "#2a9e74"; x.lineWidth = r * .05; x.stroke();
+    x.strokeStyle = "#1f8a62"; x.lineWidth = r * .13; x.beginPath(); x.arc(r * .64, r * .06, r * .22, -1.3, 1.5); x.stroke();
+    const gr = x.createLinearGradient(-r * .7, 0, r * .7, 0); gr.addColorStop(0, "#9af0cb"); gr.addColorStop(.5, "#4fd6a0"); gr.addColorStop(1, "#1f9a6c");
+    x.beginPath(); x.moveTo(-r * .72, -r * .26); x.bezierCurveTo(-r * .7, r * .5, -r * .3, r * .62, 0, r * .62); x.bezierCurveTo(r * .3, r * .62, r * .7, r * .5, r * .72, -r * .26); x.closePath(); x.fillStyle = gr; x.fill();
+    x.strokeStyle = "#ffd76a"; x.lineWidth = r * .06; x.beginPath(); x.moveTo(-r * .69, r * .02); x.quadraticCurveTo(0, r * .14, r * .69, r * .02); x.stroke();
+    x.fillStyle = "#fffaf0"; x.beginPath(); x.ellipse(0, -r * .26, r * .72, r * .17, 0, 0, 7); x.fill();
+    x.fillStyle = "#9a4f22"; x.beginPath(); x.ellipse(0, -r * .24, r * .6, r * .11, 0, 0, 7); x.fill();
+    x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = r * .06; x.beginPath(); x.moveTo(-r * .1, -r * .46); x.bezierCurveTo(-r * .3, -r * .62, r * .1, -r * .7, -r * .08, -r * .92); x.stroke();
+  } else if (t === 3){ // playing-card heart
+    x.save(); x.rotate(-.12);
+    x.fillStyle = "#fffaf0"; rr(x, -r * .62, -r * .84, r * 1.24, r * 1.62, r * .16); x.fill();
+    x.strokeStyle = "#d8324a"; x.lineWidth = r * .07; x.stroke();
+    const gr = x.createLinearGradient(0, -r * .5, 0, r * .5); gr.addColorStop(0, "#ff6a78"); gr.addColorStop(1, "#d3142e");
+    heart(x, 0, -r * .02, r * .5); x.fillStyle = gr; x.fill();
+    x.fillStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.ellipse(-r * .2, -r * .22, r * .09, r * .05, -.6, 0, 7); x.fill();
+    heart(x, -r * .42, -r * .62, r * .1); x.fillStyle = "#d3142e"; x.fill(); heart(x, r * .42, r * .58, r * .1); x.fill();
+    x.restore();
+  } else if (t === 4){ // pocket watch
+    x.strokeStyle = "#c98d1c"; x.lineWidth = r * .09; x.beginPath(); x.arc(0, -r * .82, r * .14, 0, 7); x.stroke();
+    x.fillStyle = "#e0a52a"; x.fillRect(-r * .1, -r * .74, r * .2, r * .14);
+    let gr = x.createRadialGradient(-r * .25, -r * .2, r * .1, 0, r * .05, r * .8); gr.addColorStop(0, "#fff0a0"); gr.addColorStop(.5, "#ffc844"); gr.addColorStop(1, "#b97a10");
+    x.beginPath(); x.arc(0, r * .06, r * .7, 0, 7); x.fillStyle = gr; x.fill();
+    x.fillStyle = "#fffbef"; x.beginPath(); x.arc(0, r * .06, r * .52, 0, 7); x.fill();
+    x.strokeStyle = "#7a5520"; x.lineWidth = r * .05;
+    for (let k = 0; k < 12; k++){ const a = k * Math.PI / 6; x.beginPath(); x.moveTo(Math.cos(a) * r * .42, r * .06 + Math.sin(a) * r * .42); x.lineTo(Math.cos(a) * r * .48, r * .06 + Math.sin(a) * r * .48); x.stroke(); }
+    x.strokeStyle = "#2a1a10"; x.lineWidth = r * .07; x.lineCap = "round";
+    x.beginPath(); x.moveTo(0, r * .06); x.lineTo(r * .02, -r * .3); x.moveTo(0, r * .06); x.lineTo(r * .26, r * .16); x.stroke();
+    x.fillStyle = "#c42f2f"; x.beginPath(); x.arc(0, r * .06, r * .06, 0, 7); x.fill();
+  } else if (t === 5){ // mushroom
+    let gr = x.createLinearGradient(0, 0, 0, r * .8); gr.addColorStop(0, "#fff6e2"); gr.addColorStop(1, "#e4cfa6");
+    x.fillStyle = gr; rr(x, -r * .24, -r * .1, r * .48, r * .88, r * .2); x.fill();
+    gr = x.createRadialGradient(-r * .25, -r * .5, r * .1, 0, -r * .2, r * .9); gr.addColorStop(0, "#e2c4ff"); gr.addColorStop(.45, "#b47bff"); gr.addColorStop(1, "#5d22b8");
+    x.beginPath(); x.moveTo(-r * .86, r * .02); x.bezierCurveTo(-r * .86, -r * .8, r * .86, -r * .8, r * .86, r * .02); x.quadraticCurveTo(0, r * .2, -r * .86, r * .02); x.fillStyle = gr; x.fill();
+    x.fillStyle = "#fffaf0"; [[-.45, -.2, .13], [.05, -.48, .15], [.48, -.18, .12], [-.12, -.12, .08], [.3, -.48, .07]].forEach(([a, b, s]) => { x.beginPath(); x.arc(r * a, r * b, r * s, 0, 7); x.fill(); });
+  } else { // Cheshire grin
+    const gr = x.createRadialGradient(-r * .25, -r * .3, r * .1, 0, 0, r * .85); gr.addColorStop(0, "#ff9ad8"); gr.addColorStop(.5, "#b23fa8"); gr.addColorStop(1, "#4c165e");
+    x.beginPath(); x.arc(0, 0, r * .82, 0, 7); x.fillStyle = gr; x.fill();
+    x.save(); x.clip(); x.strokeStyle = "rgba(255,190,240,.35)"; x.lineWidth = r * .14;
+    for (let k = -3; k <= 3; k++){ x.beginPath(); x.arc(k * r * .5, -r * 1.2, r * 1.3, .9, 2.2); x.stroke(); }
+    x.restore();
+    for (const s of [-1, 1]){ x.fillStyle = "#d6ff5a"; x.beginPath(); x.ellipse(s * r * .3, -r * .26, r * .17, r * .13, s * .25, 0, 7); x.fill(); x.fillStyle = "#1a0a1e"; x.beginPath(); x.ellipse(s * r * .3, -r * .26, r * .04, r * .11, 0, 0, 7); x.fill(); }
+    x.beginPath(); x.moveTo(-r * .6, r * .08); x.quadraticCurveTo(0, r * .78, r * .6, r * .08); x.quadraticCurveTo(0, r * .36, -r * .6, r * .08); x.fillStyle = "#fffaf0"; x.fill();
+    x.strokeStyle = "#7a2a6e"; x.lineWidth = r * .04; for (let k = -2; k <= 2; k++){ x.beginPath(); x.moveTo(k * r * .18, r * .2 + Math.abs(k) * -.04 * r); x.lineTo(k * r * .18, r * .48 - Math.abs(k) * .08 * r); x.stroke(); }
+  }
+}
+function makeSprites(){
+  const d = view.dpr, S = Math.ceil(cs * d);
+  SPR = [];
+  for (let t = 0; t < 7; t++){
+    const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
+    x.scale(S / cs, S / cs); x.translate(cs / 2, cs / 2); art(x, t === 6 ? -1 : t, cs * .5); SPR[t] = c;
+  }
+}
+const spr = t => SPR[t < 0 ? 6 : t];
+
+/* ---------- feel */
+const sndAt = {};
+function snd(name, p = 1, gap = .05){ if ((sndAt[name] || -9) > T - gap) return; sndAt[name] = T; Kit.sfx(name, clamp(p, .7, 1.4)); }
+const cellXY = i => [bx + ((i & 7) + .5) * cs, by + ((i >> 3) + .5) * cs];
+function burst(x, y, n, col, sp = 140, kind = "dot"){
+  for (let k = 0; k < n && parts.length < 420; k++){
+    const a = Math.random() * 6.283, v = sp * (.35 + Math.random() * .8);
+    parts.push({ kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .3, life: 0, max: .45 + Math.random() * .45, col, size: (kind === "star" ? 3 : 2) + Math.random() * 3, rot: Math.random() * 6 });
+  }
+}
+function addText(t, x, y, col = "#fff3c4", size = 18){ texts.push({ t, x, y, col, size, life: 0, max: 1 }); }
+function callout(t, col = "#ffe27a", size = 46, life = 1.2){ calls.length = 0; calls.push({ t, col, size, life: 0, max: life }); }
+const dpitch = () => .85 + Math.min(.45, (depth - 1) * .09);
+
+/* ---------- a move */
+function requestSwap(i, j){
+  if (phase !== "play" || st !== "idle" || i < 0 || j < 0 || i > 63 || j > 63 || !adj(i, j)) return;
+  const a = B.cells[i], b = B.cells[j]; if (!a || !b) return;
+  sel = -1; grab = false; idleT = 0; hint = null;
+  SW = { i, j, a, b, t: 0, back: false };
+  st = "swap"; snd("tap", .95 + Math.random() * .15);
+}
+function resolve(res){
+  expand(B, res);
+  const out = applyClear(B, res, depth);
+  moveCleared += out.gone.length;
+  let sx = 0, sy = 0;
+  for (const [i, p] of out.gone){
+    const [x, y] = cellXY(i); sx += x; sy += y;
+    dying.push({ p, x, y, t: 0 });
+    burst(x, y, 5, p.t >= 0 ? COL[p.t] : "#ff9ad8", 120 + cs);
+    if (L.g.k === "collect" && L.g.it.some(([t]) => t === p.t) && goalPos[p.t]) parts.push({ kind: "fly", t: p.t, x, y, x0: x, y0: y, life: 0, max: .5 + Math.random() * .25, col: COL[p.t], size: cs * .5 });
+  }
+  for (const i of out.iced){ const [x, y] = cellXY(i); burst(x, y, 6, "#ffd0e4", 90, "star"); if (L.g.k === "frost") parts.push({ kind: "fly", t: "f", x, y, x0: x, y0: y, life: 0, max: .55, col: "#ffb3d1", size: cs * .4 }); }
+  if (out.iced.length) snd("pop", 1.25);
+  let big = false;
+  for (const f of res.fx){
+    const [x, y] = cellXY(f.i);
+    if (f.k === "row" || f.k === "col"){ beams.push({ k: f.k, i: f.i, life: 0, max: .4 }); snd("whoosh", 1, .08); big = true; }
+    else if (f.k === "blast"){ beams.push({ k: "ring", x, y, R: cs * (f.n === 2 ? 3 : 1.9), life: 0, max: .45 }); burst(x, y, 22, "#ffd76a", 260, "star"); snd("land", .8, .08); shake = Math.max(shake, 9); Kit.buzz(25); big = true; }
+    else if (f.k === "grin" || f.k === "grin2"){
+      (f.ts || []).forEach(k => { const [tx, ty] = cellXY(k); beams.push({ k: "bolt", x, y, tx, ty, life: 0, max: .45 }); });
+      if (f.k === "grin2") beams.push({ k: "ring", x, y, R: bw, life: 0, max: .6 });
+      flash = .35; snd("perfect", 1.1, .1); shake = Math.max(shake, 12); Kit.buzz(40); big = true;
+    }
+  }
+  if (big) flash = Math.max(flash, .18);
+  for (const m of res.make){
+    const [x, y] = cellXY(m.i); burst(x, y, 16, "#fff3c4", 180, "star");
+    addText(m.s === 4 ? "Cheshire grin!" : m.s === 3 ? "Blast!" : "Shrink bottle!", x, y - cs * .6, "#ffe27a", 17);
+    snd("good", 1 + m.s * .05, .08); Kit.buzz(15);
+  }
+  if (out.gone.length){
+    snd("pop", dpitch(), .03);
+    addText("+" + out.pts, sx / out.gone.length, sy / out.gone.length, depth > 1 ? "#ffe27a" : "#fff3c4", 16 + Math.min(10, depth * 2));
+  }
+  if (depth >= 2){ comboN = depth; comboT = 1.1; snd("combo", dpitch() + .05, .05); }
+  if (!curious && (depth >= 3 || moveCleared >= 18)){ curious = true; callout("Curiouser!", "#ffe27a", 50, 1.3); setTimeout(() => Kit.sfx("perfect", clamp(dpitch() + .1, .9, 1.3)), 120); say(pick(LINES.big), 2.2); shake = Math.max(shake, 6); Kit.buzz(30); }
+  if (L.g.k === "score" && !targetSaid && B.score >= L.g.n){ targetSaid = true; say("Target reached! Keep going for more stars.", 3); snd("coin", 1.2); }
+  st = "pop"; popT = res.fx.length ? .3 : .2;
+}
+function settle(){
+  depth = 1;
+  const g0 = L.g;
+  if (!runDaily && g0.k !== "score" && goalLeft(B, g0) === 0){ win(); return; }
+  if (moves <= 0){
+    if (runDaily || (g0.k === "score" && B.score >= g0.n)){ win(); return; }
+    lose(); return;
+  }
+  if (!findMove(B)){
+    shuffle(B); callout("No moves! Shuffling…", "#bfe3ff", 30, 1.3); snd("whoosh", 1.1); say("Let's shake the table a little.", 2);
+    B.cells.forEach(p => { if (p) p.sq = 1; });
+  }
+  st = "idle"; idleT = 0;
+}
+function win(){
+  st = "bonus"; bonusT = .7; winning = true;
+  if (runDaily){ callout("Time for tea!", "#ffe27a", 42, 1.6); snd("win"); return; }
+  callout(moves > 0 ? "Level complete!" : "You did it!", "#ffe27a", 40, 1.5); snd("win"); Kit.buzz(60);
+  for (let k = 0; k < 50; k++) parts.push({ kind: "conf", x: bx + Math.random() * bw, y: by - 20 - Math.random() * 80, vx: (Math.random() - .5) * 60, vy: 40 + Math.random() * 80, life: 0, max: 2.2 + Math.random(), col: pick(COL), size: 3 + Math.random() * 3, rot: Math.random() * 6 });
+  say(moves > 0 ? "Leftover moves turn into bonus points!" : pick(LINES.win), 2.4);
+}
+function lose(){
+  st = "done"; endT = 1.4; winning = false;
+  callout("Out of moves!", "#ff9d7a", 40, 1.4); snd("lose"); Kit.buzz(120); say(pick(LINES.lose), 3);
+}
+function starsNow(){ if (runDaily) return 0; const done = L.g.k === "score" ? B.score >= L.g.n : goalLeft(B, L.g) === 0; return !done ? 0 : 1 + (B.score >= L.st[1]) + (B.score >= L.st[2]); }
+
+/* ---------- update */
+function update(dt){
+  T += dt; shake = Math.max(0, shake - dt * 30); flash = Math.max(0, flash - dt * 1.6); comboT = Math.max(0, comboT - dt);
+  if (speech.t && T > speech.until) speech.t = "";
+  if (B) for (const p of B.cells) if (p){ if (p.sq > 0) p.sq = Math.max(0, p.sq - dt * 4); if (p.born > 0) p.born = Math.max(0, p.born - dt * 3); }
+  for (const k in goalPop) goalPop[k] = Math.max(0, goalPop[k] - dt * 4);
+  for (let k = dying.length - 1; k >= 0; k--){ dying[k].t += dt; if (dying[k].t > .28) dying.splice(k, 1); }
+  for (let k = parts.length - 1; k >= 0; k--){
+    const p = parts[k]; p.life += dt;
+    if (p.kind === "fly"){
+      const tg = p.t === "f" ? goalPos.f : goalPos[p.t];
+      if (!tg || p.life >= p.max){ if (tg){ goalPop[p.t] = 1; snd("coin", 1 + Math.random() * .2, .07); } parts.splice(k, 1); continue; }
+      const e = p.life / p.max, s = e * e * (3 - 2 * e);
+      p.x = p.x0 + (tg.x - p.x0) * s; p.y = p.y0 + (tg.y - p.y0) * s - Math.sin(e * Math.PI) * 60;
+      continue;
+    }
+    if (p.life >= p.max){ parts.splice(k, 1); continue; }
+    if (p.kind === "conf"){ p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 5; continue; }
+    p.vy += 380 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 4;
+  }
+  for (let k = texts.length - 1; k >= 0; k--){ const t = texts[k]; t.life += dt; t.y -= 34 * dt; if (t.life > t.max) texts.splice(k, 1); }
+  for (let k = beams.length - 1; k >= 0; k--){ beams[k].life += dt; if (beams[k].life > beams[k].max) beams.splice(k, 1); }
+  for (let k = calls.length - 1; k >= 0; k--){ calls[k].life += dt; if (calls[k].life > calls[k].max) calls.splice(k, 1); }
+  if (phase !== "play" || !B) return;
+
+  if (st === "idle"){
+    idleT += dt;
+    for (let i = 0; i < 64; i++){ const p = B.cells[i]; if (p){ p.x = i & 7; p.y = i >> 3; } }
+    if (idleT > 5 && !hint){ const all = findMove(B, true); hint = all.length ? all[Math.floor(Math.random() * all.length)] : null; if (hint && !PR.taught && !runDaily) say("Try swapping the wiggling pair!", 2.5); }
+  } else if (st === "swap"){
+    SW.t = Math.min(1, SW.t + dt / .16);
+    const e = SW.t * SW.t * (3 - 2 * SW.t), f = SW.back ? 1 - e : e;
+    const ix = SW.i & 7, iy = SW.i >> 3, jx = SW.j & 7, jy = SW.j >> 3;
+    SW.a.x = ix + (jx - ix) * f; SW.a.y = iy + (jy - iy) * f; SW.b.x = jx + (ix - jx) * f; SW.b.y = jy + (iy - jy) * f;
+    if (SW.t >= 1){
+      if (SW.back){ SW = null; st = "idle"; }
+      else {
+        const res = trySwap(B, SW.i, SW.j);
+        if (!res){ SW.back = true; SW.t = 0; snd("bad", 1.3); Kit.buzz(20); shake = Math.max(shake, 3); }
+        else { moves--; depth = 1; moveCleared = 0; curious = false; SW = null; PR.taught = 1; resolve(res); }
+      }
+    }
+  } else if (st === "pop"){
+    popT -= dt; if (popT <= 0){ gravity(B); st = "fall"; landSfx = false; settleT = 0; }
+  } else if (st === "fall"){
+    let moving = false, landed = false;
+    for (let i = 0; i < 64; i++){
+      const p = B.cells[i]; if (!p) continue; const r = i >> 3; p.x = i & 7;
+      if (p.y < r){ p.vy = Math.min(18, p.vy + 46 * dt); p.y += p.vy * dt; if (p.y >= r){ p.y = r; p.vy = 0; p.sq = 1; landed = true; } else moving = true; }
+      else p.y = r;
+    }
+    if (landed && !landSfx){ landSfx = true; snd("land", .95 + Math.random() * .25, .1); }
+    if (!moving){ settleT += dt; if (settleT > .05){ const A = analyse(B, null); if (A){ depth++; resolve(A); } else settle(); } }
+  } else if (st === "bonus"){
+    bonusT -= dt;
+    if (bonusT <= 0){
+      if (moves > 0 && !runDaily){
+        moves--; B.score += 250; bonusT = .14;
+        const i = Math.floor(Math.random() * 64), [x, y] = cellXY(i), p = B.cells[i];
+        if (p) p.sq = 1; burst(x, y, 14, "#ffe27a", 200, "star"); addText("+250", x, y, "#ffe27a", 18);
+        snd("coin", .9 + Math.min(.4, (L.m - moves) * .02), .02);
+      } else { st = "done"; endT = .9; }
+    }
+  } else if (st === "done"){
+    endT -= dt; if (endT <= 0 && !ended) finish(winning);
+  }
+}
+
+/* ---------- draw */
+function drawPanel(){
+  g.save();
+  g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 16; g.shadowOffsetY = 4;
+  rr(g, px, py, pw, ph, 16); g.fillStyle = "#fbf1dc"; g.fill(); g.shadowColor = "transparent";
+  g.strokeStyle = "#c99a5b"; g.lineWidth = 2; g.stroke();
+  // moves
+  const mw = 62; rr(g, px + 6, py + 6, mw, ph - 12, 12); g.fillStyle = moves <= 3 && phase === "play" && st === "idle" ? "#a8322f" : "#6b3f2a"; g.fill();
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#f2d9a8"; g.font = "800 10px system-ui,sans-serif"; g.fillText("MOVES", px + 6 + mw / 2, py + 18);
+  g.fillStyle = "#fff"; g.font = "900 26px system-ui,sans-serif"; g.fillText(String(moves), px + 6 + mw / 2, py + 42);
+  // score and star bar
+  const sw = Math.min(124, pw * .33), sx = px + pw - sw - 8;
+  g.textAlign = "right"; g.fillStyle = "#8a6a48"; g.font = "800 10px system-ui,sans-serif"; g.fillText("SCORE", px + pw - 10, py + 15);
+  g.fillStyle = "#3b2416"; g.font = "900 21px system-ui,sans-serif"; g.fillText(fmt(B ? B.score : 0), px + pw - 10, py + 33);
+  if (!runDaily){
+    const top = L.st[2], by0 = py + ph - 17;
+    rr(g, sx, by0, sw, 8, 4); g.fillStyle = "#e6d3b0"; g.fill();
+    const f = clamp((B ? B.score : 0) / top, 0, 1); if (f > 0){ rr(g, sx, by0, Math.max(8, sw * f), 8, 4); g.fillStyle = "#f2b33d"; g.fill(); }
+    const s = starsNow();
+    [L.st[0], L.st[1], L.st[2]].forEach((v, k) => {
+      const x = sx + sw * clamp(v / top, .12, 1) - (k === 2 ? 6 : 0);
+      g.font = "900 14px system-ui,sans-serif"; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "#fbf1dc"; g.strokeText("★", x, by0 + 4);
+      g.fillStyle = s > k ? "#f2a91d" : "#c8b28c"; g.fillText("★", x, by0 + 4);
+    });
+  } else {
+    g.textAlign = "right"; g.fillStyle = "#8a6a48"; g.font = "700 11px system-ui,sans-serif"; g.fillText("Daily #" + D.n, px + pw - 10, py + ph - 14);
+  }
+  // goal
+  const gx0 = px + mw + 14, gx1 = sx - 6, gw = gx1 - gx0, gc = py + ph / 2 + 6;
+  g.textAlign = "left"; g.fillStyle = "#8a6a48"; g.font = "800 10px system-ui,sans-serif"; g.fillText(runDaily ? "SCORE ATTACK" : "GOAL", gx0, py + 15);
+  for (const k in goalPos) delete goalPos[k];
+  const k = L.g.k;
+  if (k === "collect"){
+    const n = L.g.it.length, slot = gw / n, isz = Math.min(32, slot * .55);
+    L.g.it.forEach(([t, need], q) => {
+      const cx = gx0 + slot * q + Math.min(isz * .6, slot * .3), left = Math.max(0, need - (B ? B.got[t] : 0)), pop = goalPop[t] || 0, sc = 1 + pop * .25;
+      goalPos[t] = { x: cx, y: gc };
+      g.drawImage(spr(t), cx - isz * sc / 2, gc - isz * sc / 2, isz * sc, isz * sc);
+      g.textAlign = "left"; g.textBaseline = "middle";
+      if (left){ g.fillStyle = "#3b2416"; g.font = "900 17px system-ui,sans-serif"; g.fillText(String(left), cx + isz * .55, gc + 2); }
+      else { g.fillStyle = "#2e9e5b"; g.font = "900 19px system-ui,sans-serif"; g.fillText("✓", cx + isz * .55, gc + 2); }
+    });
+  } else if (k === "frost"){
+    const cx = gx0 + 16, left = B ? goalLeft(B, L.g) : 0, sc = 1 + (goalPop.f || 0) * .25;
+    goalPos.f = { x: cx, y: gc };
+    g.save(); g.translate(cx, gc); g.scale(sc, sc); icing(-13, -13, 26, 2); g.restore();
+    g.textAlign = "left"; g.fillStyle = left ? "#3b2416" : "#2e9e5b"; g.font = "900 17px system-ui,sans-serif"; g.fillText(left ? String(left) : "✓", cx + 20, gc + 1);
+    if (gw > 120){ g.fillStyle = "#8a6a48"; g.font = "700 11px system-ui,sans-serif"; g.fillText("icing", cx + 20 + g.measureText(String(left || "")).width + 26, gc + 2); }
+  } else if (k === "score"){
+    const done = B && B.score >= L.g.n;
+    g.fillStyle = done ? "#2e9e5b" : "#3b2416"; g.font = "900 17px system-ui,sans-serif"; g.fillText((done ? "✓ " : "Reach ") + fmt(L.g.n), gx0, gc + 1);
+  } else {
+    g.fillStyle = "#3b2416"; g.font = "800 13px system-ui,sans-serif"; g.fillText("Best today: " + fmt(dayBest), gx0, gc + 1);
+  }
+  g.restore();
+}
+function icing(x, y, s, n){
+  rr(g, x + 1, y + 1, s - 2, s - 2, s * .22); g.fillStyle = n > 1 ? "rgba(255,120,175,.9)" : "rgba(255,182,214,.85)"; g.fill();
+  g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = Math.max(1.5, s * .06); g.beginPath();
+  g.moveTo(x + s * .18, y + s * .3); g.quadraticCurveTo(x + s * .35, y + s * .55, x + s * .5, y + s * .32); g.quadraticCurveTo(x + s * .65, y + s * .12, x + s * .82, y + s * .36); g.stroke();
+  if (n > 1){ [[.3, .7, "#58a8ff"], [.6, .62, "#ffe27a"], [.45, .8, "#4fd6a0"], [.75, .78, "#fff"]].forEach(([a, b, c]) => { g.fillStyle = c; g.fillRect(x + s * a, y + s * b, s * .1, s * .05); }); }
+}
+function drawPiece(p, sx, sy, extra = 1, rot = 0){
+  const a = p.sq > 0 ? Math.sin((1 - p.sq) * Math.PI * 2) * p.sq * .22 : 0, born = p.born > 0 ? 1 + Math.sin(p.born * Math.PI) * .35 : 1;
+  g.save(); g.translate(sx, sy + cs * .42); g.rotate(rot); g.scale((1 + a) * extra * born, (1 - a) * extra * born);
+  if (p.s === 3){ const pul = .5 + .5 * Math.sin(T * 5 + p.id); g.fillStyle = `rgba(255,215,106,${.35 + pul * .3})`; g.beginPath(); g.arc(0, -cs * .42, cs * .47, 0, 7); g.fill(); }
+  if (p.s === 4){ const pul = .5 + .5 * Math.sin(T * 4); g.fillStyle = `rgba(255,140,220,${.25 + pul * .25})`; g.beginPath(); g.arc(0, -cs * .42, cs * .5, 0, 7); g.fill(); }
+  g.drawImage(spr(p.t), -cs / 2, -cs * .92, cs, cs);
+  if (p.s === 1 || p.s === 2){
+    g.save(); g.translate(0, -cs * .42); if (p.s === 2) g.rotate(Math.PI / 2);
+    g.fillStyle = "rgba(255,255,255,.55)"; for (const o of [-.16, 0, .16]) g.fillRect(-cs * .38, cs * o - cs * .025, cs * .76, cs * .05);
+    g.fillStyle = "#fff"; for (const s of [-1, 1]){ g.beginPath(); g.moveTo(s * cs * .5, 0); g.lineTo(s * cs * .36, -cs * .1); g.lineTo(s * cs * .36, cs * .1); g.fill(); }
+    g.restore();
+    // the Shrink bottle tag
+    g.save(); g.translate(cs * .3, -cs * .74); g.fillStyle = "#fffaf0"; g.beginPath(); g.arc(0, 0, cs * .13, 0, 7); g.fill();
+    g.fillStyle = "#3cc8ff"; g.beginPath(); g.arc(0, cs * .03, cs * .07, 0, 7); g.fill(); g.fillRect(-cs * .025, -cs * .09, cs * .05, cs * .07); g.restore();
+  }
+  if (p.s === 3){ g.fillStyle = "#fff6c0"; for (let k = 0; k < 4; k++){ const ang = T * 2 + k * 1.57; g.beginPath(); g.arc(Math.cos(ang) * cs * .4, -cs * .42 + Math.sin(ang) * cs * .4, cs * .045, 0, 7); g.fill(); } }
+  g.restore();
+}
+function drawBoard(){
+  g.save();
+  g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 24; g.shadowOffsetY = 8;
+  const fr = Math.max(8, cs * .2);
+  rr(g, bx - fr, by - fr, bw + fr * 2, bw + fr * 2, 18); const wg = g.createLinearGradient(0, by, 0, by + bw); wg.addColorStop(0, "#8a5434"); wg.addColorStop(1, "#5e351f"); g.fillStyle = wg; g.fill();
+  g.shadowColor = "transparent"; g.strokeStyle = "#f2b33d"; g.lineWidth = 2; rr(g, bx - fr + 4, by - fr + 4, bw + fr * 2 - 8, bw + fr * 2 - 8, 14); g.stroke();
+  rr(g, bx, by, bw, bw, 8); g.fillStyle = "#f7ecd6"; g.fill();
+  g.fillStyle = "#ecdcbc"; for (let i = 0; i < 64; i++) if (((i >> 3) + (i & 7)) & 1) g.fillRect(bx + (i & 7) * cs, by + (i >> 3) * cs, cs, cs);
+  if (B) for (let i = 0; i < 64; i++) if (B.frost[i]) icing(bx + (i & 7) * cs, by + (i >> 3) * cs, cs, B.frost[i]);
+  if (!B){ g.restore(); return; }
+  // selection, hint, cursor
+  const hl = (i, col, w) => { g.strokeStyle = col; g.lineWidth = w; rr(g, bx + (i & 7) * cs + 2, by + (i >> 3) * cs + 2, cs - 4, cs - 4, cs * .2); g.stroke(); };
+  if (sel >= 0){ g.fillStyle = "rgba(242,179,61,.3)"; rr(g, bx + (sel & 7) * cs + 2, by + (sel >> 3) * cs + 2, cs - 4, cs - 4, cs * .2); g.fill(); hl(sel, "#f2a91d", 3); }
+  g.save(); rr(g, bx, by, bw, bw, 8); g.clip();
+  const wig = hint && st === "idle" ? ((T % 1.5) < .7 ? Math.sin(T * 22) * .16 : 0) : 0;
+  for (let i = 0; i < 64; i++){
+    const p = B.cells[i]; if (!p || (SW && (p === SW.a || p === SW.b))) continue;
+    const sx = bx + (p.x + .5) * cs, sy = by + (p.y + .5) * cs; if (sy < by - cs) continue;
+    const hi = hint && (hint[0] === i || hint[1] === i);
+    drawPiece(p, sx, sy, i === sel ? 1.08 : 1, hi ? wig : 0);
+  }
+  if (SW){ for (const p of [SW.b, SW.a]) drawPiece(p, bx + (p.x + .5) * cs, by + (p.y + .5) * cs, 1.06); }
+  for (const d of dying){ const e = d.t / .28; g.globalAlpha = 1 - e; drawPiece(d.p, d.x, d.y, 1 + e * .5, e * 1.5); }
+  g.globalAlpha = 1;
+  g.restore();
+  // effects
+  for (const b of beams){
+    const e = b.life / b.max, al = 1 - e;
+    if (b.k === "row" || b.k === "col"){
+      const r = b.i >> 3, c = b.i & 7, th = cs * (.9 - e * .6);
+      const gr = b.k === "row" ? g.createLinearGradient(0, by + (r + .5) * cs - th / 2, 0, by + (r + .5) * cs + th / 2) : g.createLinearGradient(bx + (c + .5) * cs - th / 2, 0, bx + (c + .5) * cs + th / 2, 0);
+      gr.addColorStop(0, "rgba(120,220,255,0)"); gr.addColorStop(.5, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(120,220,255,0)"); g.fillStyle = gr;
+      if (b.k === "row") g.fillRect(bx - 6, by + (r + .5) * cs - th / 2, bw + 12, th); else g.fillRect(bx + (c + .5) * cs - th / 2, by - 6, th, bw + 12);
+    } else if (b.k === "ring"){
+      g.strokeStyle = `rgba(255,226,122,${al})`; g.lineWidth = 8 * al + 1; g.beginPath(); g.arc(b.x, b.y, b.R * (.3 + e * .7), 0, 7); g.stroke();
+    } else if (b.k === "bolt"){
+      g.strokeStyle = `rgba(255,150,230,${al})`; g.lineWidth = 3; g.beginPath(); g.moveTo(b.x, b.y);
+      for (let k = 1; k <= 5; k++){ const f = k / 5; g.lineTo(b.x + (b.tx - b.x) * f + (k < 5 ? (Math.random() - .5) * 14 : 0), b.y + (b.ty - b.y) * f + (k < 5 ? (Math.random() - .5) * 14 : 0)); }
+      g.stroke();
+    }
+  }
+  if (kbdOn && phase === "play"){ hl(cur, grab ? "#ff7eb0" : "#ffffff", 3); }
+  g.restore();
+}
+function wrap(t, maxW){ const out = []; let line = ""; for (const w of t.split(" ")){ const s = line ? line + " " + w : w; if (g.measureText(s).width > maxW && line){ out.push(line); line = w; } else line = s; } if (line) out.push(line); return out; }
+function drawAlice(){
+  const ok = ALICE.complete && ALICE.naturalWidth > 0;
+  const text = speech.t || (phase === "play" ? (runDaily ? DAILY.tip : L.tip) : "");
+  if (!text && phase !== "play") return;
+  if (wide){
+    const aw = Math.min(200, bx - 60); if (aw < 110) return;
+    const ah = aw * 4 / 3, ax = (bx - aw) / 2 - 6, ay = by + 6;
+    g.save(); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 20;
+    const arch = () => { g.beginPath(); g.moveTo(ax, ay + ah); g.lineTo(ax, ay + aw / 2); g.arc(ax + aw / 2, ay + aw / 2, aw / 2, Math.PI, 0); g.lineTo(ax + aw, ay + ah); g.closePath(); };
+    arch(); g.fillStyle = "#3a2430"; g.fill(); g.shadowColor = "transparent";
+    if (ok){ g.save(); arch(); g.clip(); const iw = ALICE.naturalWidth, ih = ALICE.naturalHeight, s = Math.max(aw / iw, ah / ih); g.drawImage(ALICE, ax + (aw - iw * s) / 2, ay + (ah - ih * s) * .2, iw * s, ih * s); g.restore(); }
+    arch(); g.strokeStyle = "#f2b33d"; g.lineWidth = 4; g.stroke(); g.restore();
+    if (text){
+      g.font = "700 14px system-ui,sans-serif"; const lines = wrap(text, aw + 20), bh = 16 + lines.length * 18, bx0 = ax - 16, by0 = ay + ah + 16, bwid = aw + 32;
+      rr(g, bx0, by0, bwid, bh, 14); g.fillStyle = "rgba(255,248,232,.96)"; g.fill();
+      g.beginPath(); g.moveTo(bx0 + bwid / 2 - 9, by0); g.lineTo(bx0 + bwid / 2, by0 - 10); g.lineTo(bx0 + bwid / 2 + 9, by0); g.fill();
+      g.fillStyle = "#2a1a10"; g.textAlign = "center"; g.textBaseline = "middle"; lines.forEach((l, k) => g.fillText(l, bx0 + bwid / 2, by0 + 17 + k * 18));
+    }
+    return;
+  }
+  const ay = by + bw + 14 + (H < 640 ? 0 : 8), rad = H < 640 ? 24 : 30, cx = bx + rad + 2, cy = ay + rad;
+  if (cy + rad > H - 4) return;
+  g.save();
+  g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fillStyle = "#3a2430"; g.fill();
+  if (ok){ g.save(); g.clip(); const iw = ALICE.naturalWidth, s0 = iw * .46; g.drawImage(ALICE, iw * .27, iw * .22, s0, s0, cx - rad, cy - rad, rad * 2, rad * 2); g.restore(); }
+  g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.strokeStyle = "#f2b33d"; g.lineWidth = 3; g.stroke();
+  if (text){
+    g.font = "700 14px system-ui,sans-serif";
+    const x0 = cx + rad + 12, wmax = bx + bw - x0, lines = wrap(text, wmax - 24).slice(0, 3), bh = 14 + lines.length * 18, y0 = cy - bh / 2;
+    rr(g, x0, y0, wmax, bh, 14); g.fillStyle = "rgba(255,248,232,.96)"; g.fill();
+    g.beginPath(); g.moveTo(x0, cy - 7); g.lineTo(x0 - 9, cy); g.lineTo(x0, cy + 7); g.fill();
+    g.fillStyle = "#2a1a10"; g.textAlign = "left"; g.textBaseline = "middle"; lines.forEach((l, k) => g.fillText(l, x0 + 12, y0 + 16 + k * 18));
+  }
+  g.restore();
+}
+function drawFx(){
+  for (const p of parts){
+    if (p.kind === "fly"){ const s = p.size * (1 - p.life / p.max * .4); if (p.t === "f"){ g.save(); g.translate(p.x, p.y); icing(-s / 2, -s / 2, s, 1); g.restore(); } else g.drawImage(spr(p.t), p.x - s / 2, p.y - s / 2, s, s); continue; }
+    const al = 1 - p.life / p.max; g.globalAlpha = Math.max(0, al); g.fillStyle = p.col;
+    if (p.kind === "star"){ g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.beginPath(); for (let k = 0; k < 8; k++){ const r = k & 1 ? p.size * .45 : p.size * 1.3, a = k * Math.PI / 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); g.restore(); }
+    else if (p.kind === "conf"){ g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillRect(-p.size, -p.size / 2, p.size * 2, p.size); g.restore(); }
+    else { g.beginPath(); g.arc(p.x, p.y, p.size * al + .5, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = 1;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const t of texts){ const al = 1 - t.life / t.max; g.globalAlpha = Math.max(0, al); g.font = `900 ${t.size}px system-ui,sans-serif`; g.lineWidth = 4; g.strokeStyle = "rgba(40,20,10,.8)"; g.strokeText(t.t, t.x, t.y); g.fillStyle = t.col; g.fillText(t.t, t.x, t.y); }
+  g.globalAlpha = 1;
+  if (comboT > 0 && comboN >= 2){
+    const e = 1 - comboT / 1.1, s = 1 + Math.max(0, .3 - e) * 1.5, y = by - Math.max(8, cs * .2) / 2;
+    g.save(); g.globalAlpha = Math.min(1, comboT * 2.5); g.translate(bx + bw / 2, y); g.scale(s, s);
+    g.font = "900 24px Georgia,serif"; const cw = g.measureText("Combo ×" + comboN).width + 30; rr(g, -cw / 2, -21, cw, 42, 21); g.fillStyle = "rgba(58,20,48,.9)"; g.fill(); g.strokeStyle = "#ffb3d1"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "#ffd0e4"; g.fillText("Combo ×" + comboN, 0, 1); g.restore();
+  }
+  for (const c of calls){
+    const e = c.life / c.max, s = e < .15 ? .6 + e / .15 * .5 : e < .25 ? 1.1 - (e - .15) : 1, al = e > .75 ? 1 - (e - .75) / .25 : 1;
+    const size = Math.min(c.size, bw / (c.t.length * .52));
+    g.save(); g.globalAlpha = al; g.translate(bx + bw / 2, by + bw / 2); g.scale(s, s); g.rotate(-.04);
+    g.font = `900 ${size}px Georgia,ui-serif,serif`; g.lineWidth = 9; g.strokeStyle = "rgba(50,16,40,.9)"; g.strokeText(c.t, 0, 0); g.fillStyle = c.col; g.fillText(c.t, 0, 0); g.restore();
+  }
+}
+function draw(){
+  g.drawImage(bg, 0, 0, W, H);
+  g.save();
+  if (shake > 0) g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  if (phase !== "intro"){ drawPanel(); }
+  drawBoard(); drawAlice(); drawFx();
+  g.restore();
+  if (flash > 0){ g.fillStyle = `rgba(255,236,200,${flash * .5})`; g.fillRect(0, 0, W, H); }
+}
+
+/* ---------- input */
+function cellAt(x, y){ const c = Math.floor((x - bx) / cs), r = Math.floor((y - by) / cs); return inb(r, c) ? at(r, c) : -1; }
+cv.addEventListener("pointerdown", e => {
+  if (phase !== "play") return;
+  e.preventDefault(); kbdOn = false;
+  const i = cellAt(e.clientX, e.clientY);
+  if (i < 0){ sel = -1; return; }
+  idleT = 0; hint = null;
+  if (st !== "idle") return;
+  if (sel >= 0 && sel !== i && adj(sel, i)){ requestSwap(sel, i); drag = null; return; }
+  sel = sel === i ? -1 : i; if (sel >= 0) snd("tap", 1.2);
+  drag = { i, x: e.clientX, y: e.clientY };
+});
+addEventListener("pointermove", e => {
+  if (!drag || phase !== "play") return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) < cs * .35) return;
+  const r = drag.i >> 3, c = drag.i & 7, nr = r + (Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0), nc = c + (Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0);
+  const i = drag.i; drag = null;
+  if (inb(nr, nc)) requestSwap(i, at(nr, nc));
+});
+addEventListener("pointerup", () => { drag = null; });
+addEventListener("pointercancel", () => { drag = null; });
+addEventListener("keydown", e => {
+  if (phase !== "play" || document.querySelector(".k-ov,.k-sheet")) return;
+  const dirs = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+  idleT = 0; hint = null;
+  if (dirs[e.key]){
+    e.preventDefault(); const [dr, dc] = dirs[e.key], r = cur >> 3, c = cur & 7, nr = r + dr, nc = c + dc;
+    if (!kbdOn){ kbdOn = true; return; }
+    if (!inb(nr, nc)) return;
+    if (grab){ const from = cur; cur = at(nr, nc); requestSwap(from, cur); grab = false; sel = -1; }
+    else cur = at(nr, nc);
+  } else if (e.key === " " || e.key === "Enter"){
+    e.preventDefault(); kbdOn = true; if (st !== "idle") return; grab = !grab; sel = grab ? cur : -1; snd("tap", grab ? 1.2 : .9);
+  } else if (e.key === "Escape"){ grab = false; sel = -1; }
+});
+addEventListener("contextmenu", e => e.preventDefault());
+
+/* ---------- intro: level map */
+const startEl = $("start"), mapEl = $("map"), goEl = $("go"), dailyEl = $("daily"), bstEl = $("bst"), glEl = $("gl");
+const starStr = n => "★".repeat(n) + "☆".repeat(3 - n);
+function goalText(lv){
+  const g0 = lv.g;
+  if (g0.k === "score") return `Reach ${fmt(g0.n)} points in ${lv.m} moves`;
+  if (g0.k === "collect") return "Clear " + g0.it.map(([t, n]) => n + " " + NAMES[t]).join(g0.it.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1") + ` in ${lv.m} moves`;
+  if (g0.k === "frost") return `Clear all the pink icing in ${lv.m} moves`;
+  return "";
+}
+function renderIntro(){
+  if (URL_D.on){
+    mapEl.hidden = true; dailyEl.hidden = true; goEl.textContent = "Play Daily #" + URL_D.n;
+    glEl.textContent = "Score attack: as many points as you can in 20 moves";
+    const db = Kit.dailyBest(URL_D.day).best; bstEl.textContent = "Same board for everyone today" + (db ? " · Today's best: " + fmt(db) : "");
+    return;
+  }
+  mapEl.hidden = false;
+  mapEl.innerHTML = LV.map((lv, i) => { const open = i < PR.open;
+    return `<button data-l="${i}" aria-pressed="${i === PR.sel}" class="${open ? "" : "lk"}" aria-label="Level ${i + 1}${open ? ", " + PR.stars[i] + " stars" : ", locked"}">${i + 1}<small>${open ? starStr(PR.stars[i]) : "🔒"}</small></button>`; }).join("");
+  const lv = LV[PR.sel]; glEl.textContent = "Level " + (PR.sel + 1) + ": " + goalText(lv);
+  goEl.textContent = "Play Level " + (PR.sel + 1);
+  const db = Kit.dailyBest(TODAY.day).best;
+  dailyEl.hidden = false; dailyEl.textContent = "Daily #" + TODAY.n + " · 20-move score attack" + (db ? " · best " + fmt(db) : "");
+  const ts = totalStars(), next = POCKET.find(p => ts < p.n), have = POCKET.filter(p => ts >= p.n);
+  bstEl.textContent = "★ " + ts + " of " + LV.length * 3 + (have.length ? " · Alice's pocket: " + have.map(p => p.name.replace(/^a /, "")).join(", ") : "") + (next ? " · " + next.n + "★ unlocks " + next.name : "");
+}
+mapEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if (!b) return; const i = +b.dataset.l;
+  if (i >= PR.open){ Kit.sfx("bad", 1.3); b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); glEl.textContent = "Win level " + i + " to open this one."; return; }
+  if (i === PR.sel && b === document.activeElement && e.detail > 1){ start({ level: i }); return; }
+  PR.sel = i; save(); Kit.sfx("tap", 1 + i * .02); renderIntro(); preview();
+});
+goEl.addEventListener("click", () => start({ level: PR.sel, daily: URL_D.on }));
+dailyEl.addEventListener("click", () => start({ daily: true }));
+
+/* ---------- flow */
+function preview(){ const lv = URL_D.on ? DAILY : LV[PR.sel]; B = newBoard({ colors: lv.c, seed: URL_D.on ? URL_D.seed : (Math.random() * 1e9) | 0, frost: lv.f }); L = lv; moves = lv.m; }
+function start(o){
+  document.querySelector(".k-ov")?.remove();
+  startEl.hidden = true;
+  runDaily = !!o.daily; if (runDaily && !D.on) D = TODAY;
+  lvI = runDaily ? -1 : clamp(o.level | 0, 0, PR.open - 1);
+  L = runDaily ? DAILY : LV[lvI];
+  B = newBoard({ colors: L.c, seed: runDaily ? D.seed : (Math.random() * 2e9) | 0, frost: L.f });
+  if (!runDaily){
+    const ts = totalStars(), plain = () => { const ok = []; for (let i = 0; i < 64; i++) if (B.cells[i] && !B.cells[i].s) ok.push(i); return ok[Math.floor(B.rng() * ok.length)]; };
+    for (const pk of POCKET) if (ts >= pk.n){ const p = B.cells[plain()]; p.s = pk.s === 1 ? (B.rng() < .5 ? 1 : 2) : pk.s; if (pk.s === 4) p.t = -1; p.born = 1; }
+  }
+  B.cells.forEach((p, i) => { if (p){ p.x = i & 7; p.y = (i >> 3) - 8 - Math.random() * .5; p.vy = 0; } });
+  phase = "play"; st = "fall"; moves = L.m; depth = 1; moveCleared = 0; curious = false; SW = null; sel = -1; grab = false; hint = null; idleT = 0;
+  ended = false; winning = false; targetSaid = false; endT = 0; comboT = 0; landSfx = true; settleT = 0; dayBest = runDaily ? Kit.dailyBest(D.day).best : 0;
+  parts.length = 0; texts.length = 0; beams.length = 0; calls.length = 0; dying.length = 0;
+  hud.set(runDaily ? "Daily #" + D.n : "Level " + (lvI + 1));
+  Kit.count("start"); if (runDaily) Kit.count("daily"); Kit.sfx("whoosh");
+  say(runDaily ? DAILY.tip : (lvI === 0 && !PR.taught ? L.tip : pick(LINES.start) + " " + goalText(L) + "."), 3.5);
+  try { goEl.blur(); } catch {}
+}
+function finish(win){
+  if (ended) return; ended = true; phase = "over"; st = "done";
+  const score = B.score;
+  let stars = 0, newLv = -1, gained = 0;
+  if (runDaily){ Kit.count("over"); }
+  else if (win){
+    Kit.runEnd(); Kit.count("level", { z: lvI + 1 });
+    stars = starsNow(); gained = Math.max(0, stars - PR.stars[lvI]); PR.stars[lvI] = Math.max(PR.stars[lvI], stars);
+    if (lvI + 1 < LV.length && PR.open < lvI + 2){ PR.open = lvI + 2; newLv = lvI + 1; }
+    if (lvI + 1 < LV.length) PR.sel = lvI + 1;
+    save();
+  } else Kit.count("over");
+  const b = runDaily ? null : Kit.best(score, "best_" + (lvI + 1)), db = runDaily ? Kit.dailyBest(D.day, score) : null;
+  const ts = totalStars(), unlocked = !runDaily && win ? POCKET.find(p => ts >= p.n && ts - gained < p.n) : null;
+  const quote = "Alice: \"" + pick(win ? LINES.win : LINES.lose) + "\"";
+  const last = lvI === LV.length - 1;
+  const sub = runDaily ? "Twenty moves, one board, the same for everyone today. " + quote
+    : win ? starStr(stars) + "  " + (last ? "You finished all of Wonderland! " : newLv >= 0 ? "Level " + (newLv + 1) + " is open. " : "") + (unlocked ? "New in Alice's pocket: " + unlocked.name + " at the start of each level! " : "") + quote
+    : "Goal left: " + goalLeftText() + ". " + quote;
+  const again = () => start({ level: lvI, daily: runDaily });
+  Kit.end({
+    title: runDaily ? "Teatime!" : win ? (last ? "Wonderland cleared!" : "Level " + (lvI + 1) + " complete!") : "Out of moves!",
+    big: fmt(score), face: ART,
+    best: db ? { best: fmt(db.best), isNew: db.isNew, label: "Today's best" } : { best: fmt(b.best), isNew: b.isNew, label: "Best on level " + (lvI + 1) },
+    sub,
+    primary: runDaily ? { label: "Try today's again", fn: again } : win && !last ? { label: "Next: Level " + (lvI + 2), fn: () => start({ level: lvI + 1 }) } : { label: win ? "Play again" : "Try again", fn: again },
+    retry: win && !last && !runDaily ? again : undefined,
+    gameTitle: TITLE,
+    ...(db ? { daily: D, shareText: `Daily #${D.n} in ${TITLE}: I scored ${fmt(score)}. Beat it:`, shareUrl: Kit.dailyUrl(D.day) }
+      : { shareText: win ? `I cleared level ${lvI + 1} of ${TITLE} with ${stars} stars and ${fmt(score)} points. Can you?` : `I'm stuck on level ${lvI + 1} of ${TITLE}. Can you beat it?` })
+  });
+  const ov = document.querySelector(".k-ov");
+  const img = ov?.querySelector("img"); if (img) img.style.objectPosition = "50% 22%";
+  const row = ov?.querySelector(".k-row");
+  if (row && !URL_D.on){
+    const mb = document.createElement("button"); mb.className = "k-btn k-g"; mb.textContent = "Level map ★ " + totalStars();
+    mb.addEventListener("click", () => { ov.remove(); showIntro(); });
+    row.prepend(mb);
+  }
+}
+function goalLeftText(){
+  const g0 = L.g;
+  if (g0.k === "score") return fmt(g0.n - B.score) + " points";
+  if (g0.k === "collect") return g0.it.filter(([t, n]) => B.got[t] < n).map(([t, n]) => (n - B.got[t]) + " " + (n - B.got[t] === 1 ? ONE[t] : NAMES[t])).join(", ");
+  if (g0.k === "frost") return goalLeft(B, g0) + " icing";
+  return "";
+}
+function showIntro(){ phase = "intro"; st = "idle"; renderIntro(); preview(); startEl.hidden = false; hud.set("Potion Match"); try { goEl.focus({ preventScroll: true }); } catch {} }
+
+/* ---------- loop */
+let lastTs = 0;
+function frame(ts){
+  const dt = Math.min(.05, lastTs ? (ts - lastTs) / 1000 : 0); lastTs = ts;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+addEventListener("resize", () => layout());
+layout(); renderIntro(); preview();
+requestAnimationFrame(frame);
+try { goEl.focus({ preventScroll: true }); } catch {}
+
+/* ---------- live state for tests. board: one string per row. Plain treats are C B T H W M (cake, bottle, teacup, heart,
+   watch, mushroom); a Shrink bottle is the lowercase letter, a 3×3 blast the digit 1-6, the Cheshire grin "*", empty "." */
+const cellCh = p => !p ? "." : p.s === 4 || p.t < 0 ? "*" : p.s === 3 ? String(p.t + 1) : p.s ? CH[p.t].toLowerCase() : CH[p.t];
+window.__game = {
+  get phase(){ return phase; }, get score(){ return B ? B.score : 0; }, get level(){ return runDaily ? 0 : lvI + 1; }, get moves(){ return moves; },
+  get board(){ const out = []; for (let r = 0; r < 8; r++){ let s = ""; for (let c = 0; c < 8; c++) s += cellCh(B && B.cells[at(r, c)]); out.push(s); } return out; },
+  get frost(){ const out = []; for (let r = 0; r < 8; r++) out.push(B ? B.frost.slice(r * 8, r * 8 + 8).join("") : ""); return out; },
+  get state(){ return st; }, get daily(){ return runDaily ? { day: D.day, n: D.n, seed: D.seed } : null; },
+  get goal(){ return { kind: runDaily ? "daily" : L.g.k, text: runDaily ? "Score attack" : goalText(L), left: runDaily ? null : goalLeft(B, L.g) }; },
+  get stars(){ return { now: starsNow(), perLevel: PR.stars.slice(), open: PR.open, total: totalStars() }; },
+  get hint(){ return B ? findMove(B) : null; }, levels: LV.length,
+  start: (level = 1, daily = false) => start({ level: level - 1, daily }),
+  swap: (r1, c1, r2, c2) => { if (st !== "idle") return false; requestSwap(at(r1, c1), at(r2, c2)); return st === "swap"; }
+};
+})();
+</script>
+</body>
+</html>

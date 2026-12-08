@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en" data-game="tower">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Birbal's Khichdi Tower · Kirdaar Play</title>
+<meta name="description" content="Tap to drop each clay pot. Line them up perfectly and stack Birbal's khichdi tower into the stars.">
+<meta property="og:title" content="Birbal's Khichdi Tower">
+<meta property="og:description" content="One tap per pot. How high can you stack it?">
+<meta name="theme-color" content="#1b1430">
+<style>
+html,body{margin:0;height:100%;background:#1b1430;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.st{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 38%,rgba(27,20,48,.35),rgba(14,10,26,.9) 72%);cursor:pointer}
+.st[hidden]{display:none}
+.st .fr{width:132px;height:176px;border-radius:70px 70px 18px 18px;border:4px solid var(--accent,#f2b33d);overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 7px rgba(242,179,61,.18);animation:bob 2.4s ease-in-out infinite}
+.st .fr img{width:100%;height:100%;object-fit:cover;object-position:55% 10%;display:block}
+.st h1{font:900 40px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}
+.st h1 em{font-style:normal;color:var(--accent,#f2b33d);display:block;font-size:48px}
+.st p{margin:0;max-width:30ch;color:#e6d9c2;font-size:16px;line-height:1.4}
+.st .bst{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#b8a98f;min-height:1em}
+.st button{border:0;border-radius:999px;padding:17px 30px;font:800 18px system-ui,sans-serif;background:var(--accent,#f2b33d);color:var(--ink,#1b1408);min-width:220px;cursor:pointer;box-shadow:0 8px 24px rgba(242,179,61,.35);animation:pulse 1.6s ease-in-out infinite}
+.st .tag{font-size:15px;color:#f6efe2;font-weight:700}
+.st .comm{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b8a98f;border:1px solid #4a3d5a;border-radius:999px;padding:4px 10px}
+.st .comm[hidden],.st .tag[hidden]{display:none}
+.st button.dl{background:rgba(0,0,0,.3);color:#f6efe2;border:2px solid var(--accent,#f2b33d);box-shadow:none;animation:none;padding:12px 22px;font-size:16px;min-width:0}
+.st button.dl[hidden]{display:none}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion: reduce){.st .fr,.st button{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="st" id="start">
+  <div class="fr"><img id="heroImg" src="/art/birbal-480.webp" alt="Birbal"></div>
+  <h1 id="startH">Birbal's <em>Khichdi Tower</em></h1>
+  <p class="tag" id="tagline" hidden></p>
+  <p id="startLine">Tap to drop each pot. Line it up perfectly to keep it wide.</p>
+  <button id="go" autofocus>Play</button>
+  <button id="daily" class="dl" hidden></button>
+  <div class="bst" id="bst"></div>
+  <span class="comm" id="comm" hidden>Made by the community</span>
+</div>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+"use strict";
+
+// LOGIC START
+// World units: x is centred on the tower, y grows upward from the ground. One floor is one pot.
+const T = { W0: 200, FH: 34, RANGE: 270, GROW: 8, G: 1700, MAXDEB: 12, MAXEV: 32, EASE: 150 };
+// A creator recipe's difficulty, 1 to 5 (3 = ours): higher slides faster with a tighter perfect window.
+const TUNE = { d: 3 };
+const tk = () => Math.max(-2, Math.min(2, Math.round(TUNE.d - 3) || 0));
+// Slide speed (units per second) and perfect tolerance (units) for the pot on floor f.
+function speedFor(f){ const k = tk(); return Math.min(560 + k * 20, (175 + 6 * f) * (1 + k * .08)); }
+function tolFor(f){ const k = tk(); return Math.max(4.5 - k * .4, 9 - k * .9 - 0.07 * f); }
+// seed 0 (or none) is the original game. A daily seed varies the side each pot enters from and its speed (+-10%,
+// gentler on the first floors), so everyone gets the same tower today and a different one tomorrow.
+function newGame(seed){
+  const sd = Math.max(0, Math.min(2147483646, Math.round(Number(seed)) || 0));
+  const s = { pots: [{ cx: 0, w: T.W0, f: 0 }], cur: null, score: 0, combo: 0, maxCombo: 0, perfects: 0, over: false, revived: false, t: 0, debris: [], events: [], seed: sd, rs: sd };
+  spawn(s); return s;
+}
+function rnd(s){ s.rs = (s.rs + 0x6D2B79F5) | 0; let t = Math.imul(s.rs ^ s.rs >>> 15, 1 | s.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+// The next pot enters at the width of the pot below it: from alternating sides, or the seed's side in a daily.
+function spawn(s){
+  const top = s.pots[s.pots.length - 1], f = s.pots.length;
+  if (!s.seed){ const dir = f % 2 ? 1 : -1; s.cur = { cx: -dir * T.RANGE, w: top.w, f, v: dir * speedFor(f) }; return; }
+  const dir = rnd(s) < .5 ? 1 : -1, m = f <= 3 ? .88 + .1 * rnd(s) : .9 + .2 * rnd(s);
+  s.cur = { cx: -dir * T.RANGE, w: top.w, f, v: dir * Math.min(600, speedFor(f) * m) };
+}
+function pushEvent(s, ev){ s.events.push(ev); if (s.events.length > T.MAXEV) s.events.shift(); }
+function addDebris(s, d){ s.debris.push(d); if (s.debris.length > T.MAXDEB) s.debris.shift(); }
+function step(s, dt){
+  s.t += dt;
+  const c = s.cur;
+  if (c && !s.over){
+    c.cx += c.v * dt;
+    if (c.cx > T.RANGE){ c.cx = 2 * T.RANGE - c.cx; c.v = -Math.abs(c.v); }
+    else if (c.cx < -T.RANGE){ c.cx = -2 * T.RANGE - c.cx; c.v = Math.abs(c.v); }
+  }
+  const floorY = s.pots.length * T.FH;
+  for (let i = s.debris.length - 1; i >= 0; i--){
+    const d = s.debris[i];
+    d.vy -= T.G * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.vr * dt;
+    if (d.y < -120 || d.y < floorY - 1600) s.debris.splice(i, 1);
+  }
+}
+// Drop the sliding pot. Returns the event: perfect, slice or miss.
+function drop(s){
+  if (s.over || !s.cur) return null;
+  const c = s.cur, top = s.pots[s.pots.length - 1], d = c.cx - top.cx, f = c.f, yc = f * T.FH + T.FH / 2;
+  let ev;
+  if (Math.abs(d) <= tolFor(f)){
+    s.combo++; s.perfects++; s.maxCombo = Math.max(s.maxCombo, s.combo);
+    let w = c.w, grew = 0;
+    if (s.combo >= 3 && w < T.W0){ grew = Math.min(T.W0, w + T.GROW) - w; w += grew; }
+    s.pots.push({ cx: top.cx, w, f });
+    ev = { type: "perfect", f, combo: s.combo, grew, cx: top.cx, w };
+  } else {
+    const L = Math.max(c.cx - c.w / 2, top.cx - top.w / 2), R = Math.min(c.cx + c.w / 2, top.cx + top.w / 2), ov = R - L, side = d > 0 ? 1 : -1;
+    s.combo = 0;
+    if (ov < 2){
+      s.over = true; s.cur = null;
+      addDebris(s, { x: c.cx, y: yc, w: c.w, vx: side * 110, vy: 60, rot: 0, vr: side * 1.6, f });
+      // a near miss: the pot fell off by less than a quarter of its width (or 12 units)
+      const gap = Math.abs(d) - (c.w + top.w) / 2;
+      ev = { type: "miss", f, cx: c.cx, w: c.w, side, near: gap < Math.max(12, c.w * .25) };
+      pushEvent(s, ev); return ev;
+    }
+    const cw = c.w - ov, px = side > 0 ? R + cw / 2 : L - cw / 2;
+    addDebris(s, { x: px, y: yc, w: cw, vx: side * (80 + Math.min(120, cw)), vy: 90, rot: 0, vr: side * (1.5 + 50 / (cw + 20)), f });
+    s.pots.push({ cx: (L + R) / 2, w: ov, f });
+    ev = { type: "slice", f, cut: cw, cx: (L + R) / 2, w: ov, side, px };
+  }
+  s.score = s.pots.length - 1;
+  pushEvent(s, ev);
+  spawn(s);
+  return ev;
+}
+// Test "first" arm b: the run's first pot enters already over the tower's edge, so a tap straight after Play lands
+// (a slice) instead of dropping it into the void at score 0. Simulated: 31% of first runs ended at 0 in under half a second
+// when a third of players tap again right after Play; with this, none do, and the median score is unchanged.
+function easeFirst(s){ if (s.cur && s.pots.length === 1) s.cur.cx = Math.sign(s.cur.cx || -1) * T.EASE; return s; }
+// One continue per run: the fallen pot is forgiven and a fresh one slides in.
+function revive(s){
+  if (!s.over || s.revived) return false;
+  s.over = false; s.revived = true; s.combo = 0; spawn(s);
+  pushEvent(s, { type: "revive" });
+  return true;
+}
+// LOGIC END
+
+/* ---------- creator recipe (docs/recipe.md): null plays our original. The server validated it; we clamp again here
+   and only ever draw its text as text (textContent, fillText). */
+// RECIPE START
+const Recipe = (() => {
+  const str = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max).trim() : "";
+  const lines = (a, n = 12, max = 80) => Array.isArray(a) ? a.slice(0, 50).map(s => str(s, max)).filter(Boolean).slice(0, n) : [];
+  const col = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  const art = v => typeof v === "string" && /^\/art\/[a-z0-9][a-z0-9_-]{0,63}\.(webp|jpg|png)$/i.test(v) ? v : null;
+  const int = (v, lo, hi, d) => { const n = typeof v === "number" || typeof v === "string" ? Math.round(Number(v)) : NaN; return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  function clean(R){
+    if (!R || typeof R !== "object" || Array.isArray(R)) return null;
+    const h = obj(R.hero), r = obj(R.rival), p = obj(R.palette), w = obj(R.words), it = obj(R.items), t = str(R.title, 40);
+    const palette = {}; for (const k of ["sky", "ground", "accent"]) { const c = col(p[k]); if (c) palette[k] = c; }
+    const items = {}; for (const k of ["good", "bad", "collect"]) { const s = str(it[k], 20); if (s) items[k] = s; }
+    return { title: t.length >= 3 ? t : "", tagline: str(R.tagline, 80),
+      hero: { name: str(h.name, 24), art: art(h.art) }, rival: { name: str(r.name, 24), art: art(r.art) }, palette,
+      words: { start: str(w.start, 80), win: lines(w.win), lose: lines(w.lose), quips: lines(w.quips) }, items,
+      difficulty: int(R.difficulty, 1, 5, 3), seed: int(R.seed, 0, 2147483647, 0) };
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+  const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  // push c toward black or white (whichever is away from `bg`) until the pair reads at `ratio`
+  const readable = (c, bg, ratio = 4.5) => { let x = c; const to = lum(bg) > .18 ? "#000000" : "#ffffff"; for (let i = 0; i < 24 && contrast(x, bg) < ratio; i++) x = mix(x, to, .15); return x; };
+  const darkTo = (c, maxL) => { let x = c; for (let i = 0; i < 30 && lum(x) > maxL; i++) x = mix(x, "#000000", .12); return x; };
+  const lightTo = (c, minL) => { let x = c; for (let i = 0; i < 30 && lum(x) < minL; i++) x = mix(x, "#ffffff", .12); return x; };
+  const inkOn = bg => contrast("#1b1408", bg) >= contrast("#ffffff", bg) ? "#1b1408" : "#ffffff";
+  const pick = (a, i) => a[((i % a.length) + a.length) % a.length];
+  return { clean, mix, lum, contrast, readable, darkTo, lightTo, inkOn, pick, str };
+})();
+// What the game calls things and how it looks. theme(null) is our original, word for word.
+function theme(R){
+  const C = Recipe, P = R?.palette || {};
+  const t = { recipe: !!R, title: R?.title || "Birbal's Khichdi Tower", hud: R?.title || "Khichdi Tower", tagline: R?.tagline || "",
+    hero: R?.hero?.name || "Birbal", heroArt: R?.hero?.art || "/art/birbal-480.webp",
+    things: R?.items?.collect || R?.items?.good || "pots", d: R?.difficulty || 3,
+    start: R?.words?.start || (R ? "" : "Tap to drop each pot. Line it up perfectly to keep it wide."),
+    win: R?.words?.win || [], lose: R?.words?.lose || [], quips: R?.words?.quips || [],
+    sky: null, ground0: "#3a2418", ground1: "#160d0a", roof: "40,22,52", accent: "#f2b33d", ink: "#1b1408" };
+  if (R && !t.start) t.start = `Tap to drop the ${t.things} one at a time. Line each up perfectly to keep it wide.`;
+  if (P.sky) {   // three stages as the tower climbs: dusk, evening, night; each top, middle, bottom
+    const s = C.darkTo(P.sky, .12), lo = C.lightTo(C.mix(s, P.accent || "#fca85c", .45), .18);
+    t.sky = [[C.mix(s, "#000000", .2), s, C.darkTo(lo, .35)], [C.mix(s, "#000000", .55), C.mix(s, "#000000", .3), C.mix(s, lo, .4)], [C.mix(s, "#000000", .88), C.mix(s, "#000000", .8), C.mix(s, "#000000", .62)]];
+  }
+  if (P.ground) { const gr = C.darkTo(P.ground, .05); t.ground0 = gr; t.ground1 = C.mix(gr, "#000000", .6); const r = C.mix(gr, "#000000", .35); t.roof = [1, 3, 5].map(i => parseInt(r.slice(i, i + 2), 16)).join(","); }
+  if (P.accent) { t.accent = C.readable(C.lightTo(P.accent, .2), "#0e0a1a", 4.5); t.ink = C.inkOn(t.accent); }
+  return t;
+}
+// Lines Birbal (or the recipe's hero) says. Original lists stay as they are; a recipe's quips replace them.
+const GENERIC_OVER = ["A fallen stack is still a lesson.", "Gravity never loses an argument.", "Steady now. Try again."];
+function milestoneLine(t, score, orig){ return t.quips.length ? Recipe.pick(t.quips, score / 10 - 1) : orig[(score / 10 - 1) % orig.length]; }
+function comboLine(t, combo, orig){ return t.quips.length ? Recipe.pick(t.quips, combo / 5 + 3) : orig[(combo / 5 - 1) % orig.length]; }
+function overLine(t, score, orig){ return !t.recipe ? orig[score % orig.length] : (score >= 30 && t.win.length ? Recipe.pick(t.win, score) : t.lose.length ? Recipe.pick(t.lose, score) : Recipe.pick(GENERIC_OVER, score)); }
+function endTexts(t, score, maxCombo, q, close){
+  return { title: score >= 30 ? "What a tower!" : close ? "So close!" : t.recipe ? "Down it goes!" : "The pot fell!",
+    sub: t.hero + ": \"" + q + "\"" + (maxCombo >= 3 ? " Longest perfect streak: " + maxCombo + "." : "") };
+}
+function shareText(t, score){ return t.recipe ? `I stacked ${score} ${t.things} for ${t.hero} in ${t.title}. Beat that:` : "I stacked " + score + " pots for Birbal. Beat that:"; }
+function dailyShareText(t, n, score){ return `Daily #${n} in ${t.title}: I got ${score}. Beat it:`; }
+function bestText(t, b){ return b ? "Best: " + b + " " + (t.recipe ? t.things : "floors") : ""; }
+// RECIPE END
+let TH = theme(null);
+
+/* ---------- setup */
+const cv = document.getElementById("c"), view = Kit.fit(cv), g = view.ctx;
+const hud = Kit.hud("Khichdi Tower");
+const BEST = Kit.recipeId ? "best_r_" + Kit.recipeId : "best";   // a creator's game keeps its own best, set when its recipe lands
+let bestKey = "best";
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+let face = new Image(); face.src = "/art/birbal-480.webp";
+const startEl = document.getElementById("start"), bstEl = document.getElementById("bst");
+// The daily challenge: a ?daily link opens it; the start screen's second button starts today's in place.
+const URL_D = Kit.daily(), TODAY = URL_D.on ? URL_D : Kit.dailyFor(Kit.today());
+let D = URL_D, runDaily = false;
+const goEl = document.getElementById("go"), dailyEl = document.getElementById("daily");
+const showBest = () => {
+  const b = bestText(TH, Kit.get(bestKey, 0)), db = Kit.dailyBest(TODAY.day).best;
+  if (URL_D.on){ goEl.textContent = "Play Daily #" + URL_D.n; dailyEl.hidden = true; bstEl.textContent = "Same tower for everyone today" + (db ? " · Today's best: " + db : ""); return; }
+  bstEl.textContent = b;
+  dailyEl.hidden = false; dailyEl.textContent = "Today's challenge #" + TODAY.n + (db ? " · best " + db : "");
+};
+showBest();
+const menuSeed = () => URL_D.on ? URL_D.seed : 0;
+let hint = !Kit.get("taught", 0), nearEnd = false, firstLand = true;
+
+const QUIPS = [
+  "Ten pots! The fire below is getting jealous.",
+  "Twenty. The Emperor asks about lunch. I said: soon, soon.",
+  "Thirty floors. Patience is also an ingredient.",
+  "Forty! Even the clouds are lining up for a bowl.",
+  "Fifty. Now the khichdi can see over the palace wall.",
+  "Sixty! I may need a longer ladle.",
+  "Seventy. The stars want the recipe. I said no.",
+  "Eighty! Up here the rice cooks by moonlight.",
+  "Ninety. The court astrologer is taking notes.",
+  "A hundred pots. Wisdom, like rice, rises slowly."
+];
+const COMBO_QUIPS = ["Not a grain wasted.", "Clean as a well-argued case.", "The Emperor would applaud. Loudly.", "Steady hands, steady mind."];
+const OVER_QUIPS = ["A fallen pot is still a lesson.", "Even I burn the rice sometimes.", "The khichdi waits. Try again.", "Gravity never loses an argument.", "Next time, aim with your patience."];
+const ACC = ["#f6e7c8", "#f7c548", "#7cc37f", "#7b95e6", "#f08f6a"];
+const HAND_START = "Stack them high. The fire is far, but so is lunch.";
+
+let S = newGame(menuSeed()), mode = "menu", acc = 0, last = 0, dyingT = 0, countedOver = false;
+let camY = 0, zoom = 1, shake = 0, flash = 0, flashCol = "255,255,255", scorePop = 0, landT = 1, landF = -1;
+const parts = [], texts = [], rings = [];
+const MAXP = 150, MAXT = 8, MAXR = 6;
+let steamT = 0, emberT = 0, skyH = 0;
+const bub = { text: "", t: 0, dur: 0 }, birb = { bounce: 0, sad: 0 };
+const stars = []; for (let i = 0; i < 90; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.3 + .3, p: Math.random() * 6.28 });
+const clouds = []; for (let i = 0; i < 5; i++) clouds.push({ x: Math.random(), y: 160 + i * 150, s: .6 + Math.random() * .7, v: .006 + Math.random() * .01 });
+
+function say(text, dur = 2.8){ bub.text = text; bub.t = 0; bub.dur = dur; }
+function addPart(p){ if (parts.length < MAXP) parts.push(p); }
+function addText(text, wx, wy, color, size){ if (texts.length >= MAXT) texts.shift(); texts.push({ text, wx, wy, color, size, life: 0, max: 1.1 }); }
+function burst(wx, wy, n, kind){
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 260;
+    addPart({ kind, x: wx + (Math.random() - .5) * 20, y: wy, vx: Math.cos(a) * sp, vy: Math.abs(Math.sin(a)) * sp * .9 + 60, life: 0, max: .6 + Math.random() * .6, size: kind === "grain" ? 2.2 : 2 + Math.random() * 2.5, rot: Math.random() * 6 });
+  }
+}
+const hasDebug = /debug/.test(location.search);
+// One change under test at a time (docs/playtest.md): arm b eases the first pot of the open game. The daily stays the same for all.
+const ARM = Kit.ab ? Kit.ab("first") : "a";
+
+/* ---------- flow */
+// start(daily): daily true plays today's challenge (or the linked day's), false the open game, undefined repeats the last kind.
+function start(daily){
+  if (daily === undefined) daily = mode === "menu" ? URL_D.on : runDaily;
+  document.querySelector(".k-ov")?.remove();
+  startEl.hidden = true;
+  runDaily = !!daily; if (runDaily && !D.on) D = TODAY;
+  S = newGame(runDaily ? D.seed : 0); if (!runDaily && ARM === "b") easeFirst(S); mode = "play"; dyingT = 0; countedOver = false; nearEnd = false; firstLand = true;
+  camY = 0; zoom = 1; skyH = 0; shake = 0; flash = 0; scorePop = 0; landF = -1;
+  parts.length = 0; texts.length = 0; rings.length = 0; birb.sad = 0;
+  hud.set(runDaily ? "Daily #" + D.n : TH.hud);
+  Kit.count("start"); if (runDaily) Kit.count("daily"); Kit.sfx("whoosh");
+  say(TH.recipe ? (TH.quips.length ? TH.quips[0] : "Stack them high.") : HAND_START, 2.6);
+}
+function tap(){
+  if (mode === "menu") { start(document.activeElement === dailyEl ? true : undefined); return; }
+  if (mode !== "play") return;
+  // playtests only: how early (-) or late (+) this tap was, in ms, against the moment the pot sat over the tower
+  if (S.cur && Kit.mark) Kit.mark("ms", 1000 * (S.cur.cx - S.pots[S.pots.length - 1].cx) / S.cur.v);
+  drop(S);
+}
+function showEnd(){
+  mode = "over";
+  const prev = Kit.get(bestKey, 0), b = Kit.best(S.score, bestKey);
+  const db = runDaily ? Kit.dailyBest(D.day, S.score) : null;
+  if (!countedOver){ countedOver = true; Kit.count("over"); }
+  const q = overLine(TH, S.score, OVER_QUIPS), et = endTexts(TH, S.score, S.maxCombo, q, nearEnd);
+  const short = !runDaily && prev > S.score && prev - S.score <= 3 ? " Just " + (prev - S.score) + " short of your best." : "";
+  Kit.end({
+    title: et.title,
+    big: S.score, face: TH.heroArt,
+    best: db ? { best: db.best, isNew: db.isNew, label: "Today's best" } : { best: b.best, isNew: b.isNew, label: "Best" },
+    sub: (db && db.isNew ? "Today's best: " + db.best + ". " : "") + et.sub + short,
+    primary: { label: runDaily ? "Try today's again" : "Play again", fn: () => start() },
+    gameTitle: TH.title,
+    ...(db ? { daily: D, shareText: dailyShareText(TH, D.n, S.score), shareUrl: Kit.dailyUrl(D.day) }
+      : { shareText: shareText(TH, S.score), ...(TH.recipe && Kit.recipeId ? { shareUrl: location.origin + location.pathname + "?r=" + Kit.recipeId } : {}) })
+  });
+  const ov = document.querySelector(".k-ov");
+  const img = ov?.querySelector("img"); if (img && !TH.recipe) img.style.objectPosition = "55% 12%";
+  if (ov && !S.revived && S.score >= 3){
+    const btn = document.createElement("button");
+    btn.className = "k-btn"; btn.textContent = "Continue from " + S.score;
+    btn.style.background = "#7dd88f";
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      await Kit.breakpoint("continue");
+      ov.remove(); cont();
+    });
+    ov.querySelector("#kPrimary")?.before(btn);
+  }
+  showBest();
+}
+function cont(){
+  if (!revive(S)) return;
+  mode = "play"; dyingT = 0; birb.sad = 0; zoom = 1;
+  say(TH.recipe ? "Once more. Careful now." : "Second helping. Careful now.", 2.2);
+}
+
+/* ---------- events from the logic: sound, juice, Birbal */
+function handleEvents(){
+  for (const ev of S.events){
+    if (ev.type === "perfect"){
+      const pitch = Math.min(2, 1 + (ev.combo - 1) * .07);
+      Kit.sfx("perfect", pitch); Kit.buzz(15);
+      if (ev.combo >= 3) Kit.sfx("combo", pitch);
+      if (ev.grew > 0) Kit.sfx("pop", 1.3);
+      if (rings.length >= MAXR) rings.shift();
+      rings.push({ cx: ev.cx, w: ev.w, f: ev.f, t: 0 });
+      burst(ev.cx, (ev.f + 1) * T.FH, ev.combo >= 3 ? 16 : 9, "grain");
+      addText(ev.combo >= 2 ? "PERFECT x" + ev.combo : "PERFECT", ev.cx, (ev.f + 1.6) * T.FH, "#ffe27a", ev.combo >= 3 ? 26 : 22);
+      if (ev.grew > 0) addText("+ wider", ev.cx + (ev.f % 2 ? 50 : -50), (ev.f + .6) * T.FH, "#9dffb0", 17);
+      if (ev.combo >= 3){ flash = .18; flashCol = "255,236,170"; }
+      birb.bounce = 1;
+      if (ev.combo > 0 && ev.combo % 5 === 0) say(comboLine(TH, ev.combo, COMBO_QUIPS), 2);
+    } else if (ev.type === "slice"){
+      Kit.sfx("land", .8 + Math.min(.6, ev.w / 400)); Kit.buzz(20);
+      Kit.sfx("tap", .7);
+      shake = Math.max(shake, Math.min(7, 2 + ev.cut / 12));
+      burst(ev.px, (ev.f + .5) * T.FH, 5, "chip");
+      addText(firstLand ? "NICE!" : "+1", ev.cx, (ev.f + 1.6) * T.FH, firstLand ? "#ffe27a" : "#ffffff", firstLand ? 26 : 20);
+    } else if (ev.type === "miss"){
+      Kit.sfx("bad"); Kit.buzz(140);
+      setTimeout(() => Kit.sfx("lose"), 250);
+      shake = 14; flash = .35; flashCol = "255,90,70"; birb.sad = 1;
+      nearEnd = !!ev.near;
+      if (ev.near) addText("SO CLOSE!", 0, (ev.f + 2.6) * T.FH, "#ff9d7a", 28);
+      mode = "dying"; dyingT = 0;
+      say(overLine(TH, S.score, OVER_QUIPS), 3);
+    } else if (ev.type === "revive"){
+      Kit.sfx("whoosh");
+    }
+    if (ev.type === "perfect" || ev.type === "slice"){
+      landT = 0; landF = ev.f; scorePop = 1;
+      if (firstLand){   // the first pot that lands: a little party, and the hint has done its job
+        firstLand = false; Kit.sfx("good", 1.1); burst(ev.cx, (ev.f + 1) * T.FH, 14, "spark"); shake = Math.max(shake, 5); flash = Math.max(flash, .16); flashCol = "255,236,170";
+        if (hint){ hint = false; Kit.set("taught", 1); }
+      }
+      if (S.score > 0 && S.score % 10 === 0){
+        say(milestoneLine(TH, S.score, QUIPS), 3);
+        setTimeout(() => Kit.sfx("win"), 120);
+        burst(ev.cx, (ev.f + 1) * T.FH, 22, "spark");
+        addText("FLOOR " + S.score, ev.cx, (ev.f + 3.2) * T.FH, TH.accent, 30);
+      }
+    }
+  }
+  S.events.length = 0;
+}
+
+/* ---------- fixed-step update (60 per second) */
+const DT = 1 / 60;
+function update(dt){
+  step(S, dt);
+  handleEvents();
+  const n = S.pots.length;
+  // camera: the sliding pot sits a little above the middle of the screen; on a fall, zoom out to show the whole tower
+  const H = view.H, groundY = H * .88, sc = scale();
+  let zT = 1, camT;
+  if (mode === "dying" || mode === "over"){
+    zT = Math.min(1, (groundY - H * .24) / (((n + 1) * T.FH + 30) * sc));
+    camT = 0;
+  } else camT = Math.max(0, (n + 1) * T.FH - (groundY - H * .4) / (sc * zoom));
+  zoom += (zT - zoom) * (1 - Math.exp(-dt * 3));
+  camY += (camT - camY) * (1 - Math.exp(-dt * (mode === "play" ? 6 : 3)));
+  skyH += (S.score / 45 - skyH) * (1 - Math.exp(-dt * 1.5));
+  if (mode === "dying"){ dyingT += dt; if (dyingT > .6) showEnd(); }
+  shake *= Math.exp(-dt * 9); if (shake < .05) shake = 0;
+  flash = Math.max(0, flash - dt * 1.4);
+  scorePop = Math.max(0, scorePop - dt * 4);
+  landT = Math.min(1, landT + dt * 5.5);
+  birb.bounce = Math.max(0, birb.bounce - dt * 2.5);
+  if (bub.dur) { bub.t += dt; if (bub.t > bub.dur) bub.dur = 0; }
+  // particles
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life += dt;
+    if (p.life >= p.max){ parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+    if (p.kind === "steam"){ p.x += p.vx * dt + Math.sin(p.life * 3 + p.rot) * .3; p.y += p.vy * dt; p.size += dt * 9; }
+    else if (p.kind === "ember"){ p.x += p.vx * dt; p.y += p.vy * dt; p.vx += Math.sin(p.life * 7 + p.rot) * 30 * dt; }
+    else { p.vy -= 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 8; }
+  }
+  for (let i = texts.length - 1; i >= 0; i--){ const t = texts[i]; t.life += dt; t.wy += dt * 40; if (t.life > t.max) texts.splice(i, 1); }
+  for (let i = rings.length - 1; i >= 0; i--){ rings[i].t += dt; if (rings[i].t > .55) rings.splice(i, 1); }
+  // khichdi steam from the top pot, embers from the hearth
+  steamT += dt; emberT += dt;
+  if (steamT > .14 && n > 1){
+    steamT = 0; const top = S.pots[n - 1];
+    addPart({ kind: "steam", x: top.cx + (Math.random() - .5) * top.w * .5, y: n * T.FH + 2, vx: (Math.random() - .5) * 10, vy: 26 + Math.random() * 14, life: 0, max: 1.6, size: 5, rot: Math.random() * 6 });
+  }
+  if (emberT > .2 && camY < 300){
+    emberT = 0;
+    addPart({ kind: "ember", x: (Math.random() - .5) * 60, y: 10, vx: (Math.random() - .5) * 20, vy: 40 + Math.random() * 50, life: 0, max: 1 + Math.random(), size: 1.6, rot: Math.random() * 6 });
+  }
+}
+function scale(){ return Math.min(view.W / 380, view.H / 720) * (view.W < 500 ? 1 : 1.05); }
+
+/* ---------- drawing */
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgb = c => "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")";
+const SKY = [
+  [[62, 44, 112], [206, 98, 104], [252, 168, 92]],
+  [[22, 22, 74], [78, 50, 122], [168, 80, 112]],
+  [[4, 6, 22], [10, 16, 50], [26, 34, 82]]
+];
+let SKYP = SKY;
+function skyAt(h){ h = Math.max(0, Math.min(1, h)); const i = h < .5 ? 0 : 1, f = h < .5 ? h * 2 : (h - .5) * 2; return [0, 1, 2].map(k => mix(SKYP[i][k], SKYP[i + 1][k], f)); }
+
+function potHue(f){ return { h: 18 + 10 * Math.sin(f * .23), l: 44 + 7 * Math.sin(f * .11 + 1) }; }
+// A clay handi segment, drawn from its top-left in screen space.
+function drawPot(cx, y, w, h, f, alpha){
+  if (w < .5) return;
+  const c = potHue(f), hw = w / 2, lip = Math.min(3.5, hw * .12), rim = h * .2;
+  g.save(); if (alpha != null) g.globalAlpha = alpha;
+  g.translate(cx, y);
+  const gr = g.createLinearGradient(-hw, 0, hw, 0);
+  gr.addColorStop(0, "hsl(" + c.h + ",58%," + (c.l - 16) + "%)");
+  gr.addColorStop(.32, "hsl(" + c.h + ",62%," + (c.l + 9) + "%)");
+  gr.addColorStop(.7, "hsl(" + c.h + ",58%," + c.l + "%)");
+  gr.addColorStop(1, "hsl(" + c.h + ",56%," + (c.l - 20) + "%)");
+  g.fillStyle = gr;
+  const bulge = Math.min(4, hw * .1), inset = Math.min(2.5, hw * .08);
+  g.beginPath();
+  g.moveTo(-hw + inset, h); g.lineTo(hw - inset, h);
+  g.quadraticCurveTo(hw + bulge, h * .55, hw, rim);
+  g.lineTo(-hw, rim);
+  g.quadraticCurveTo(-hw - bulge, h * .55, -hw + inset, h);
+  g.fill();
+  // painted band
+  if (w > 10){
+    g.fillStyle = ACC[f % ACC.length];
+    g.fillRect(-hw + 2, h * .5, w - 4, Math.max(1.5, h * .07));
+    if (w > 24){
+      g.beginPath();
+      const step = 12, r = Math.max(1, h * .05), yy = h * .7;
+      for (let x = -hw + 8; x < hw - 5; x += step){ g.moveTo(x + r, yy); g.arc(x, yy, r, 0, 6.283); }
+      g.fill();
+    }
+  }
+  // rim
+  g.fillStyle = "hsl(" + c.h + ",55%," + (c.l + 13) + "%)";
+  g.fillRect(-hw - lip, 0, w + lip * 2, rim);
+  g.fillStyle = "rgba(0,0,0,.22)";
+  g.fillRect(-hw - lip, rim - 1.5, w + lip * 2, 1.5);
+  g.restore();
+}
+
+function draw(){
+  const W = view.W, H = view.H, sc = scale(), k = sc * zoom, groundY = H * .88;
+  const hf = Math.min(1.2, skyH);
+  const sy = wy => groundY - (wy - camY) * k, sx = wx => W / 2 + wx * k;
+  g.save();
+  if (shake && !RM) g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  // sky
+  const sk = skyAt(hf), gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, rgb(sk[0])); gr.addColorStop(.55, rgb(sk[1])); gr.addColorStop(1, rgb(sk[2]));
+  g.fillStyle = gr; g.fillRect(-20, -20, W + 40, H + 40);
+  const now = performance.now() / 1000;
+  // stars
+  const sa = Math.max(0, Math.min(1, (hf - .2) / .4));
+  if (sa > 0){
+    g.fillStyle = "#fff";
+    for (const s of stars){
+      const yy = ((s.y * H + camY * k * .06) % H + H) % H;
+      g.globalAlpha = sa * (.45 + .55 * Math.sin(now * 2 + s.p) ** 2);
+      g.fillRect(s.x * W, yy, s.r, s.r);
+    }
+    g.globalAlpha = 1;
+    // moon
+    g.globalAlpha = sa; g.fillStyle = "#fff4d6";
+    g.beginPath(); g.arc(W * .8, H * .2, 22, 0, 6.283); g.fill();
+    g.fillStyle = rgb(sk[0]); g.beginPath(); g.arc(W * .8 + 9, H * .2 - 5, 19, 0, 6.283); g.fill();
+    g.globalAlpha = 1;
+  }
+  // setting sun
+  const sunY = groundY - 70 + camY * k * .35;
+  if (sunY < H + 80){
+    const sg = g.createRadialGradient(W * .28, sunY, 4, W * .28, sunY, 90);
+    sg.addColorStop(0, "rgba(255,230,160,.95)"); sg.addColorStop(.35, "rgba(255,170,90,.55)"); sg.addColorStop(1, "rgba(255,120,80,0)");
+    g.fillStyle = sg; g.fillRect(W * .28 - 90, sunY - 90, 180, 180);
+  }
+  // clouds drift
+  const ca = Math.max(0, 1 - hf * 1.4);
+  if (ca > 0){
+    g.fillStyle = "rgba(255,220,200," + (.18 * ca) + ")";
+    for (const c of clouds){
+      const x = ((c.x + now * c.v) % 1.3 - .15) * W, y = groundY - c.y * .9 + camY * k * .3 - 180;
+      if (y < -60 || y > H + 60) continue;
+      g.beginPath(); g.ellipse(x, y, 60 * c.s, 14 * c.s, 0, 0, 6.283); g.ellipse(x + 30 * c.s, y - 8 * c.s, 36 * c.s, 12 * c.s, 0, 0, 6.283); g.fill();
+    }
+  }
+  // distant palace roofline
+  const py = groundY + camY * k * .5;
+  if (py - 140 < H){
+    g.fillStyle = "rgba(" + TH.roof + "," + (.75 - hf * .3) + ")";
+    g.beginPath(); g.moveTo(0, py);
+    const domes = [[.06, 26, 30], [.2, 40, 60], [.36, 22, 34], [.64, 22, 34], [.8, 40, 60], [.94, 26, 30]];
+    g.lineTo(0, py - 30);
+    for (const [x, r, hgt] of domes){
+      const cx = x * W; g.lineTo(cx - r, py - hgt); g.arc(cx, py - hgt, r, Math.PI, 0); g.lineTo(cx + r, py - 30);
+      g.fillRect(cx - 1.5, py - hgt - r - 14, 3, 14);
+    }
+    g.lineTo(W, py - 30); g.lineTo(W, py); g.closePath(); g.fill();
+  }
+  // ground
+  const gy = sy(0);
+  if (gy < H + 10){
+    const eg = g.createLinearGradient(0, gy, 0, H);
+    eg.addColorStop(0, TH.ground0); eg.addColorStop(1, TH.ground1);
+    g.fillStyle = eg; g.fillRect(-20, gy, W + 40, H - gy + 30);
+  }
+  // hearth (floor 0): a clay stove with a small fire, as in the story the pot is far above it
+  {
+    const b = S.pots[0], x = sx(b.cx), y = sy(T.FH), w = b.w * k, h = T.FH * k;
+    if (y < H + 10){
+      g.fillStyle = "#5b4236"; g.fillRect(x - w / 2 - 6 * k, y + 4 * k, w + 12 * k, h - 4 * k);
+      g.fillStyle = "#73564a"; g.fillRect(x - w / 2 - 8 * k, y, w + 16 * k, 6 * k);
+      const fl = .6 + .4 * Math.sin(now * 13) * Math.sin(now * 7.3);
+      const fg = g.createRadialGradient(x, y + h * .75, 2, x, y + h * .75, 34 * k);
+      fg.addColorStop(0, "rgba(255,236,140," + (.95 * fl + .05) + ")"); fg.addColorStop(.5, "rgba(255,120,40,.6)"); fg.addColorStop(1, "rgba(255,80,20,0)");
+      g.fillStyle = "#1a0d08"; g.beginPath(); g.arc(x, y + h, 16 * k, Math.PI, 0); g.fill();
+      g.fillStyle = fg; g.fillRect(x - 34 * k, y + h * .75 - 34 * k, 68 * k, 68 * k);
+    }
+  }
+  // placed pots
+  const n = S.pots.length;
+  for (let i = 1; i < n; i++){
+    const p = S.pots[i], top = sy((i + 1) * T.FH);
+    if (top > H + 4 || top + T.FH * k < -4) continue;
+    if (i === landF && landT < 1){
+      const e = 1 - landT, sqx = 1 + .08 * e * Math.sin(landT * 9), sqy = 1 - .12 * e * Math.sin(landT * 9);
+      g.save(); g.translate(sx(p.cx), top + T.FH * k); g.scale(sqx, sqy);
+      drawPot(0, -T.FH * k, p.w * k, T.FH * k, p.f); g.restore();
+    } else drawPot(sx(p.cx), top, p.w * k, T.FH * k, p.f);
+  }
+  // khichdi peeking from the top pot
+  if (n > 1){
+    const p = S.pots[n - 1], y = sy(n * T.FH);
+    g.fillStyle = "#f4c84a"; g.beginPath(); g.ellipse(sx(p.cx), y + 1, Math.max(1, p.w * k / 2 - 4), 3 * k, 0, Math.PI, 0); g.fill();
+  }
+  // perfect rings
+  for (const r of rings){
+    const e = r.t / .55, grow = 6 + e * 26;
+    g.strokeStyle = "rgba(255,230,140," + (1 - e) + ")"; g.lineWidth = 2.5;
+    g.strokeRect(sx(r.cx) - r.w * k / 2 - grow, sy((r.f + 1) * T.FH) - grow * .5, r.w * k + grow * 2, T.FH * k + grow);
+  }
+  // sliding pot, with a soft shadow line on the tower top
+  if (S.cur && mode !== "dying" && mode !== "over"){
+    const c = S.cur, y = sy((c.f + 1) * T.FH), top = S.pots[n - 1];
+    g.fillStyle = "rgba(0,0,0,.18)";
+    const L = Math.max(c.cx - c.w / 2, top.cx - top.w / 2), R = Math.min(c.cx + c.w / 2, top.cx + top.w / 2);
+    if (R > L) g.fillRect(sx(L), y + T.FH * k - 3, (R - L) * k, 3);
+    drawPot(sx(c.cx), y - (mode === "menu" ? 4 * Math.sin(now * 3) : 0), c.w * k, T.FH * k, c.f);
+    // first-move hint over the real tower: the target slot and a tapping hand, lit when the pot lines up
+    if (hint && mode === "play"){
+      const tx = sx(top.cx), tw = top.w * k, th = T.FH * k, on = Math.abs(c.cx - top.cx) < Math.max(tolFor(c.f) * 2.5, 20);
+      g.save();
+      g.setLineDash([6, 5]); g.lineWidth = 2.5; g.strokeStyle = on ? "rgba(255,236,140,.95)" : "rgba(255,255,255," + (.45 + .25 * Math.sin(now * 6)) + ")";
+      g.strokeRect(tx - tw / 2, y, tw, th); g.setLineDash([]);
+      if (on){ g.fillStyle = "rgba(255,236,140,.22)"; g.fillRect(tx - tw / 2, y, tw, th); }
+      const hy = y - 30 - (on ? 0 : 6 * Math.abs(Math.sin(now * 8)));
+      const as = on ? 1.2 : 1;   // a chunky arrow pointing down at the slot
+      g.beginPath(); g.moveTo(tx, hy + 16 * as); g.lineTo(tx - 16 * as, hy - 2 * as); g.lineTo(tx - 6 * as, hy - 2 * as); g.lineTo(tx - 6 * as, hy - 18 * as);
+      g.lineTo(tx + 6 * as, hy - 18 * as); g.lineTo(tx + 6 * as, hy - 2 * as); g.lineTo(tx + 16 * as, hy - 2 * as); g.closePath();
+      g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.55)"; g.stroke(); g.fillStyle = on ? "#ffe27a" : "#fff6e2"; g.fill();
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "900 17px system-ui,sans-serif"; g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.6)";
+      const lbl = on ? "TAP NOW!" : "Tap when it lines up";
+      g.strokeText(lbl, tx, hy - 36); g.fillStyle = on ? "#ffe27a" : "#fff6e2"; g.fillText(lbl, tx, hy - 36);
+      g.restore();
+    }
+  }
+  // falling pieces
+  for (const d of S.debris){
+    g.save(); g.translate(sx(d.x), sy(d.y)); g.rotate(-d.rot);
+    drawPot(0, -T.FH * k / 2, d.w * k, T.FH * k, d.f); g.restore();
+  }
+  // particles
+  for (const p of parts){
+    const a = 1 - p.life / p.max, x = sx(p.x), y = sy(p.y);
+    if (p.kind === "steam"){ g.fillStyle = "rgba(255,255,255," + (.22 * a) + ")"; g.beginPath(); g.arc(x, y, p.size * k, 0, 6.283); g.fill(); }
+    else if (p.kind === "ember"){ g.fillStyle = "rgba(255,180,70," + a + ")"; g.fillRect(x, y, 2, 2); }
+    else if (p.kind === "grain"){ g.fillStyle = "rgba(255,248,225," + a + ")"; g.save(); g.translate(x, y); g.rotate(p.rot); g.fillRect(-2.5, -1, 5, 2.2); g.restore(); }
+    else if (p.kind === "spark"){ g.fillStyle = "rgba(255,210,90," + a + ")"; g.beginPath(); g.arc(x, y, p.size, 0, 6.283); g.fill(); }
+    else { g.fillStyle = "rgba(150,80,50," + a + ")"; g.fillRect(x, y, p.size, p.size); }
+  }
+  // floating words
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const tx of texts){
+    const e = tx.life / tx.max, s = e < .15 ? .6 + e / .15 * .5 : 1.1 - Math.min(.1, (e - .15));
+    g.globalAlpha = Math.min(1, (1 - e) * 2.2);
+    g.font = "900 " + Math.round(tx.size * s) + "px ui-serif,Georgia,serif";
+    g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.55)"; g.strokeText(tx.text, sx(tx.wx), sy(tx.wy));
+    g.fillStyle = tx.color; g.fillText(tx.text, sx(tx.wx), sy(tx.wy));
+  }
+  g.globalAlpha = 1;
+  g.restore();
+  // flash
+  if (flash > 0){ g.fillStyle = "rgba(" + flashCol + "," + (flash * .5) + ")"; g.fillRect(0, 0, W, H); }
+  // score
+  if (mode !== "menu"){
+    const top = 74, s = 1 + scorePop * .25;
+    g.save(); g.translate(W / 2, top + 26); g.scale(s, s);
+    g.font = "900 58px ui-serif,Georgia,serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 6; g.strokeStyle = "rgba(0,0,0,.35)"; g.strokeText(S.score, 0, 0);
+    g.fillStyle = "#fff6e2"; g.fillText(S.score, 0, 0);
+    g.restore();
+    if (S.combo >= 2){
+      g.font = "800 14px system-ui,sans-serif"; g.textAlign = "center"; g.fillStyle = "#ffe27a";
+      g.fillText("PERFECT STREAK x" + S.combo + (S.combo < 3 ? "  ·  1 more to grow" : ""), W / 2, top + 66);
+    }
+  }
+  drawBirbal(W, H);
+}
+function drawBirbal(W, H){
+  const r = 32, cx = 16 + r, cy = H - 18 - r, b = birb.bounce, s = 1 + .14 * Math.sin(b * Math.PI) * b;
+  g.save(); g.translate(cx, cy); g.scale(s, s); g.rotate(birb.sad ? -.12 : Math.sin(b * 10) * .06 * b);
+  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(2, 4, r + 5, 0, 6.283); g.fill();
+  g.fillStyle = TH.accent; g.beginPath(); g.arc(0, 0, r + 4, 0, 6.283); g.fill();
+  g.save(); g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.clip();
+  g.fillStyle = "#6b3f2a"; g.fillRect(-r, -r, r * 2, r * 2);
+  if (face.complete && face.naturalWidth){
+    if (!TH.recipe) g.drawImage(face, 140, 10, 250, 250, -r, -r, r * 2, r * 2);
+    else { const fw = face.naturalWidth, fh = face.naturalHeight, m = Math.min(fw, fh) * .62; g.drawImage(face, (fw - m) / 2, Math.max(0, fh * .06), m, m, -r, -r, r * 2, r * 2); }   // a centred, upper square crop: never stretched
+  }
+  if (birb.sad){ g.fillStyle = "rgba(40,40,90,.25)"; g.fillRect(-r, -r, r * 2, r * 2); }
+  g.restore(); g.restore();
+  // speech bubble
+  if (bub.dur){
+    const a = Math.min(1, bub.t * 6, (bub.dur - bub.t) * 3), maxW = Math.min(230, W - 40);
+    g.font = "700 14px system-ui,sans-serif";
+    const lines = wrap(bub.text, maxW - 24), lh = 18, bw = Math.min(maxW, Math.max(...lines.map(l => g.measureText(l).width)) + 24), bh = lines.length * lh + 16;
+    const bx = 14, by = cy - r - 16 - bh - (1 - a) * 8;
+    g.globalAlpha = a;
+    g.fillStyle = "rgba(255,248,232,.96)";
+    g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 12) : g.rect(bx, by, bw, bh); g.fill();
+    g.beginPath(); g.moveTo(cx - 8, by + bh - 1); g.lineTo(cx + 6, by + bh - 1); g.lineTo(cx - 4, by + bh + 10); g.fill();
+    g.fillStyle = "#2a1a10"; g.textAlign = "left"; g.textBaseline = "top";
+    lines.forEach((l, i) => g.fillText(l, bx + 12, by + 8 + i * lh));
+    g.globalAlpha = 1;
+  }
+}
+function wrap(text, maxW){
+  const words = text.split(" "), out = []; let line = "";
+  for (const w of words){ const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+
+/* ---------- a creator's recipe: the start screen is already up; this re-dresses it when the recipe lands (never waits past ~2 s) */
+function applyRecipe(raw){
+  const R = Recipe.clean(raw); if (!R) return false;
+  TH = theme(R); TUNE.d = TH.d; bestKey = BEST;
+  SKYP = TH.sky ? TH.sky.map(st => st.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)))) : SKY;
+  face = new Image(); face.src = TH.heroArt;
+  const $ = id => document.getElementById(id);
+  $("heroImg").src = TH.heroArt; $("heroImg").alt = TH.hero; $("heroImg").style.objectPosition = "50% 20%";
+  $("startH").textContent = TH.title; $("tagline").textContent = TH.tagline; $("tagline").hidden = !TH.tagline;
+  $("startLine").textContent = TH.start; $("comm").hidden = !Kit.recipeId;
+  document.title = TH.title + " · Kirdaar Play"; hud.set(runDaily ? "Daily #" + D.n : TH.hud);
+  const st = document.documentElement.style; st.setProperty("--accent", TH.accent); st.setProperty("--ink", TH.ink);
+  showBest();
+  if (mode === "menu") S = newGame(menuSeed());
+  return true;
+}
+const recipeLoad = Promise.race([Promise.resolve().then(() => Kit.recipe ? Kit.recipe() : null).catch(() => null), new Promise(res => setTimeout(() => res(null), 2000))]);
+(async () => { const R = await recipeLoad; if (R) applyRecipe(R); })();
+
+/* ---------- loop and input */
+function frame(ts){
+  const dt = Math.min(.1, last ? (ts - last) / 1000 : 0); last = ts;
+  acc += dt;
+  while (acc >= DT){ update(DT); acc -= DT; }
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+cv.addEventListener("pointerdown", e => { e.preventDefault(); tap(); });
+startEl.addEventListener("pointerdown", e => { e.preventDefault(); start(e.target.closest?.("#daily") ? true : undefined); });
+try { goEl.focus({ preventScroll: true }); } catch {}
+addEventListener("keydown", e => {
+  if (!["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "KeyR"].includes(e.code)) return;
+  if (document.querySelector(".k-ov")){ if (e.code === "KeyR"){ e.preventDefault(); start(); } return; }
+  e.preventDefault();
+  if (e.repeat) return;
+  tap();
+});
+addEventListener("contextmenu", e => e.preventDefault());
+
+/* ---------- debug hook: deterministic stepping for reviewers and bots */
+if (hasDebug) window.__game = {
+  start, drop: () => tap(), revive: cont, T, speedFor, tolFor, TUNE, recipe(R){ return applyRecipe(R); }, get theme(){ return TH; },
+  get state(){ return S; }, get score(){ return S.score; }, get mode(){ return mode; }, get daily(){ return runDaily ? D : null; }, get hint(){ return hint; }, arm: ARM,
+  get delta(){ return S.cur ? S.cur.cx - S.pots[S.pots.length - 1].cx : null; },
+  tick(seconds, policy){ const n = Math.round(seconds * 60); for (let i = 0; i < n; i++){ if (policy) policy(this); update(DT); } draw(); return S.score; },
+  draw
+};
+})();
+</script>
+</body>
+</html>

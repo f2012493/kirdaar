@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en" data-game="run">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Vikram's Run · Kirdaar Play</title>
+<meta name="description" content="Drag Vikram through the cremation ground. Pick the right gates, grow your army, beat Betaal's ghosts.">
+<meta property="og:title" content="Vikram's Run">
+<meta property="og:description" content="Grow your army. Beat Betaal. One thumb, one minute.">
+<meta name="theme-color" content="#0d1220">
+<style>
+html,body{margin:0;height:100%;background:#0d1220;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(13,18,32,.55),rgba(13,18,32,.94) 70%)}
+.ov[hidden]{display:none}
+.ov h1{font:900 44px/1 ui-serif,Georgia,serif;margin:0;letter-spacing:.01em;text-shadow:0 4px 30px #000}
+.ov h1 em{font-style:normal;color:var(--accent,#f2b33d)}
+.ov p{margin:0;max-width:30ch;color:#d9cdb8;font-size:16px;line-height:1.45}
+.ov .big{font:900 64px/1 ui-serif,Georgia,serif;color:var(--accent,#f2b33d)}
+.faces{display:flex;gap:14px;align-items:center}
+.faces img{width:84px;height:84px;border-radius:50%;border:3px solid var(--accent,#f2b33d);object-fit:cover;box-shadow:0 8px 30px #000}
+.faces img.e{border-color:#8fd0ff}
+.faces span{font:900 20px ui-serif,Georgia,serif;color:#d9cdb8}
+.btn{border:0;border-radius:999px;padding:16px 28px;font:800 17px system-ui,sans-serif;background:var(--accent,#f2b33d);color:var(--ink,#1b1408);min-width:220px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid #5a5040;color:#f6efe2;min-width:0;padding:12px 20px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-weight:800;text-shadow:0 2px 8px #000}
+.hud .lv{background:rgba(0,0,0,.45);padding:6px 12px;border-radius:999px;font-size:14px}
+.hud a{pointer-events:auto;color:#f6efe2;text-decoration:none;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:999px;font-size:14px}
+.prog{position:fixed;top:calc(48px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(60vw,260px);height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent,#f2b33d)}
+.small{font-size:12px;color:#9e927d}
+.tag{font-size:15px;color:#f6efe2;font-weight:700}
+.comm{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9e927d;border:1px solid #3a3426;border-radius:999px;padding:4px 10px}
+.hud .lv{max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="/play/kit.js"></script>
+<div class="hud"><a href="/play/">← Games</a><span class="lv" id="lv">Level 1</span><a href="#" id="mute" aria-label="Sound on or off">🔊</a></div>
+<div class="prog"><i id="pg"></i></div>
+<div class="ov" id="start">
+  <div class="faces"><img id="heroFace" src="/art/vikram-face.webp" alt="Vikram"><span>vs</span><img id="rivalFace" class="e" src="/art/betaal-face.webp" alt="Betaal"></div>
+  <h1 id="startH">Vikram's <em>Run</em></h1>
+  <p class="tag" id="tagline" hidden></p>
+  <p id="startLine">Drag to steer. Pick the gates that grow your army. Betaal's ghosts wait at the end.</p>
+  <button class="btn" id="go">Run</button>
+  <span class="small">Characters from public-domain stories · Made with AI</span>
+  <span class="comm" id="comm" hidden>Made by the community</span>
+</div>
+<div class="ov" id="end" hidden>
+  <div class="faces"><img id="endFace" src="/art/vikram-face.webp" alt=""></div>
+  <h1 id="endH">You beat Betaal</h1>
+  <div class="big" id="endN">0</div>
+  <p id="endP"></p>
+  <button class="btn" id="next">Next level</button>
+  <div class="row"><button class="btn ghost" id="share">Challenge a friend</button><button class="btn ghost" id="retry">Play again</button></div>
+</div>
+<script>
+(function(){
+"use strict";
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener("resize", resize); resize();
+const store = { get(k, d){ try { const v = localStorage.getItem("castly_run_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v){ try { localStorage.setItem("castly_run_" + k, JSON.stringify(v)); } catch {} } };
+const K = window.Kit;
+function count(e){ const m = { run_start:"start", run_win:"level", run_lose:"over", run_share:"share" }[e]; if (m) K.count(m); if (e === "run_win") K.runEnd?.(); }
+const img = src => { const i = new Image(); i.src = src; return i; };
+let HERO = img("/art/vikram-face.webp"), BOSS = img("/art/betaal-face.webp");
+
+/* ---------- creator recipe (docs/recipe.md): null plays our original. The server validated it; we clamp again here
+   and only ever draw its text as text (textContent, fillText). */
+// RECIPE START
+const Recipe = (() => {
+  const str = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max).trim() : "";
+  const lines = (a, n = 12, max = 80) => Array.isArray(a) ? a.slice(0, 50).map(s => str(s, max)).filter(Boolean).slice(0, n) : [];
+  const col = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  const art = v => typeof v === "string" && /^\/art\/[a-z0-9][a-z0-9_-]{0,63}\.(webp|jpg|png)$/i.test(v) ? v : null;
+  const int = (v, lo, hi, d) => { const n = typeof v === "number" || typeof v === "string" ? Math.round(Number(v)) : NaN; return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  function clean(R){
+    if (!R || typeof R !== "object" || Array.isArray(R)) return null;
+    const h = obj(R.hero), r = obj(R.rival), p = obj(R.palette), w = obj(R.words), it = obj(R.items), t = str(R.title, 40);
+    const palette = {}; for (const k of ["sky", "ground", "accent"]) { const c = col(p[k]); if (c) palette[k] = c; }
+    const items = {}; for (const k of ["good", "bad", "collect"]) { const s = str(it[k], 20); if (s) items[k] = s; }
+    return { title: t.length >= 3 ? t : "", tagline: str(R.tagline, 80),
+      hero: { name: str(h.name, 24), art: art(h.art) }, rival: { name: str(r.name, 24), art: art(r.art) }, palette,
+      words: { start: str(w.start, 80), win: lines(w.win), lose: lines(w.lose), quips: lines(w.quips) }, items,
+      difficulty: int(R.difficulty, 1, 5, 3), seed: int(R.seed, 0, 2147483647, 0) };
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+  const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  // push c toward black or white (whichever is away from `bg`) until the pair reads at `ratio`
+  const readable = (c, bg, ratio = 4.5) => { let x = c; const to = lum(bg) > .18 ? "#000000" : "#ffffff"; for (let i = 0; i < 24 && contrast(x, bg) < ratio; i++) x = mix(x, to, .15); return x; };
+  const darkTo = (c, maxL) => { let x = c; for (let i = 0; i < 30 && lum(x) > maxL; i++) x = mix(x, "#000000", .12); return x; };
+  const lightTo = (c, minL) => { let x = c; for (let i = 0; i < 30 && lum(x) < minL; i++) x = mix(x, "#ffffff", .12); return x; };
+  const inkOn = bg => contrast("#1b1408", bg) >= contrast("#ffffff", bg) ? "#1b1408" : "#ffffff";
+  const pick = (a, i) => a[((i % a.length) + a.length) % a.length];
+  return { clean, mix, lum, contrast, readable, darkTo, lightTo, inkOn, pick, str };
+})();
+// What the game calls things and how it looks. theme(null) is our original, word for word.
+function theme(R){
+  const C = Recipe, P = R?.palette || {};
+  const t = { recipe: !!R, title: R?.title || "Vikram's Run", tagline: R?.tagline || "", hero: R?.hero?.name || "Vikram", rival: R?.rival?.name || "Betaal",
+    heroArt: R?.hero?.art || "/art/vikram-face.webp", rivalArt: R?.rival?.art || "/art/betaal-face.webp",
+    good: R?.items?.good || "soldiers", bad: R?.items?.bad || "ghosts", collect: R?.items?.collect || "",
+    start: R?.words?.start || "", win: R?.words?.win || [], lose: R?.words?.lose || [],
+    taunts: R?.words?.quips?.length ? R.words.quips : null, d: R?.difficulty || 3, seed: R?.seed || 0,
+    sky0: "#0b1426", sky1: "#24304d", hills: "#121722", ground: "#1b1712", road0: "#3a2f24", road1: "#5a4936", accent: "#f2b33d", ink: "#1b1408" };
+  if (P.sky) { const s = C.darkTo(P.sky, .07); t.sky1 = s; t.sky0 = C.mix(s, "#000000", .55); t.hills = C.mix(s, "#000000", .7); }
+  if (P.ground) { const gr = C.darkTo(P.ground, .09); t.road1 = gr; t.road0 = C.mix(gr, "#000000", .3); t.ground = C.mix(gr, "#000000", .62); }
+  if (P.accent) { t.accent = C.readable(C.lightTo(P.accent, .2), t.sky0, 4.5); t.ink = C.inkOn(t.accent); }
+  return t;
+}
+function endTexts(t, won, n, lv, boss){
+  if (!t.recipe) return won ? { h: "You beat Betaal", p: `${n} soldiers left on level ${lv}. He flies back to his tree… for now.` } : { h: "Betaal laughs", p: `He had ${boss} ghosts. Pick bigger gates and stay clear of the pyres.` };
+  const line = a => a.length ? Recipe.pick(a, lv * 3 + n) : "";
+  return won ? { h: `You beat ${t.rival}`, p: `${n} ${t.good} left on level ${lv}. ${line(t.win)}`.trim() }
+    : { h: `${t.rival} wins`, p: `${line(t.lose)} ${t.rival} had ${boss} ${t.bad}. Pick bigger gates.`.trim() };
+}
+function shareText(t, won, n, lv){
+  return won ? `I beat ${t.rival} on level ${lv} of ${t.title} with ${n} ${t.good} left. Beat that:` : `${t.rival} beat me on level ${lv} of ${t.title}. Can you get past ${t.recipe ? "them" : "him"}?`;
+}
+// RECIPE END
+let TH = theme(null);
+const TUNE = { d: 3, seed: 0 };    // difficulty 1-5 (3 = ours) and a seed offset, set from a recipe
+
+/* ---------- levels: a seeded generator; the boss is set from the best path so every level can be won */
+function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const ROAD = 3;                    // half width of the road, world units
+const crowdR = n => Math.min(ROAD - .2, .25 + Math.sqrt(Math.min(n, 400)) * .11);
+const fireLoss = (N, x, row) => { const r = crowdR(N), lo = Math.max(x - r, row.x - row.w / 2), hi = Math.min(x + r, row.x + row.w / 2); return hi > lo ? Math.max(1, Math.round(N * (hi - lo) / (2 * r) * .8)) : 0; };
+function makeLevel(n){
+  const T = typeof TUNE === "object" && TUNE || { d: 3, seed: 0 }, k = Math.max(-2, Math.min(2, Math.round(T.d - 3) || 0));   // k: difficulty off our 3
+  const r = rng(n * 7919 + 13 + (T.seed >>> 0) * 104729), rows = [], len = 150 + Math.min(n, 12) * 12;
+  let z = 26, best = 1;                          // best: what a careful player (best gate, dodging pyres) has at this point
+  const op = (good) => {
+    const k = r();
+    if (good) return k < .55 ? { t:"+", v: 5 + Math.floor(r() * (8 + n * 3)) } : { t:"×", v: 2 + (r() < .25 + n * .02 ? 1 : 0) };
+    return k < .6 ? { t:"−", v: 3 + Math.floor(r() * (6 + n * 2)) } : { t:"÷", v: 2 };
+  };
+  const apply = (N, o) => Math.max(0, o.t === "+" ? N + o.v : o.t === "×" ? N * o.v : o.t === "−" ? N - o.v : Math.ceil(N / o.v));
+  while (z < len - 20) {
+    const kind = r();
+    if (kind < .62 || rows.length < 2) {           // a pair of gates: usually one good, one bad; sometimes two goods (always, for the first two rows)
+      const both = rows.length < 2 || r() < .3, a = op(true), b = both ? op(true) : op(false);
+      const left = r() < .5 ? [a, b] : [b, a];
+      rows.push({ z, type:"gates", ops:left, done:false });
+      best = Math.max(apply(best, left[0]), apply(best, left[1]));
+      z += 15 + r() * 6;
+    } else if (kind < .82) {                       // a pyre on one side or the middle
+      const w = 1.4 + r() * 1.2, x = (r() * 2 - 1) * (ROAD - w / 2), row = { z, type:"fire", x, w, done:false };
+      best = Math.max(1, best - fireLoss(best, x > 0 ? -ROAD + .4 : ROAD - .4, row));
+      rows.push(row); z += 11 + r() * 5;
+    } else {                                       // a squad of ghosts across the road
+      // A squad never takes more than half of what a careful player has here.
+      const v = Math.max(1, Math.min(Math.floor(best / 2), Math.round((3 + Math.floor(r() * (4 + n * 2))) * (1 + k * .15)))); rows.push({ z, type:"ghosts", v, done:false });
+      best -= v; z += 13 + r() * 5;
+    }
+  }
+  const boss = Math.max(8, Math.round(best * Math.min(.78 + k * .04, .2 + n * .07 + k * .07)));   // level 1 is a near-certain win; by 8 it needs care
+  return { n, len, rows, boss };
+}
+
+/* ---------- state */
+const LVKEY = K.recipeId ? "level_r_" + K.recipeId : "level";   // a creator's game keeps its own progress
+let L = null, state = "menu", z = 0, x = 0, tx = 0, N = 1, shown = 1, speed = 0, t0 = 0, shake = 0, parts = [], pops = [], battle = null, ghostsLeft = 0, level = Math.max(1, Math.min(999, +(location.hash.match(/#run\/(\d+)/)?.[1] || store.get(LVKEY, 1))));
+const SPEED = 11;
+const TAUNTS = ["Another king, another army. I like ghosts better.", "You carry me every night, Vikram. Tonight you lose.", "Answer this: how many soldiers does it take to lose?", "My tree is lonely. Come keep it company.", "Brave king, small army.", "Run all you like. I am already here."];
+function startLevel(n){
+  level = n; L = makeLevel(n); z = 0; x = 0; tx = 0; N = 1; shown = 1; speed = SPEED; shake = 0; parts = []; pops = []; battle = null;
+  state = "run"; t0 = performance.now();
+  lvText(n);
+  document.getElementById("start").hidden = true; document.getElementById("end").hidden = true;
+  count("run_start");
+}
+
+/* ---------- input: drag anywhere; arrows on a keyboard */
+let dragX = null, dragTx = 0;
+cv.addEventListener("pointerdown", e => { dragX = e.clientX; dragTx = tx; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => { if (dragX === null) return; tx = Math.max(-ROAD + .4, Math.min(ROAD - .4, dragTx + (e.clientX - dragX) / Math.min(W, 520) * ROAD * 2.6)); });
+const up = () => { dragX = null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+const keys = {}; addEventListener("keydown", e => { keys[e.key] = true; }); addEventListener("keyup", e => { keys[e.key] = false; });
+
+/* ---------- the crowd: a sunflower of soldiers around the leader */
+function hit(k, color, quiet){ shake = Math.min(14, shake + 4 + k * .1); if (!quiet) { K.buzz(30); K.sfx("bad", 1 + Math.random() * .1); } for (let i = 0; i < Math.min(30, 6 + k); i++) parts.push({ x: x + (Math.random() - .5) * crowdR(N) * 2, z: z + 1 + Math.random(), y: 0, vx: (Math.random() - .5) * 4, vy: 3 + Math.random() * 4, vz: Math.random() * 2, life: 1, color }); }
+function pop(text, good){ pops.push({ text, good, z: z + 2, life: 1 }); }
+
+function step(dt){
+  if (keys.ArrowLeft) tx = Math.max(-ROAD + .4, tx - dt * 7); if (keys.ArrowRight) tx = Math.min(ROAD - .4, tx + dt * 7);
+  x += (tx - x) * Math.min(1, dt * 12);
+  if (state === "run") {
+    z += speed * dt;
+    for (const row of L.rows) {
+      if (row.done || z < row.z) continue;
+      row.done = true;
+      if (row.type === "gates") {
+        const o = row.ops[x < 0 ? 0 : 1], before = N;
+        N = Math.max(0, o.t === "+" ? N + o.v : o.t === "×" ? N * o.v : o.t === "−" ? N - o.v : Math.ceil(N / o.v));
+        row.took = x < 0 ? 0 : 1;
+        const good = N >= before; pop((o.t === "×" || o.t === "÷" ? o.t : o.t === "+" ? "+" : "−") + o.v, good);
+        if (!good) hit(before - N, "#ff6b5a"); else { K.buzz(12); K.sfx(o.t === "×" ? "combo" : "good", 1 + Math.min(.6, Math.log10(N + 1) * .15)); }
+      } else if (row.type === "fire") {
+        const lost = fireLoss(N, x, row);
+        if (lost) { N = Math.max(0, N - lost); pop("−" + lost, false); hit(lost, "#ffb347"); }
+      } else if (row.type === "ghosts") {
+        const lost = Math.min(N, row.v); N -= lost; pop("−" + lost, false); hit(lost, "#9fd8ff"); K.sfx("whoosh");
+      }
+      if (N <= 0) return finish(false);
+    }
+    if (z >= L.len) { state = "battle"; battle = { boss: L.boss, t: 0, n0: N, g0: L.boss, taunt: (TH.taunts || TAUNTS)[(L.n * 7) % (TH.taunts || TAUNTS).length], tick: 0 }; ghostsLeft = L.boss; K.sfx("whoosh"); }
+  } else if (state === "battle") {
+    battle.t += dt; tx = 0;                       // the army closes in on the ghosts, centre road
+    // Betaal taunts for a beat, then the armies clash over about 2.5 seconds, whatever their size.
+    const rate = (battle.n0 + battle.g0) / 2.5 * dt;
+    if (battle.t > 1.1) {
+      const k = Math.min(rate, N, ghostsLeft);
+      N -= k; ghostsLeft -= k; z += dt * 2;
+      battle.tick += dt; if (battle.tick > .09) { battle.tick = 0; hit(1, Math.random() < .5 ? "#9fd8ff" : TH.accent, true); K.sfx("pop", .8 + Math.random() * .6); K.buzz(8); }
+      if (ghostsLeft <= 0.5 && N >= 0.5) { N = Math.round(N); return finish(true); }
+      if (N < 0.5) { N = 0; return finish(false); }
+    }
+  }
+  shown += (N - shown) * Math.min(1, dt * 10);
+  shake *= Math.pow(.02, dt);
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 12 * dt; p.z += p.vz * dt; p.life -= dt * 1.4; }
+  parts = parts.filter(p => p.life > 0 && p.y > -1);
+  for (const p of pops) p.life -= dt * .9; pops = pops.filter(p => p.life > 0);
+  document.getElementById("pg").style.width = Math.min(100, z / L.len * 100) + "%";
+}
+
+/* ---------- drawing: a road in perspective, gates, pyres, ghosts, the crowd */
+function proj(wx, wz, wy = 0){
+  const cz = z - 6, dz = Math.max(.6, wz - cz), f = H * .9;
+  const horizon = H * .3, camH = 6.6;
+  const s = f / dz;
+  return { x: W / 2 + (wx - x * .35) * s * .42, y: horizon + (camH - wy) * s * .42, s: s * .42 };
+}
+function draw(){
+  const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
+  g.save(); g.translate(sx, sy);
+  const sky = g.createLinearGradient(0, 0, 0, H * .45); sky.addColorStop(0, TH.sky0); sky.addColorStop(1, TH.sky1); g.fillStyle = sky; g.fillRect(-20, -20, W + 40, H + 40);
+  g.fillStyle = "#f1e6c8"; g.shadowColor = "#f1e6c8"; g.shadowBlur = 40; g.beginPath(); g.arc(W * .78, H * .1, Math.min(W, H) * .05, 0, 7); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = TH.hills; for (let i = 0; i < 7; i++) { const bx = (i / 6) * W, bh = H * (.05 + ((i * 37) % 7) / 60); g.beginPath(); g.ellipse(bx, H * .3, W * .14, bh, 0, Math.PI, 0); g.fill(); }
+  g.fillStyle = TH.ground; g.fillRect(-20, H * .3, W + 40, H);
+  // road
+  const far = z + 70, a = proj(-ROAD, far), b = proj(ROAD, far), c = proj(ROAD, z - 5), d = proj(-ROAD, z - 5);
+  const rg = g.createLinearGradient(0, a.y, 0, H); rg.addColorStop(0, TH.road0); rg.addColorStop(1, TH.road1);
+  g.fillStyle = rg; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.fill();
+  for (let k = Math.floor(z / 6) * 6; k < far; k += 6) { const p1 = proj(-ROAD, k), p2 = proj(ROAD, k); g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = Math.max(1, p1.s * .04); g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.stroke(); }
+  // finish line
+  if (L) { const f1 = proj(-ROAD, L.len), f2 = proj(ROAD, L.len); if (f1.y > H * .3) { g.fillStyle = TH.accent; g.fillRect(f1.x, f1.y - 3, f2.x - f1.x, 6); } }
+  // rows, far to near
+  if (L) for (const row of [...L.rows].reverse()) {
+    if (row.z < z - 5 || row.z > far) continue;
+    if (row.type === "gates") for (let side = 0; side < 2; side++) {
+      const o = row.ops[side], good = o.t === "+" || o.t === "×";
+      const x0 = side ? 0.08 : -ROAD + .05, x1 = side ? ROAD - .05 : -0.08;
+      const p0 = proj(x0, row.z), p1 = proj(x1, row.z), top = proj(x0, row.z, 2.6);
+      if (row.done && row.z < z - 1.2) continue;
+      const fade = row.done && row.took !== side ? .25 : row.done ? 0 : 1; if (!fade) continue;
+      g.globalAlpha = .55 * fade; g.fillStyle = good ? "#2f8fff" : "#ff4d4d"; g.fillRect(p0.x, top.y, p1.x - p0.x, p0.y - top.y);
+      g.globalAlpha = fade; g.strokeStyle = good ? "#9fd0ff" : "#ffb0a8"; g.lineWidth = Math.max(1.5, p0.s * .06); g.strokeRect(p0.x, top.y, p1.x - p0.x, p0.y - top.y);
+      g.fillStyle = "#fff"; g.font = `900 ${Math.max(10, p0.s * .9)}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(o.t + o.v, (p0.x + p1.x) / 2, (top.y + p0.y) / 2);
+      if (TH.collect && p0.s > 14) { g.font = `800 ${Math.max(9, p0.s * .32)}px system-ui,sans-serif`; g.fillText(TH.collect, (p0.x + p1.x) / 2, (top.y + p0.y) / 2 + p0.s * .62, Math.abs(p1.x - p0.x) * .9); }
+      g.globalAlpha = 1;
+    } else if (row.type === "fire" && !(row.done && row.z < z - 2)) {
+      const p0 = proj(row.x - row.w / 2, row.z), p1 = proj(row.x + row.w / 2, row.z);
+      g.fillStyle = "#2a1a10"; g.fillRect(p0.x, p0.y - p0.s * .25, p1.x - p0.x, p0.s * .3);
+      for (let i = 0; i < 6; i++) { const fx = p0.x + (p1.x - p0.x) * (i + .5) / 6, fl = p0.s * (.6 + .35 * Math.sin(performance.now() / 90 + i * 1.7 + row.z)); const gr = g.createLinearGradient(0, p0.y - fl, 0, p0.y); gr.addColorStop(0, "rgba(255,210,90,0)"); gr.addColorStop(.4, "#ffb347"); gr.addColorStop(1, "#ff5a2a"); g.fillStyle = gr; g.beginPath(); g.ellipse(fx, p0.y - fl / 2, (p1.x - p0.x) / 9, fl / 2, 0, 0, 7); g.fill(); }
+    } else if (row.type === "ghosts" && !row.done) {
+      const n = Math.min(24, row.v);
+      for (let i = 0; i < n; i++) { const gx = -ROAD + .4 + (i % 8) / 7 * (ROAD * 2 - .8), gz = row.z + Math.floor(i / 8) * .7, p = proj(gx, gz, .5 + .1 * Math.sin(performance.now() / 300 + i)); ghost(p.x, p.y, p.s * .32); }
+      const p = proj(0, row.z, 2.2); label("−" + row.v, p.x, p.y, p.s * .7, "#9fd8ff");
+    }
+  }
+  // boss army at the finish
+  if (L && (state === "battle" || z > L.len - 70)) {
+    const gl = battle ? Math.max(0, ghostsLeft) : L.boss, n = Math.min(60, Math.ceil(gl));
+    for (let i = 0; i < n; i++) { const ang = i * 2.39996, rr = Math.sqrt(i) * .28, gx = Math.cos(ang) * rr, gz = L.len + 3 + Math.sin(ang) * rr * .6, p = proj(gx, gz, .5 + .1 * Math.sin(performance.now() / 260 + i)); ghost(p.x, p.y, p.s * .3); }
+    const bp = proj(0, L.len + 4.5, 2.4); face(BOSS, bp.x, bp.y, bp.s * .75, "#8fd0ff");
+    label(Math.ceil(gl), bp.x, bp.y - bp.s * 1.05, bp.s * .55, "#9fd8ff");
+  }
+  // the crowd
+  const n = Math.min(140, Math.max(0, Math.round(shown))), r = crowdR(Math.max(1, shown));
+  const pts = []; for (let i = 1; i < n; i++) { const ang = i * 2.39996, rr = Math.sqrt(i / Math.max(1, n)) * r; pts.push([x + Math.cos(ang) * rr, z + .6 + Math.sin(ang) * rr * .55]); }
+  pts.sort((p, q) => q[1] - p[1]);
+  const bob = performance.now() / 110;
+  for (const [px, pz] of pts) { const p = proj(px, pz, .12 * Math.abs(Math.sin(bob + px * 3 + pz * 5))); soldier(p.x, p.y, p.s * .26); }
+  if (N > 0 || state === "run") { const p = proj(x, z - .2, 1.1); face(HERO, p.x, p.y, p.s * .34, TH.accent); label(Math.round(shown), p.x, p.y - p.s * .62, p.s * .42, "#fff"); }
+  // particles and pop-ups
+  for (const q of parts) { const p = proj(q.x, q.z, q.y); g.globalAlpha = Math.max(0, q.life); g.fillStyle = q.color; g.beginPath(); g.arc(p.x, p.y, Math.max(1.5, p.s * .06), 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  for (const q of pops) { const p = proj(x, q.z, 2.2 + (1 - q.life) * 1.5); g.globalAlpha = Math.max(0, q.life); label(q.text, p.x + 40, p.y, 30, q.good ? "#7dffa8" : "#ff8a7a"); }
+  g.globalAlpha = 1; g.restore();
+  if (state === "battle" && battle && battle.t < 1.6) {                     // Betaal's taunt, a speech card over the scene
+    const a = Math.min(1, battle.t * 4) * Math.min(1, (1.6 - battle.t) * 4), w = Math.min(W - 40, 340);
+    g.globalAlpha = a; g.fillStyle = "rgba(10,14,24,.88)"; g.strokeStyle = "#8fd0ff"; g.lineWidth = 2;
+    const bx = (W - w) / 2, by = H * .16; g.beginPath(); g.roundRect ? g.roundRect(bx, by, w, 78, 16) : g.rect(bx, by, w, 78); g.fill(); g.stroke();
+    face(BOSS, bx + 40, by + 39, 26, "#8fd0ff");
+    g.fillStyle = "#eaf6ff"; g.font = "600 15px system-ui,sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+    wrap(battle.taunt, bx + 76, by + 39, w - 92, 19); g.globalAlpha = 1;
+  }
+}
+function wrap(t, x0, cy, maxW, lh){ const words = t.split(" "), lines = []; let line = ""; for (const w of words) { const test = line ? line + " " + w : w; if (g.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; } lines.push(line); lines.forEach((l, i) => g.fillText(l, x0, cy + (i - (lines.length - 1) / 2) * lh)); }
+function label(t, cx, cy, size, color){ g.font = `900 ${Math.max(12, size)}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = Math.max(3, size * .18); g.strokeStyle = "rgba(0,0,0,.75)"; g.strokeText(t, cx, cy); g.fillStyle = color; g.fillText(t, cx, cy); }
+function face(im, cx, cy, rad, ring){ g.save(); g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.closePath(); g.fillStyle = "#222"; g.fill(); g.clip(); if (im.complete && im.naturalWidth) g.drawImage(im, cx - rad, cy - rad, rad * 2, rad * 2); g.restore(); g.lineWidth = Math.max(2, rad * .12); g.strokeStyle = ring; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.stroke(); }
+function soldier(cx, cy, s){ if (s < .8) return; g.fillStyle = "#e07a1f"; g.fillRect(cx - s * .45, cy - s * 1.1, s * .9, s * 1.1); g.fillStyle = "#c98f63"; g.beginPath(); g.arc(cx, cy - s * 1.45, s * .38, 0, 7); g.fill(); g.fillStyle = "#f2b33d"; g.fillRect(cx - s * .45, cy - s * 1.15, s * .9, s * .18); }
+function ghost(cx, cy, s){ if (s < .8) return; g.fillStyle = "rgba(190,230,255,.85)"; g.beginPath(); g.arc(cx, cy - s, s * .7, Math.PI, 0); g.lineTo(cx + s * .7, cy); for (let i = 3; i >= 0; i--) g.lineTo(cx - s * .7 + s * 1.4 * i / 3, cy - (i % 2) * s * .25); g.closePath(); g.fill(); g.fillStyle = "#16202e"; g.fillRect(cx - s * .3, cy - s * 1.05, s * .15, s * .2); g.fillRect(cx + s * .15, cy - s * 1.05, s * .15, s * .2); }
+
+/* ---------- ends */
+let last = null;
+function finish(won){
+  state = "end"; last = { won, n: Math.round(N), level: L.n };
+  count(won ? "run_win" : "run_lose"); K.sfx(won ? "win" : "lose"); K.buzz(won ? 60 : 120);
+  if (won) K.best(L.n + 1, "level");
+  if (won) store.set(LVKEY, Math.max(store.get(LVKEY, 1), L.n + 1));
+  const tx0 = endTexts(TH, won, last.n, last.level, L.boss);
+  setTimeout(() => {
+    document.getElementById("endFace").src = won ? TH.heroArt : TH.rivalArt;
+    document.getElementById("endH").textContent = tx0.h;
+    document.getElementById("endN").textContent = won ? last.n : "0";
+    document.getElementById("endP").textContent = tx0.p;
+    document.getElementById("next").textContent = won ? `Level ${L.n + 1}` : "Try again";
+    document.getElementById("end").hidden = false;
+  }, won ? 500 : 700);
+}
+document.getElementById("go").addEventListener("click", () => { K.sfx("whoosh"); startLevel(level); });
+document.getElementById("mute").addEventListener("click", e => { e.preventDefault(); K.toggleMute(); document.getElementById("mute").textContent = K.muted ? "🔇" : "🔊"; });
+document.getElementById("mute").textContent = K.muted ? "🔇" : "🔊";
+document.getElementById("next").addEventListener("click", () => startLevel(last?.won ? last.level + 1 : last?.level || level));
+document.getElementById("retry").addEventListener("click", () => startLevel(last?.level || level));
+document.getElementById("share").addEventListener("click", async () => {
+  const url = location.origin + "/play/run.html" + (K.recipeId ? "?r=" + K.recipeId : "") + "#run/" + (last?.level || level);
+  const text = shareText(TH, !!last?.won, last?.n || 0, last?.level || level);
+  count("run_share");
+  if (navigator.share) { try { await navigator.share({ title: TH.title, text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
+});
+const FRIEND = /#run\/\d+/.test(location.hash);
+if (FRIEND) document.getElementById("startLine").textContent = `A friend sent you level ${level}. Grow your army and get past Betaal.`;
+function lvText(n){ document.getElementById("lv").textContent = TH.recipe ? TH.title + " · Level " + n : "Level " + n; }
+lvText(level);
+
+// A creator's recipe: the start screen is already up; this re-dresses it when the recipe lands (never waits past ~2 s).
+function applyRecipe(raw){
+  const R = Recipe.clean(raw); if (!R) return false;
+  TH = theme(R); TUNE.d = TH.d; TUNE.seed = TH.seed;
+  HERO = img(TH.heroArt); BOSS = img(TH.rivalArt);
+  const $ = id => document.getElementById(id);
+  $("heroFace").src = TH.heroArt; $("heroFace").alt = TH.hero; $("rivalFace").src = TH.rivalArt; $("rivalFace").alt = TH.rival;
+  $("startH").textContent = TH.title; $("tagline").textContent = TH.tagline; $("tagline").hidden = !TH.tagline;
+  $("startLine").textContent = FRIEND ? `A friend sent you level ${level}. Grow your ${TH.good} and get past ${TH.rival}.` : TH.start || `Drag to steer. Pick the gates that grow your ${TH.good}. ${TH.rival}'s ${TH.bad} wait at the end.`;
+  $("comm").hidden = !K.recipeId;
+  document.title = TH.title + " · Kirdaar Play";
+  const st = document.documentElement.style;
+  st.setProperty("--accent", TH.accent); st.setProperty("--ink", TH.ink);
+  level = Math.max(1, Math.min(999, +(location.hash.match(/#run\/(\d+)/)?.[1] || store.get(LVKEY, 1))));
+  lvText(level);
+  if (state === "menu") L = makeLevel(level);
+  return true;
+}
+const recipeLoad = Promise.race([Promise.resolve().then(() => K.recipe ? K.recipe() : null).catch(() => null), new Promise(res => setTimeout(() => res(null), 2000))]);
+(async () => { const R = await recipeLoad; if (R) applyRecipe(R); })();
+
+// ?debug exposes the state so a test bot can steer and read the outcome.
+if (/debug/.test(location.search)) window.__run = { steer(v){ tx = v; }, get N(){ return N; }, get z(){ return z; }, get state(){ return state; }, get L(){ return L; }, start(n){ startLevel(n); }, set speed(v){ speed = v; }, recipe(R){ return applyRecipe(R); }, get theme(){ return TH; }, tick(sec, steer){ for (let i = 0; i < sec * 60 && (state === "run" || state === "battle"); i++) { if (steer) steer(this); step(1 / 60); } draw(); } };
+
+/* ---------- loop: a demo track behind the menu, the real thing after Run */
+L = makeLevel(level); state = "menu"; speed = 0;
+let prev = performance.now();
+function frame(t){ const dt = Math.min(.05, (t - prev) / 1000); prev = t; if (state === "menu") { z += dt * 3; if (z > L.len - 30) z = 0; x = Math.sin(t / 1400) * 1.5; tx = x; } else if (state !== "end") step(dt); else { shown += (N - shown) * Math.min(1, dt * 10); } draw(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

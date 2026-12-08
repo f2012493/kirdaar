@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kirdaar Play</title>
+<meta name="description" content="60-second games with legends: Birbal's riddles, Sherlock's mysteries, Betaal's questions. Play, then make your own and send it to a friend.">
+<meta property="og:title" content="Kirdaar Play">
+<meta property="og:description" content="Can you beat Birbal? 60-second games with legends. Play, then make your own.">
+<meta name="theme-color" content="#F6F6F3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap"></noscript>
+<style>
+:root{--bg:#12100e;--s1:#1c1916;--s2:#26221d;--line:#3a332b;--fg:#f4ede2;--mut:#b5a993;--acc:#f2b33d;--ok:#5fc48a;--bad:#ef6a5a;--r:18px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--acc)}
+.app{max-width:520px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px}
+.logo{font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:15px;color:var(--fg);text-decoration:none}.logo b{color:var(--acc)}
+h1,h2{font-family:ui-serif,Georgia,serif;line-height:1.1;margin:0}h1{font-size:34px}h2{font-size:24px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.daily{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}.daily a{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--s2) center/cover;border:1px solid var(--line);text-decoration:none;color:var(--fg)}.daily a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,8,6,.92))}.daily span{position:absolute;left:8px;right:8px;bottom:8px;z-index:1;font-size:12px;line-height:1.25}.daily span b{display:block;font-size:13px;color:var(--acc);letter-spacing:.04em}.daily i{position:absolute;top:7px;right:7px;z-index:1;font-style:normal;font-size:11px;font-weight:800;background:var(--ok);color:#06180d;border-radius:999px;padding:3px 7px}
+.show{display:grid;grid-template-columns:110px 1fr;gap:0;margin:0 0 12px;text-align:left;width:100%;padding:0;border:1px solid var(--line);background:var(--s1);border-radius:var(--r);overflow:hidden}
+.show .pic{position:relative;aspect-ratio:3/4;background:var(--s2) center/cover;overflow:hidden}
+.show .txt{padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.show b{font-size:19px;font-family:ui-serif,Georgia,serif}.show .go{margin-top:6px;color:var(--acc);font-weight:700;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 22px;font-weight:800;background:var(--acc);color:#1b1408;text-decoration:none;min-height:48px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stage{position:relative;border-radius:var(--r);overflow:hidden;background:var(--s2) center 20%/cover;height:min(44vh,400px);margin-bottom:14px}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(18,16,14,.92))}
+.stage .say{position:absolute;left:16px;right:16px;bottom:16px;z-index:1}
+.stage .who{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:800}
+.stage .line{font-family:ui-serif,Georgia,serif;font-size:22px;line-height:1.25;margin-top:4px}
+.night{background:radial-gradient(circle at 70% 20%,#3b4a6b,#12100e 70%)}
+.night .tree{position:absolute;inset:auto 0 0 0;height:70%;background:radial-gradient(ellipse at 50% 100%,#0b0a09 40%,transparent 41%),radial-gradient(circle at 30% 40%,#16130f 22%,transparent 23%),radial-gradient(circle at 70% 30%,#16130f 26%,transparent 27%),radial-gradient(circle at 50% 18%,#16130f 24%,transparent 25%)}
+.night .moon{position:absolute;top:9%;right:14%;width:64px;height:64px;border-radius:50%;background:#f1e6c8;box-shadow:0 0 60px #f1e6c8aa}
+.night .ghost{position:absolute;top:30%;left:38%;font-size:64px;filter:drop-shadow(0 0 18px #9fd3ff);animation:float 3s ease-in-out infinite}
+.night.gone .ghost{animation:flyoff 1.2s ease-in forwards}
+@keyframes float{50%{transform:translateY(-10px)}}@keyframes flyoff{to{transform:translate(160px,-260px) scale(.3);opacity:0}}
+.timer{height:6px;border-radius:6px;background:var(--s2);overflow:hidden;margin:0 0 14px}.timer i{display:block;height:100%;background:var(--acc);transform-origin:left;transition:transform linear}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--s1);min-height:52px}
+.opt:active{transform:scale(.99)}.opt.right{border-color:var(--ok);background:#1c3326}.opt.wrong{border-color:var(--bad);background:#3a1f1b}.opt[disabled]{cursor:default}
+.sus{display:grid;gap:10px}.sus .opt b{display:block}.sus .opt span{color:var(--mut);font-size:14px}
+.clue{font-size:13px;color:var(--acc);margin-top:6px}
+.result{text-align:center;padding:22px 18px}.result .big{font-family:ui-serif,Georgia,serif;font-size:30px;margin:6px 0}
+.result p{margin:8px 0 16px}
+.by{font-size:13px;color:var(--mut);margin:-6px 0 12px}
+form.make{display:grid;gap:14px}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
+label.f input,label.f textarea,label.f select{font:inherit;color:var(--fg);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+label.f textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:10px 14px;background:var(--s1);font-size:14px}.note.bad{border-left-color:var(--bad)}
+.linkbox{display:flex;gap:8px}.linkbox input{flex:1;min-width:0;font:inherit;font-size:13px;color:var(--fg);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tabs{display:flex;gap:8px;margin:0 0 16px}.tabs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-size:14px}.tabs button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+footer{margin-top:28px;font-size:12px;color:var(--mut);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:9}
+/* ---------- home by device. Phone: one-thumb list. Tablet: cover grid. Laptop: featured game beside today's challenges,
+   then a 4-column grid; hover and keyboard focus where there is a mouse. The quiz screens stay a phone-width column. */
+.intro .d,.hero{display:none}
+.sec{margin:22px 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.top2 .dhead{display:none}
+.show:active,.daily a:active{transform:scale(.985)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (min-width:700px){
+  .app.home{max-width:980px;padding:24px 28px 40px}
+  .app.home h1{font-size:44px}
+  .intro .m{display:none}.intro .d{display:inline}
+  .app.home .daily{gap:14px}
+  .app.home .grid,.app.home #community .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .app.home .grid .show{grid-template-columns:1fr;grid-template-rows:auto 1fr;margin:0;height:100%}
+  .app.home .grid .show .pic{aspect-ratio:3/4}
+  .app.home .grid .show .txt{justify-content:flex-start;padding:14px 16px 16px}
+  .app.home .grid .show b{font-size:20px}
+  .app.home .mk{display:flex!important;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px!important}
+}
+@media (min-width:1100px){
+  .app.home{max-width:1240px;padding:28px 40px 48px}
+  .app.home header.top{margin-bottom:26px}
+  .top2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:stretch;margin-bottom:8px}
+  .top2 .dhead{display:block}.top2 .dcol .m{display:none}
+  .top2 .daily{align-content:end}.top2 .daily a{aspect-ratio:auto;min-height:230px}
+  .top2 .dcol{display:flex;flex-direction:column;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .top2 .daily{margin:0;flex:1}
+  .hero{display:grid;grid-template-columns:1fr 250px;gap:24px;align-items:center;position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--line);padding:30px;text-decoration:none;color:var(--fg);min-height:380px;isolation:isolate}
+  .hero .bg{position:absolute;inset:-30px;background:center/cover;filter:blur(26px) brightness(.45) saturate(1.2);z-index:-1;transform:scale(1.1)}
+  .hero .cv{aspect-ratio:3/4;border-radius:14px;background:center/cover;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(2deg);transition:transform .35s ease}
+  .hero .chip{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#1b1408;background:var(--acc);border-radius:999px;padding:5px 10px}
+  .hero h2{font-size:52px;margin:14px 0 10px;text-shadow:0 4px 30px #000}
+  .hero p{font-size:18px;color:#e7dccb;margin:0 0 22px;max-width:34ch}
+  .hero .keys{font-size:13px;color:var(--mut);margin-top:14px}
+  .app.home .grid,.app.home #community .grid{grid-template-columns:repeat(4,1fr);gap:20px}
+}
+@media (hover:hover) and (pointer:fine){
+  .show,.daily a,.hero,.mk{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+  .show .pic{transition:background-size .4s ease}
+  .app.home .grid .show:hover,.daily a:hover{transform:translateY(-4px);border-color:#6b5a3e;box-shadow:0 16px 36px rgba(0,0,0,.45)}
+  .show:hover .go{color:#ffd47a}
+  .hero:hover .cv{transform:rotate(0) scale(1.03)}
+  .mk:hover{border-color:var(--acc)!important}
+}
+/* ---------- overhaul (3 Dec): continue, streak, filters, badges, the players' say */
+.show .pic .bd{position:absolute;left:8px;top:8px;z-index:1;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.02em;background:rgba(10,8,6,.78);color:var(--acc);border-radius:999px;padding:4px 8px}
+.show .pic .bd.nw{color:#9fe0b6}.show .pic .bd.dl{left:auto;right:8px;background:var(--acc);color:#1b1408}
+.cont{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;margin:0 0 16px;border:1px solid #5a4520;border-radius:var(--r);background:linear-gradient(135deg,#2c2010,#1c1916);color:var(--fg);text-decoration:none}
+.cont .cp{width:56px;height:56px;border-radius:12px;background:center/cover}.cont b{display:block;font:700 18px/1.2 ui-serif,Georgia,serif}.cont .go{color:var(--acc);font-weight:800}
+.dhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 10px}.dh{font-size:22px}
+.streak{flex:none;text-align:right;font-weight:800;font-size:14px;color:var(--acc)}.streak small{display:block;font-weight:600;font-size:12px;color:var(--mut)}
+.filters{display:flex;gap:8px;overflow-x:auto;margin:22px 0 12px;padding-bottom:2px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}.filters button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.show[hidden]{display:none!important}
+.say3{display:grid;gap:14px;margin:28px 0 0}.pane{padding:18px}.pane h2{font-size:22px;margin:0 0 4px}
+.po{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:8px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--s2);text-align:left;overflow:hidden;min-height:48px}
+.po i{position:absolute;inset:0 auto 0 0;background:rgba(242,179,61,.16);transition:width .5s ease}.po span,.po b{position:relative}.po b{color:var(--acc)}
+.po.on{border-color:var(--acc)}.po.on span::before{content:"✓ ";color:var(--acc);font-weight:800}
+.idea{display:grid;gap:10px;align-content:start}.idea textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:96px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+.news ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.news li{display:grid;gap:2px;font-size:14px;border-left:2px solid var(--acc);padding-left:10px}
+@media (min-width:700px){ .say3{grid-template-columns:1fr 1fr} .say3 .news{grid-column:1/-1} .cont{max-width:520px} }
+@media (min-width:1100px){ .say3{grid-template-columns:1.1fr 1fr .9fr} .say3 .news{grid-column:auto} .app.home .cont{display:none} }
+@media (hover:hover) and (pointer:fine){ .po:hover,.filters button:hover{border-color:var(--acc)} .cont:hover{border-color:var(--acc)} }
+/* ---------- decluttered (3 Dec): header buttons, toolbar with a sort, one "say" card, the What's new panel */
+.hd-r{display:flex;gap:8px;align-items:center}.hb{min-height:38px;padding:8px 14px;font-size:14px;white-space:nowrap}.logo{white-space:nowrap}
+@media (max-width:420px){ .hd-r{gap:6px} .hb{padding:7px 11px;font-size:13px} .logo{font-size:14px;letter-spacing:.06em} }
+@media (max-width:699px){ .show .pic .bd.dl{top:auto;bottom:8px;left:8px;right:auto} }
+.newsbtn{position:relative}.newsbtn .dot{position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--bg)}
+.toolbar{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:22px 0 12px}.toolbar .filters{margin:0;flex:1 1 320px;min-width:0}
+.sortsel{display:flex;align-items:center;gap:8px}.sortsel select{font:inherit;font-size:14px;color:var(--fg);background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:38px}
+.show .pic .bd.up{color:#9fd3ff}
+.sechd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:32px 0 12px;flex-wrap:wrap}.sechd h2{font-size:24px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;min-height:34px}.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.say{display:grid;gap:18px;padding:18px;margin:32px 0 0}.say h2{font-size:22px}
+.idea summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--s2)}.idea summary::-webkit-details-marker{display:none}
+.idea summary>span:first-child{display:grid}.idea summary .go{color:var(--acc);font-weight:800;white-space:nowrap}.idea[open] summary .go{visibility:hidden}
+.idea form{display:grid;gap:10px;margin-top:10px}.idea textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:96px;resize:vertical}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,7,6,.62)}
+.sheet .in{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.news-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px}.news-list li{border-left:2px solid var(--acc);padding-left:12px;display:grid;gap:4px}
+.news-list .gs{display:flex;gap:6px;flex-wrap:wrap}.news-list .gs a{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none}
+.app.home footer #report{display:none}
+@media (min-width:700px){ .say{grid-template-columns:1.15fr 1fr;gap:28px;padding:24px 26px;align-items:start} .sheet{align-items:center} .sheet .in{border-radius:20px;padding:24px} }
+@media (hover:hover) and (pointer:fine){ .idea summary:hover,.news-list .gs a:hover{border-color:var(--acc)} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.comicbar{display:block;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#2e241c;border:1px solid #5a4a3a;color:#fbf4e6;text-decoration:none;font-size:14px;font-weight:600}.comicbar b{background:#e8b04a;color:#1b1410;border-radius:999px;padding:2px 8px;margin-right:8px;font-size:12px}
+/* ---------- Studio look (5 Dec): the same casting-office page as the rest of castly-studio (docs/DESIGN.md).
+   Light page, ink type, one casting red for the main action. Text that sits on a picture stays light. The games
+   themselves (the /play/*.html pages) keep their own look. */
+:root{--bg:#F6F6F3;--s1:#FFFFFF;--s2:#ECECE7;--line:#D6D6CF;--fg:#121212;--mut:#55554F;--acc:#C8102E;--ok:#0E7A3D;--bad:#B3261E;--r:6px;color-scheme:light}
+html,body{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,.show b,.cont b,.result .big,.stage .line{font-family:Gloock,Georgia,serif;font-weight:400}
+a{color:var(--fg)}
+.btn{background:var(--acc);color:#fff;border-radius:4px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--fg)}
+.show .go,.cont .go,.clue,.idea summary .go{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.show:hover .go{color:var(--fg)}
+.show .pic .bd{background:var(--bg);color:var(--fg);border-radius:3px}.show .pic .bd.nw,.show .pic .bd.up{color:var(--fg)}.show .pic .bd.dl{background:var(--fg);color:var(--bg)}
+.daily a{color:#fff;border-radius:4px}.daily span b{color:#fff}.daily i{background:#fff;color:var(--ok)}
+.stage .say{color:#fff}.stage .who{color:#fff}
+.opt.right{background:#E3F2E8}.opt.wrong{background:#FBE9E7}
+.cont{background:var(--s1);border-color:var(--line)}
+.streak{color:var(--fg)}
+.po i{background:rgba(18,18,18,.08)}.po b{color:var(--fg)}.po.on{border-color:var(--fg)}.po.on span::before{color:var(--fg)}
+.news li,.news-list li,.note{border-left-color:var(--fg)}
+.newsbtn .dot{background:var(--acc)}
+.sheet{background:rgba(18,18,18,.5)}
+.sec{letter-spacing:0;text-transform:none;font-weight:600;font-size:15px}
+.comicbar{background:var(--s1);border-color:var(--line);color:var(--fg)}.comicbar b{background:var(--fg);color:var(--bg);border-radius:3px}
+.hero{color:#fff}.hero .chip{background:#fff;color:#121212;letter-spacing:0;text-transform:none;border-radius:3px}.hero p{color:#F1EEE8}.hero .keys{color:#D9D5CC}
+a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){
+  .app.home .grid .show:hover,.daily a:hover{transform:none;border-color:var(--fg);box-shadow:none}
+  .mk:hover{border-color:var(--fg)!important}
+  .po:hover,.filters button:hover,.cont:hover,.idea summary:hover,.news-list .gs a:hover{border-color:var(--fg)}
+}
+/* the studio menu, the same one as the home page */
+.snav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.snav .in{max-width:1360px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+.snav .wm{font:400 27px/1 Gloock,Georgia,serif;color:var(--fg);text-decoration:none}
+.snav nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.snav nav a{flex:none;color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:8px 10px}
+.snav nav a:hover{color:var(--fg)}
+.snav nav a[aria-current="page"]{color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+.snav .brief{margin-left:auto;color:var(--fg);font-weight:600;font-size:15px;text-underline-offset:5px;white-space:nowrap;padding:8px 4px}
+@media (max-width:700px){ .snav .in{padding:10px 16px 4px} .snav nav{order:3;flex:1 0 100%;margin:0 -10px} }
+/* for brands: one line under the title */
+.forbrands{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 22px;padding:16px 18px;background:var(--s1);border:1px solid var(--line);border-radius:6px}
+.forbrands b{display:block;font:400 24px/1.1 Gloock,Georgia,serif}.forbrands span{color:var(--mut);font-size:15px}
+.forbrands .btn{min-height:44px;padding:11px 18px}
+.app:not(.home) .forbrands{display:none}
+@media (max-width:700px){ .forbrands{padding:12px 14px;margin-bottom:18px} .forbrands b{font-size:19px} .forbrands span{display:none} .forbrands .btn{min-height:40px;padding:9px 14px;font-size:15px} }
+.logo{letter-spacing:0;text-transform:none;font:400 22px/1 Gloock,Georgia,serif}.logo b{color:var(--fg);font-weight:400}
+@media (max-width:420px){ .logo{font-size:20px;letter-spacing:0} }
+</style>
+</head>
+<body>
+<header class="snav"><div class="in">
+  <a class="wm" href="/" aria-label="Kirdaar home">Kirdaar</a>
+  <nav aria-label="Sections"><a href="/">The cast</a><a href="/#branded">Comics</a><a href="/play" aria-current="page">Games</a><a href="/short-drama">Microdrama</a><a href="/#formats">Ads</a><a href="/#licensing">Licensing</a></nav>
+  <a class="brief" href="/#dfy">Send a brief</a>
+</div></header>
+<div class="app">
+  <header class="top"><a class="logo" href="#">Kirdaar Play</a><div class="hd-r"><button class="btn ghost hb newsbtn" id="newsBtn" type="button" hidden>What's new<span class="dot" hidden></span></button><button class="btn ghost hb" id="makeTop" type="button">Make a game</button></div></header>
+  <a class="comicbar" href="/comics/birbal-tenali/1/"><b>New</b> Read the comic: Birbal vs Tenali, The Battle of Wits <span aria-hidden="true">→</span></a>
+  <aside class="forbrands" id="forBrands" aria-label="For brands"><div><b>Want a game like these for your brand?</b><span>Your product in play, a score people send to friends, and a report on plays and shares. Quoted per brief.</span></div><a class="btn" href="/#dfy" id="gameBrief">Send a brief</a></aside>
+  <main id="view" aria-live="polite"></main>
+  <footer>Characters from classic stories and folk tales. Made with AI. <a href="#" id="report">Report this game</a></footer>
+</div>
+<script src="/play/catalog.js?v=20261203l"></script>
+<script>
+(function(){
+"use strict";
+const C = window.CASTLY_PLAY, V = document.getElementById("view");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const showOf = id => C.shows.find(s => s.id === id);
+const showByKind = k => C.shows.find(s => s.kind === k);
+const dayIndex = () => Math.floor((Date.now() + 5.5 * 3600e3) / 864e5);
+let timer = null;
+const stopTimer = () => { clearInterval(timer); timer = null; };
+
+/* ---------- counting: plays, finishes, shares, remixes (no cookies, no personal data) */
+function count(e){ try { fetch("/api/events", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ e }), keepalive:true }).catch(()=>{}); } catch {} }
+
+/* ---------- a remix lives in its link: compressed JSON after #r/ */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+async function pack(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream) { const z = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer(); return "z" + b64u(z); }
+  return "j" + b64u(raw);
+}
+async function unpack(s){
+  const bytes = unb64u(s.slice(1));
+  const txt = s[0] === "z" ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text() : new TextDecoder().decode(bytes);
+  return JSON.parse(txt);
+}
+
+/* ---------- what people may write: short, no links, no abuse */
+const BLOCK = /\b(fuck|shit|bitch|cunt|nigg|rape|chutiya|madarchod|behenchod|bhenchod|bhosdi|randi|gandu|harami|lund|chut)\w*/i;
+function clean(s, n){ return String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n); }
+function checkText(obj){
+  const all = JSON.stringify(obj);
+  if (/https?:|www\.|\.com\b|\.in\b/i.test(all)) return "Links aren't allowed in a game.";
+  if (BLOCK.test(all)) return "Please keep it clean: one of the words isn't allowed.";
+  return "";
+}
+function validRemix(r){
+  if (!r || typeof r !== "object" || !["riddle","mystery","dilemma"].includes(r.kind)) return null;
+  const s = v => clean(v, 300);
+  if (r.kind === "riddle") { const o = (r.options || []).map(x => clean(x, 60)).filter(Boolean).slice(0, 4); if (!s(r.q) || o.length < 2 || !(r.answer >= 0 && r.answer < o.length)) return null; return { kind:"riddle", q:s(r.q), options:o, answer:+r.answer, reveal:s(r.reveal), by:clean(r.by, 30) }; }
+  if (r.kind === "mystery") { const su = (r.suspects || []).slice(0, 3).map(x => ({ name:clean(x?.name, 40), says:s(x?.says), clue:s(x?.clue) })).filter(x => x.name && x.says); if (su.length < 2 || !s(r.scene) || !(r.culprit >= 0 && r.culprit < su.length)) return null; return { kind:"mystery", title:clean(r.title, 60) || "A mystery", scene:s(r.scene), suspects:su, culprit:+r.culprit, reveal:s(r.reveal), by:clean(r.by, 30) }; }
+  const o = (r.options || []).map(x => clean(x, 80)).filter(Boolean).slice(0, 3); if (!s(r.tale) || !s(r.q) || o.length < 2 || !(r.answer >= 0 && r.answer < o.length)) return null;
+  return { kind:"dilemma", tale:s(r.tale), q:s(r.q), options:o, answer:+r.answer, why:s(r.why), by:clean(r.by, 30) };
+}
+
+/* ---------- home (decluttered 3 Dec, after Roblox DevForum's "make the website feel less cluttered"): one header with two
+   buttons, today's challenges beside the featured game, every game with one row of filters and a sort, the players' games,
+   then one card for the players' say. "What's new" moved into a panel behind the header button, with a dot when there's
+   news, and games you play wear an "Updated" badge after an update (DevForum's most-liked ask: tell players what changed).
+   Everything personal (bests, plays, streak, last game, sort) is read from this device only. */
+const LS = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const SET = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const istDay = (back = 0) => new Date(Date.now() + 5.5 * 3600e3 - back * 864e5).toISOString().slice(0, 10);
+const SORTS = [["featured", "Featured"], ["popular", "Most played this week"], ["mine", "Your most played"], ["updated", "Recently updated"], ["az", "A to Z"]];
+let filter = "all", sort = LS("castly_sort", "featured"), weekly = null, commSort = "top";
+if (!SORTS.some(s => s[0] === sort)) sort = "featured";
+// An update names its games in g (one id or a list). "Updated" shows on a game you've played, for 14 days after an
+// update you haven't played since (kit.js keeps each game's last play in castly_lastplay).
+const forGame = (u, id) => Array.isArray(u.g) ? u.g.includes(id) : u.g === id;
+const updAt = u => Date.parse(u.day + "T00:00:00+05:30");
+const lastUpdate = id => { const u = (C.updates || []).find(x => forGame(x, id)); return u ? updAt(u) : 0; };
+const isUpdated = (id, plays, lastplay) => { const t = lastUpdate(id); return !!t && Date.now() - t < 14 * 864e5 && !!plays[id] && !(lastplay[id] > t); };
+function home(){
+  stopTimer();
+  // The front page shows arcade games (owner, 29 Nov: "not quiz games"). The quizzes stay reachable by their links.
+  const games = C.games || [], soon = C.soon || [];
+  document.getElementById("makeTop").hidden = false;
+  document.querySelector(".app").classList.add("home");
+  // Today's challenges: the same level for everyone today (play/kit.js Kit.daily), numbered from 30 Nov 2026.
+  const day = istDay(), dn = Math.max(1, Math.round((Date.parse(day) - Date.parse("2026-11-30")) / 864e5) + 1);
+  const best = id => Number(LS("castly_" + id + "_best", 0)) || 0;
+  const plays = LS("castly_plays", {}) || {}, lastplay = LS("castly_lastplay", {}) || {};
+  const playedDaily = (id, d) => Number(LS("castly_" + id + "_daily_" + d, 0)) > 0;
+  const daily = (C.daily || []).map(id => games.find(g => g.id === id)).filter(Boolean);
+  const doneToday = daily.filter(g => playedDaily(g.id, day)).length;
+  // The streak: days in a row with at least one daily challenge played, counting today once it's played.
+  let streak = 0;
+  for (let i = games.some(g => playedDaily(g.id, day)) ? 0 : 1; i < 365; i++) { if (games.some(g => playedDaily(g.id, istDay(i)))) streak++; else break; }
+  const last = LS("castly_last", null), lastGame = last && Date.now() - last.at < 30 * 864e5 ? games.find(g => g.id === last.g) : null;
+  const hero = lastGame || games[0], firstVisit = !Object.keys(plays).length;
+  newsDot(firstVisit);
+  const tile = g => {
+    const b = best(g.id), isDaily = (C.daily || []).includes(g.id), up = isUpdated(g.id, plays, lastplay);
+    const badge = up ? `<i class="bd up">Updated</i>` : b ? `<i class="bd">Best ${esc(b)}</i>` : !plays[g.id] ? `<i class="bd nw">New to you</i>` : "";
+    return `<a class="show" data-id="${esc(g.id)}" data-cat="${esc(g.cat || "")}" href="${esc(g.href)}" style="text-decoration:none;color:inherit"><div class="pic" style="background-image:url('${esc(g.cover || g.art)}')">${badge}${isDaily ? `<i class="bd dl">Daily</i>` : ""}</div><div class="txt"><b>${esc(g.title)}</b><span class="mut small">${esc(g.tag)}</span><span class="go">${esc(g.genre || "Game")} · Play →</span></div></a>`;
+  };
+  const dTile = g => `<a href="${esc(g.href)}?daily=1" style="background-image:url('${esc(g.cover || g.art)}')">${playedDaily(g.id, day) ? `<i>✓ Done</i>` : ""}<span><b>Daily #${dn}</b>${esc(g.title)}</span></a>`;
+  const heroHtml = !hero ? "" : `<a class="hero" href="${esc(hero.href)}"><div class="bg" style="background-image:url('${esc(hero.cover || hero.art)}')"></div><div>
+      <span class="chip">${lastGame ? "Continue playing" : "Featured"}</span><h2>${esc(hero.title)}</h2><p>${esc(hero.tag)}</p>
+      <span class="btn">${lastGame ? "Play again" : "Play now"}</span><div class="keys">${lastGame && best(hero.id) ? `Your best: ${esc(best(hero.id))} · beat it` : `${esc(hero.genre || "Game")} · plays in your browser`}</div></div>
+      <div class="cv" style="background-image:url('${esc(hero.cover || hero.art)}')"></div></a>`;
+  V.innerHTML = `${firstVisit ? `<section class="intro"><h1>Play with legends</h1><p class="mut" style="margin:8px 0 18px"><span class="m">One-thumb games starring legends. No download, no sign-up.</span><span class="d">Instant games starring legends. No download, no sign-up. Mouse, keyboard or touch.</span></p></section>` : ""}
+    ${lastGame ? `<a class="cont" href="${esc(lastGame.href)}"><span class="cp" style="background-image:url('${esc(lastGame.cover || lastGame.art)}')"></span><span><span class="mut small">Continue playing</span><b>${esc(lastGame.title)}</b>${best(lastGame.id) ? `<span class="mut small">Your best: ${esc(best(lastGame.id))}</span>` : ""}</span><span class="go">Play →</span></a>` : ""}
+    <div class="top2">
+      ${heroHtml}
+      ${daily.length ? `<div class="dcol"><div class="dhd"><div><h2 class="dh">Today's challenges</h2><p class="mut small" style="margin:4px 0 0">Daily #${dn} · the same level for everyone today. Beat it, then send it.</p></div>
+        <div class="streak" title="Days in a row you played a daily challenge">${streak ? `🔥 ${streak}-day streak` : "Start a streak"}<small>${doneToday}/${daily.length} done today</small></div></div>
+        <div class="daily">${daily.map(dTile).join("")}</div></div>` : ""}
+    </div>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Show games">
+        ${[{ id: "all", label: "All games" }, ...(C.cats || []), { id: "new", label: "New to you" }].map(c => `<button type="button" data-f="${esc(c.id)}" aria-pressed="${filter === c.id}">${esc(c.label)}</button>`).join("")}
+      </div>
+      <label class="sortsel"><span class="mut small">Sort</span><select id="sort" aria-label="Sort games">${SORTS.map(([id, label]) => `<option value="${id}"${id === sort ? " selected" : ""}>${label}</option>`).join("")}</select></label>
+    </div>
+    <div class="grid" id="grid">${games.map(tile).join("")}</div>
+    <p class="mut small none" id="none" hidden>You've played them all. Pick a favourite and beat your best.</p>
+    ${soon.length ? `<p class="sec">Coming next</p>${soon.map(x => `<div class="show" style="opacity:.6"><div class="pic" style="background-image:url('${esc(x.art)}')"></div><div class="txt"><b>${esc(x.title)}</b><span class="mut small">${esc(x.tag || "")}</span></div></div>`).join("")}` : ""}
+    <section id="players"></section>
+    <section class="card say">
+      <div><h2>You pick what we build next</h2><p class="mut small" style="margin:4px 0 0">${esc(C.poll?.q || "")} One vote per device; you can change it.</p><div id="pollOpts"></div></div>
+      <details class="idea"><summary><span><b>Got an idea, or found a bug?</b><span class="mut small">We read every message.</span></span><span class="go">Tell us</span></summary>
+        <form id="idea" novalidate><textarea name="t" maxlength="600" placeholder="Pets that follow you, a boss fight for Sherlock, a Diwali level..." aria-label="Your idea"></textarea>
+        <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="row" style="align-items:center"><button class="btn" type="submit">Send idea</button><span class="mut small" id="ideaMsg" aria-live="polite"></span></div></form></details>
+    </section>`;
+  V.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f; applyFilter(plays); }));
+  document.getElementById("sort").addEventListener("change", e => { sort = e.target.value; SET("castly_sort", sort); applySort(plays, lastplay); });
+  applyFilter(plays);
+  applySort(plays, lastplay);
+  poll();
+  idea();
+  madeByPlayers();
+}
+function applyFilter(plays){
+  let shown = 0;
+  V.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filter)));
+  V.querySelectorAll("#grid .show").forEach(a => {
+    const id = a.dataset.id;
+    const on = filter === "all" || (filter === "new" ? !plays[id] : a.dataset.cat === filter);
+    a.hidden = !on; if (on) shown++;
+  });
+  const none = document.getElementById("none"); if (none) none.hidden = shown > 0;
+}
+// Most played: players this week from /api/play/stats (discover.mjs, devices not taps); until it answers, catalog order.
+function applySort(plays, lastplay){
+  const grid = document.getElementById("grid"); if (!grid) return;
+  if (sort === "popular" && !weekly) {
+    fetch("/api/play/stats").then(r => r.ok ? r.json() : null).then(j => { weekly = j?.games || {}; applySort(plays, lastplay); }).catch(() => { weekly = {}; });
+  }
+  const order = (C.games || []).map(g => g.id), title = id => (C.games.find(g => g.id === id) || {}).title || "";
+  const key = {
+    featured: id => [order.indexOf(id)],
+    popular: id => [-(weekly?.[id] || 0), order.indexOf(id)],
+    mine: id => [-(plays[id] || 0), -(lastplay[id] || 0), order.indexOf(id)],
+    updated: id => [-lastUpdate(id), order.indexOf(id)],
+    az: id => [0]
+  }[sort] || (id => [order.indexOf(id)]);
+  const tiles = [...grid.querySelectorAll(".show")];
+  tiles.sort((a, b) => {
+    if (sort === "az") return title(a.dataset.id).replace(/^the /i, "").localeCompare(title(b.dataset.id).replace(/^the /i, ""));
+    const x = key(a.dataset.id), y = key(b.dataset.id);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return 0;
+  });
+  grid.append(...tiles);
+}
+
+/* ---------- What's new: a panel behind the header button. The dot shows until you've opened it since the latest update;
+   a first-time visitor starts with nothing unread. "Games I play" narrows the list to updates to games you've played. */
+function newsDot(firstVisit){
+  const btn = document.getElementById("newsBtn"), latest = (C.updates || [])[0];
+  btn.hidden = !latest; if (!latest) return;
+  // Counted in entries, not days, so a second update on the same day still lights the dot.
+  const n = (C.updates || []).length;
+  let seen = LS("castly_news_seen", null);
+  if (seen === null && firstVisit) { seen = n; SET("castly_news_seen", seen); }
+  btn.querySelector(".dot").hidden = !(n > (Number(seen) || 0));
+}
+function openNews(){
+  const ups = C.updates || [], plays = LS("castly_plays", {}) || {}, byId = id => (C.games || []).find(g => g.id === id);
+  SET("castly_news_seen", ups.length);
+  document.querySelector("#newsBtn .dot").hidden = true;
+  let mineOnly = false;
+  const s = document.createElement("div"); s.className = "sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-label", "What's new");
+  const draw = () => {
+    const list = ups.filter(u => !mineOnly || [].concat(u.g || []).some(id => plays[id]));
+    s.innerHTML = `<div class="in"><div class="sechd" style="margin:0"><h2>What's new</h2><button class="btn ghost hb" type="button" data-x>Close</button></div>
+      <div class="seg" role="group" aria-label="Which updates" style="margin-top:12px"><button type="button" data-m="0" aria-pressed="${!mineOnly}">Everything</button><button type="button" data-m="1" aria-pressed="${mineOnly}">Games I play</button></div>
+      ${list.length ? `<ul class="news-list">${list.map(u => { const gs = [].concat(u.g || []).map(byId).filter(Boolean);
+        return `<li><span class="mut small">${esc(new Date(u.day + "T12:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</span><span>${esc(u.text)}</span>${gs.length ? `<span class="gs">${gs.map(g => `<a href="${esc(g.href)}">${esc(g.title)}${plays[g.id] ? " · you play this" : ""}</a>`).join("")}</span>` : ""}</li>`; }).join("")}</ul>`
+        : `<p class="mut" style="margin:14px 0 0">${mineOnly ? "No updates to games you've played yet. Updates to every game are under Everything." : "Nothing yet."}</p>`}</div>`;
+    s.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { mineOnly = b.dataset.m === "1"; draw(); s.querySelector("[data-m='" + b.dataset.m + "']").focus(); }));
+    s.querySelector("[data-x]").addEventListener("click", close);
+  };
+  const close = () => { s.remove(); removeEventListener("keydown", esc_); document.getElementById("newsBtn").focus(); };
+  const esc_ = e => { if (e.key === "Escape") close(); };
+  s.addEventListener("click", e => { if (e.target === s) close(); });
+  addEventListener("keydown", esc_);
+  draw(); document.body.appendChild(s); s.querySelector("[data-x]").focus();
+}
+
+/* ---------- the players' say: a poll on the next update (feedback.mjs) and a suggestion box */
+const did = () => { try { const d = localStorage.getItem("castly_did"); return /^[a-z0-9]{12}$/.test(d || "") ? d : ""; } catch { return ""; } };
+function drawPoll(p, live){
+  const el = document.getElementById("pollOpts"); if (!el || !p) return;
+  const mine = LS("castly_vote_" + p.id, ""), total = p.options.reduce((n, o) => n + (o.votes || 0), 0);
+  el.innerHTML = p.options.map(o => { const share = total ? Math.round(100 * (o.votes || 0) / total) : 0;
+    return `<button type="button" class="po${mine === o.id ? " on" : ""}" data-o="${esc(o.id)}" aria-pressed="${mine === o.id}"><i style="width:${live && total ? share : 0}%"></i><span>${esc(o.label)}</span>${live && total ? `<b>${share}%</b>` : ""}</button>`; }).join("")
+    + `<p class="mut small" style="margin:8px 0 0">${live ? (total ? `${total.toLocaleString("en-IN")} ${total === 1 ? "vote" : "votes"} so far` : "Be the first to vote") : ""}</p>`;
+  el.querySelectorAll("[data-o]").forEach(b => b.addEventListener("click", () => vote(p, b.dataset.o)));
+}
+function poll(){
+  drawPoll(C.poll, false);
+  fetch("/api/play/poll").then(r => r.ok ? r.json() : null).then(j => { if (j?.poll) drawPoll(j.poll, true); }).catch(() => {});
+}
+async function vote(p, id){
+  try {
+    const r = await fetch("/api/play/feedback", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ pick:id, g:"home", d:did() || undefined }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j?.poll) throw new Error(j?.message || "");
+    try { localStorage.setItem("castly_vote_" + p.id, JSON.stringify(id)); } catch {}
+    drawPoll(j.poll, true); toast("Vote counted");
+  } catch (e) { toast(e.message || "Voting is offline right now. Try again later."); }
+}
+function idea(){
+  const f = document.getElementById("idea"), msg = document.getElementById("ideaMsg"); if (!f) return;
+  f.closest("details")?.addEventListener("toggle", e => { if (e.target.open) f.elements.t.focus(); });
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = f.elements.t.value.trim();
+    if (text.length < 3) { msg.textContent = "Write a few words first."; return; }
+    msg.textContent = "Sending...";
+    try {
+      const r = await fetch("/api/play/feedback", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ text, g:"home", d:did() || undefined, hp:f.elements.hp.value }) });
+      const j = await r.json().catch(() => null);
+      if (!r.ok) { msg.textContent = j?.message || "Couldn't send it. Try again in a minute."; return; }
+      f.elements.t.value = ""; msg.textContent = "Got it. Thank you!";
+    } catch { msg.textContent = "Couldn't send it. Check your connection."; }
+  });
+}
+
+/* ---------- the players' games (/api/play/community): Top by plays, or New, where a game shows up the moment it's
+   published, with no plays needed (DevForum: new makers shouldn't need a following to be found). */
+function madeByPlayers(){
+  const box = document.getElementById("players"); if (!box) return;
+  box.innerHTML = `<div class="sechd"><div><h2>Made by players</h2><p class="mut small" style="margin:2px 0 0">Every published game shows up under New right away.</p></div>
+    <div class="row" style="align-items:center"><div class="seg" role="group" aria-label="Sort players' games"><button type="button" data-cs="top">Top</button><button type="button" data-cs="new">New</button></div><a class="btn hb" href="/play/make.html">Make your own</a></div></div><div id="community"></div>`;
+  box.querySelectorAll("[data-cs]").forEach(b => b.addEventListener("click", () => { commSort = b.dataset.cs; loadPlayers(); }));
+  loadPlayers();
+}
+function loadPlayers(){
+  const box = document.getElementById("players"), el = document.getElementById("community"); if (!box || !el) return;
+  box.querySelectorAll("[data-cs]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cs === commSort)));
+  const want = commSort;
+  fetch("/api/play/community?sort=" + want + "&limit=12").then(r => r.ok ? r.json() : null).then(j => {
+    if (want !== commSort) return;
+    const list = j?.games || [];
+    el.innerHTML = list.length ? `<div class="grid">` + list.map(g => `<a class="show" href="${esc(g.href)}" style="text-decoration:none;color:inherit"><div class="pic" style="${g.art ? `background-image:url('${esc(g.art)}')` : ""}"></div><div class="txt"><b>${esc(g.title)}</b><span class="mut small">${g.handle ? "Made by @" + esc(g.handle) + " · " : ""}${esc(Number(g.plays || 0).toLocaleString("en-IN"))} plays</span><span class="go">Play →</span></div></a>`).join("") + "</div>"
+      : `<p class="mut small">No player games here yet. Make one and it shows up under New.</p>`;
+  }).catch(() => { el.innerHTML = `<p class="mut small">Players' games couldn't load. Try again in a minute.</p>`; });
+}
+
+/* ---------- playing */
+function pick(kind, n){ const list = C[kind]; return list[((n % list.length) + list.length) % list.length]; }
+function stage(who, text, extra = ""){
+  const c = C.cast[who];
+  if (!c?.art) return `<div class="stage night" id="stg"><div class="moon"></div><div class="tree"></div><div class="ghost" aria-hidden="true">👻</div><div class="say"><div class="who">${esc(c?.name || "")}</div><div class="line">${esc(text)}</div>${extra}</div></div>`;
+  return `<div class="stage" style="background-image:url('${c.art}')"><div class="say"><div class="who">${esc(c.name)}</div><div class="line">${esc(text)}</div>${extra}</div></div>`;
+}
+function runTimer(seconds, onEnd){
+  stopTimer();
+  const bar = document.querySelector(".timer i"); if (!bar) return;
+  bar.style.transition = "none"; bar.style.transform = "scaleX(1)";
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `transform ${seconds}s linear`; bar.style.transform = "scaleX(0)"; }));
+  const t0 = Date.now();
+  timer = setInterval(() => { if (Date.now() - t0 >= seconds * 1000) { stopTimer(); onEnd(); } }, 200);
+  return () => (Date.now() - t0) / 1000;
+}
+
+let current = null;   // {kind, item, remix, show, n}
+// Answers come in a new order every play: makers tend to type the right one first.
+function shuffled(item){
+  if (!Array.isArray(item.options)) return item;
+  const idx = item.options.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return { ...item, options: idx.map(i => item.options[i]), answer: idx.indexOf(item.answer) };
+}
+function play(kind, item, { remix = null, n = 0 } = {}){
+  stopTimer();
+  item = shuffled(item);
+  const show = showByKind(kind); current = { kind, item, remix, show, n };
+  count(remix ? "remix_play" : "play_start");
+  const by = remix?.by ? `<p class="by">Made by ${esc(remix.by)} · a Kirdaar remix</p>` : remix ? `<p class="by">A Kirdaar remix</p>` : "";
+  if (kind === "riddle") {
+    V.innerHTML = `<h2>${esc(show.title)}</h2>${by}${stage("birbal", item.q)}<div class="timer"><i></i></div><div class="opts">${item.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+    const el = runTimer(show.seconds, () => finish(false, null, show.seconds));
+    V.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => { const t = el(); stopTimer(); finish(+b.dataset.i === item.answer, +b.dataset.i, t); }));
+  } else if (kind === "mystery") {
+    V.innerHTML = `<h2>${esc(item.title)}</h2>${by}${stage("sherlock", item.scene)}<div class="timer"><i></i></div><p class="mut small" style="margin:0 0 10px">Tap a suspect to accuse them. Each one has said something; Sherlock noticed something.</p>
+      <div class="sus">${item.suspects.map((s, i) => `<button class="opt" data-i="${i}"><b>${esc(s.name)}</b><span>“${esc(s.says)}”</span>${s.clue ? `<div class="clue">🔎 ${esc(s.clue)}</div>` : ""}</button>`).join("")}</div>`;
+    const el = runTimer(show.seconds, () => finish(false, null, show.seconds));
+    V.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => { const t = el(); stopTimer(); finish(+b.dataset.i === item.culprit, +b.dataset.i, t); }));
+  } else {
+    V.innerHTML = `<h2>${esc(show.title)}</h2>${by}${stage("betaal", item.tale)}<p style="font-family:ui-serif,Georgia,serif;font-size:20px;margin:0 0 10px">${esc(item.q)}</p><div class="timer"><i></i></div>
+      <p class="mut small" style="margin:-6px 0 10px">Know the answer and stay silent, and your head bursts into a thousand pieces.</p><div class="opts">${item.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+    const el = runTimer(show.seconds, () => finish(false, null, show.seconds));
+    V.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => { const t = el(); stopTimer(); finish(+b.dataset.i === item.answer, +b.dataset.i, t); }));
+  }
+}
+
+function finish(won, chose, secs){
+  const { kind, item, remix, show } = current;
+  count(remix ? "remix_done" : "play_done");
+  const right = kind === "mystery" ? item.culprit : item.answer;
+  V.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === right) b.classList.add("right"); else if (i === chose) b.classList.add("wrong"); });
+  document.getElementById("stg")?.classList.add("gone");
+  const t = Math.max(1, Math.round(secs));
+  const out = kind === "riddle" ? item.reveal : kind === "mystery" ? item.reveal : item.why;
+  const head = chose === null ? (kind === "dilemma" ? "Betaal flew back to the tree." : "Time's up.") : won ? (kind === "dilemma" ? "You answered like Vikram." : kind === "mystery" ? "Case closed." : "Birbal bows to you.") : (kind === "dilemma" ? "Vikram answered differently." : kind === "mystery" ? "Wrong suspect." : "Not quite.");
+  current.result = { won, t };
+  const box = document.createElement("div");
+  box.className = "card result"; box.style.marginTop = "16px";
+  box.innerHTML = `<div class="mut small">${won ? `Solved in ${t} s` : esc(show.title)}</div><div class="big">${esc(head)}</div>${out ? `<p>${esc(out)}</p>` : ""}
+    <div class="row" style="justify-content:center"><button class="btn" id="share">Challenge a friend</button><button class="btn ghost" id="makeOwn">Make your own</button></div>
+    <div class="row" style="justify-content:center;margin-top:10px">${remix ? `<button class="btn ghost" id="again">Play a Kirdaar original</button>` : `<button class="btn ghost" id="again">Next one</button>`}<button class="btn ghost" id="homeBtn">All games</button></div>`;
+  V.appendChild(box); box.scrollIntoView({ behavior:"smooth", block:"start" });
+  document.getElementById("share").addEventListener("click", () => share());
+  document.getElementById("makeOwn").addEventListener("click", () => { location.hash = "make/" + kind; });
+  document.getElementById("again").addEventListener("click", () => { if (remix) location.hash = "p/" + show.id; else play(kind, pick(kind, current.n + 1), { n: current.n + 1 }); });
+  document.getElementById("homeBtn").addEventListener("click", () => { location.hash = ""; });
+}
+
+async function share(){
+  const { kind, item, remix, show, result } = current;
+  const url = remix ? location.href : location.href.split("#")[0] + "#p/" + show.id + "/" + current.n;
+  const hook = kind === "riddle" ? `Birbal asked me: "${item.q}"` : kind === "mystery" ? `Sherlock gave me 60 seconds to solve "${item.title}".` : `Betaal asked me: "${item.q}"`;
+  const text = `${hook} ${result?.won ? `I got it in ${result.t} s.` : "I couldn't crack it."} Can you?`;
+  count(remix ? "remix_share" : "play_share");
+  if (navigator.share) { try { await navigator.share({ title: show.title, text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  const wa = "https://wa.me/?text=" + encodeURIComponent(text + " " + url);
+  try { await navigator.clipboard.writeText(text + " " + url); toast("Link copied"); } catch {}
+  window.open(wa, "_blank", "noopener");
+}
+
+/* ---------- making your own */
+const FORMS = {
+  riddle: r => `<label class="f">Birbal's riddle<textarea name="q" maxlength="300" placeholder="What has a neck but no head?">${esc(r?.q || "")}</textarea></label>
+    ${[0,1,2,3].map(i => `<label class="f">${i === 0 ? "Answers (tick the right one)" : ""}<div class="linkbox"><input name="o${i}" maxlength="60" placeholder="${["The right answer","A wrong one","Another wrong one","One more (optional)"][i]}" value="${esc(r?.options?.[i] || "")}"><input type="radio" name="answer" value="${i}" ${((r?.answer ?? 0) === i) ? "checked" : ""} aria-label="Answer ${i + 1} is right" style="flex:0 0 28px"></div></label>`).join("")}
+    <label class="f">What Birbal says after<textarea name="reveal" maxlength="300" placeholder="The surahi: all neck, no head.">${esc(r?.reveal || "")}</textarea></label>`,
+  mystery: r => `<label class="f">Case title<input name="title" maxlength="60" placeholder="The missing laddoo" value="${esc(r?.title || "")}"></label>
+    <label class="f">What happened<textarea name="scene" maxlength="300" placeholder="The last laddoo vanished from the kitchen during Diwali puja.">${esc(r?.scene || "")}</textarea></label>
+    ${[0,1,2].map(i => `<div class="card" style="padding:12px;display:grid;gap:8px"><label class="f">Suspect ${i + 1}${i === 2 ? " (optional)" : ""}<input name="n${i}" maxlength="40" value="${esc(r?.suspects?.[i]?.name || "")}" placeholder="${["Chhotu","Dadi","The cat"][i]}"></label>
+      <label class="f">What they say<input name="s${i}" maxlength="300" value="${esc(r?.suspects?.[i]?.says || "")}"></label><label class="f">What Sherlock notices<input name="c${i}" maxlength="300" value="${esc(r?.suspects?.[i]?.clue || "")}"></label>
+      <label class="small"><input type="radio" name="culprit" value="${i}" ${((r?.culprit ?? 0) === i) ? "checked" : ""}> This one did it</label></div>`).join("")}
+    <label class="f">Sherlock's explanation<textarea name="reveal" maxlength="300">${esc(r?.reveal || "")}</textarea></label>`,
+  dilemma: r => `<label class="f">Betaal's tale<textarea name="tale" maxlength="300" placeholder="Two brothers find a bag of gold...">${esc(r?.tale || "")}</textarea></label>
+    <label class="f">His question<input name="q" maxlength="300" placeholder="Who should keep the gold?" value="${esc(r?.q || "")}"></label>
+    ${[0,1,2].map(i => `<label class="f">${i === 0 ? "Choices (tick Vikram's answer)" : ""}<div class="linkbox"><input name="o${i}" maxlength="80" placeholder="${["Vikram's answer","Another choice","A third choice (optional)"][i]}" value="${esc(r?.options?.[i] || "")}"><input type="radio" name="answer" value="${i}" ${((r?.answer ?? 0) === i) ? "checked" : ""} aria-label="Choice ${i + 1} is Vikram's" style="flex:0 0 28px"></div></label>`).join("")}
+    <label class="f">Why Vikram said so<textarea name="why" maxlength="300">${esc(r?.why || "")}</textarea></label>`
+};
+function readForm(kind, f){
+  const g = k => f.elements[k]?.value || "";
+  const checked = k => +(f.querySelector(`input[name=${k}]:checked`)?.value || 0);
+  if (kind === "riddle") { const opts = [0,1,2,3].map(i => g("o" + i)); const ans = checked("answer"); const keep = opts.map((o, i) => [o.trim(), i]).filter(x => x[0]); return { kind, q:g("q"), options:keep.map(x => x[0]), answer:keep.findIndex(x => x[1] === ans), reveal:g("reveal"), by:g("by") }; }
+  if (kind === "mystery") { const su = [0,1,2].map(i => ({ name:g("n" + i), says:g("s" + i), clue:g("c" + i), i })); const cul = checked("culprit"); const keep = su.filter(x => x.name.trim() && x.says.trim()); return { kind, title:g("title"), scene:g("scene"), suspects:keep.map(({ i, ...x }) => x), culprit:keep.findIndex(x => x.i === cul), reveal:g("reveal"), by:g("by") }; }
+  const opts = [0,1,2].map(i => g("o" + i)); const ans = checked("answer"); const keep = opts.map((o, i) => [o.trim(), i]).filter(x => x[0]);
+  return { kind, tale:g("tale"), q:g("q"), options:keep.map(x => x[0]), answer:keep.findIndex(x => x[1] === ans), why:g("why"), by:g("by") };
+}
+function make(kind, from){
+  stopTimer(); document.getElementById("makeTop").hidden = false;
+  kind = ["riddle","mystery","dilemma"].includes(kind) ? kind : "riddle";
+  const show = showByKind(kind);
+  V.innerHTML = `<h2>Make your own</h2><p class="mut" style="margin:6px 0 14px">Write it, try it, send the link. Your game lives in its link: nothing to sign up for.</p>
+    <div class="tabs" role="group" aria-label="Kind of game">${C.shows.map(s => `<button type="button" data-k="${s.kind}" aria-pressed="${s.kind === kind}">${esc(C.cast[s.who].name)}</button>`).join("")}</div>
+    <form class="make" id="mk" novalidate>${FORMS[kind](from)}<label class="f">Your name <span class="mut small">(optional, shown as "Made by")</span><input name="by" maxlength="30" value="${esc(from?.by || "")}"></label>
+    <div id="err" aria-live="polite"></div><div class="row"><button class="btn" type="submit">Try it and get the link</button></div></form>`;
+  V.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { location.hash = "make/" + b.dataset.k; }));
+  document.getElementById("mk").addEventListener("submit", async e => {
+    e.preventDefault();
+    const raw = readForm(kind, e.target), r = validRemix(raw), err = document.getElementById("err");
+    if (!r) { err.innerHTML = `<div class="note bad">${kind === "mystery" ? "Add what happened, at least two suspects with what they say, and pick who did it." : "Add the question, at least two answers, and tick the right one."}</div>`; return; }
+    const bad = checkText(r); if (bad) { err.innerHTML = `<div class="note bad">${esc(bad)}</div>`; return; }
+    const code = await pack(r);
+    if (code.length > 1800) { err.innerHTML = `<div class="note bad">That's a little long for a link. Shorten a line or two.</div>`; return; }
+    count("remix_make");
+    history.replaceState(null, "", "#r/" + code);
+    route(true);
+  });
+}
+
+/* ---------- a remix someone sent you */
+async function playRemix(code, justMade){
+  let r = null; try { r = validRemix(await unpack(code)); } catch {}
+  if (!r || checkText(r)) { V.innerHTML = `<div class="note bad">This game link is broken or isn't allowed.</div><p><a href="#">Play a Kirdaar original</a></p>`; return; }
+  if (justMade) {
+    const url = location.href;
+    V.innerHTML = `<h2>Your game is ready</h2><p class="mut" style="margin:6px 0 12px">Send this link. Whoever opens it plays your game, and can make their own.</p>
+      <div class="linkbox"><input readonly value="${esc(url)}" aria-label="Your game's link"><button class="btn" id="cp" style="min-height:44px;padding:10px 16px">Copy</button></div>
+      <div class="row" style="margin-top:12px"><a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent("I made a Kirdaar game. Can you beat it? " + url)}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="tryIt">Play it first</button><button class="btn ghost" id="edit">Edit</button></div>`;
+    document.getElementById("cp").addEventListener("click", async () => { try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { toast("Copy the link above"); } });
+    document.getElementById("wa").addEventListener("click", () => count("remix_share"));
+    document.getElementById("tryIt").addEventListener("click", () => play(r.kind, r, { remix: r }));
+    document.getElementById("edit").addEventListener("click", () => make(r.kind, r));
+    return;
+  }
+  play(r.kind, r, { remix: r });
+}
+
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+
+/* ---------- routes: #  #p/<show>[/<n>]  #make/<kind>  #r/<code> */
+function route(justMade){
+  const h = decodeURIComponent(location.hash.slice(1)), [a, b, c] = h.split("/");
+  document.querySelector(".app").classList.remove("home");   // home() widens the page on tablets and laptops; quizzes stay narrow
+  document.getElementById("newsBtn").hidden = true;          // home() shows it
+  if (a === "p" && showOf(b)) { const s = showOf(b), n = c !== undefined && /^\d+$/.test(c) ? +c : s.kind === "riddle" ? dayIndex() : Math.floor(Math.random() * C[s.kind].length); return play(s.kind, pick(s.kind, n), { n }); }
+  if (a === "make") return make(b);
+  if (a === "r" && b) return playRemix(h.slice(2), justMade === true);
+  home();
+}
+addEventListener("hashchange", () => route());
+// On the home page "Make a game" opens the game builder; inside a quiz it opens that quiz's own maker.
+document.getElementById("makeTop").addEventListener("click", () => { if (/^#(p|r|make)\//.test(location.hash)) location.hash = "make/" + (current?.kind || "riddle"); else location.href = "/play/make.html"; });
+document.getElementById("newsBtn").addEventListener("click", openNews);
+document.getElementById("report").addEventListener("click", async e => {
+  e.preventDefault();
+  const why = prompt("What's wrong with this game? We review every report.");
+  if (!why) return;
+  try { await fetch("/api/reports", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ url:location.href, what:location.href, reason:"other", details:why.slice(0, 2000) }) }); toast("Thanks, we have it"); } catch { toast("Couldn't send. Try again later."); }
+});
+route();
+})();
+</script>
+</body>
+</html>

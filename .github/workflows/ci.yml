@@ -1,0 +1,57 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-montserrat fonts-liberation2
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Studio tests
+        run: sh scripts/assemble-studio.sh && cd studio && npm ci --no-audit --no-fund && npm test
+
+  container:
+    # Builds the image Railway runs and drives it end to end: Python API through the studio, a script from the
+    # text model, a still and a reel from Higgsfield. Claude and Higgsfield are stand-ins running inside the container.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Build the image
+        # On failure the last lines go into an annotation, readable without signing in to GitHub.
+        run: |
+          docker build --progress=plain -t kirdaar:ci . > build.log 2>&1 || {
+            echo "::error title=docker build::$(tail -40 build.log | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"; exit 1; }
+      - name: Start the container
+        run: |
+          docker run -d --name kirdaar --network host \
+            -e PORT=8080 -e KIRDAAR_ALLOW_EPHEMERAL=1 -e DATA_DIR=/tmp/data/studio -e KIRDAAR_DB_PATH=/tmp/data/kirdaar.db \
+            -e PUBLIC_URL=http://127.0.0.1:8080 -e ROSTER_ADMIN_TOKEN=ci-admin -e ROSTER_SHOW_CODES=1 \
+            -e ANTHROPIC_API_KEY=ci-fake -e ANTHROPIC_BASE_URL=http://127.0.0.1:8096 \
+            -e HIGGSFIELD_BASE=http://127.0.0.1:8095 -e HIGGSFIELD_KEY_ID=ci -e HIGGSFIELD_KEY_SECRET=ci \
+            -e CASTLY_LEGAL_NAME="CI Test" -e CASTLY_GSTIN=27AAAAA0000A1Z5 -e CASTLY_STATE=MH -e CASTLY_UPI_ID=ci@upi \
+            kirdaar:ci 2> run.err || { echo "::error title=docker run::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' run.err)"; exit 1; }
+          sleep 3
+          if [ "$(docker inspect -f '{{.State.Running}}' kirdaar)" != true ]; then
+            echo "::error title=container exited::$(docker logs kirdaar 2>&1 | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"; exit 1; fi
+          docker exec -d -e FAKEHF_DELAY_MS=3000 -e FAKEHF_429=0 -e FAKEHF_500=0 kirdaar node studio/tools/fakehf.mjs
+          docker exec -d kirdaar node studio/tools/fakeclaude.mjs
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/api/v1/health && break; sleep 2; done
+      - name: Smoke test
+        run: |
+          ROSTER_ADMIN_TOKEN=ci-admin node studio/tools/smoke.mjs http://127.0.0.1:8080 > smoke.log 2>&1 || {
+            cat smoke.log; echo "::error title=smoke::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' smoke.log)%0A$(docker logs kirdaar 2>&1 | tail -20 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"; exit 1; }
+          cat smoke.log
+      - name: Container logs
+        if: failure()
+        run: echo "::notice title=container log::$(docker logs kirdaar 2>&1 | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"

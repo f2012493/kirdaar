@@ -1,0 +1,25 @@
+KIRDAAR PLAY AUDIO PACK - CREDITS
+==================================
+
+No attribution is legally required for any file in this pack: every source is CC0, Public Domain Mark,
+a pre-1926 US public-domain recording, or self-made (CC0). Credits are given as a courtesy.
+
+SOUND EFFECTS
+- tap, land: 'Book sound effects' by Patrick Lauser, CC0. https://archive.org/details/book-sound-effects
+- whoosh, bad: 'various sound effects' by Patrick Lauser, CC0. https://archive.org/details/various-sound-effects
+- good, perfect, combo, win, lose: 'Kalimba Samples' by Paisley Computer, Public Domain Mark. https://archive.org/details/kalimba-01-001
+- coin, pop: synthesized for this pack (self-made, CC0).
+
+MUSIC
+- calm: Grieg, Peer Gynt Suite No. 1, 'Morning Mood'. Musopen recording, public domain. https://archive.org/details/MusopenCollectionAsFlac
+- tense: Grieg, 'In the Hall of the Mountain King'. Musopen recording, public domain. (same item)
+- adventure: Mendelssohn, Symphony No. 4 'Italian', I. Allegro vivace. Musopen recording, public domain. (same item)
+- race: Haydn, String Quartet Op. 64 No. 5 'Lark', IV. Finale. Musopen recording, public domain. (same item)
+  Musopen recordings courtesy of Musopen (musopen.org), released to the public domain via the 2012 Kickstarter.
+- upbeat: 'Dill Pickles Rag' (Chas. L. Johnson), Chris Chapman, Victor, 1908. Public domain (pre-1926 US recording).
+  Courtesy Library of Congress National Jukebox. https://archive.org/details/loc-jukebox-126270-dill-pickles-rag
+- quirky: 'Teddy Bears' Picnic' (John W. Bratton), Arthur Pryor's Band, Victor, 1908. Public domain (pre-1926 US recording).
+  Courtesy Library of Congress National Jukebox. https://archive.org/details/loc-jukebox-126673-teddy-bears-picnic
+
+Edits: trimming, fades, loudness matching (SFX ~-1 dBFS peak; music -18 LUFS integrated), loop crossfades,
+light denoise on the 78rpm transfers, MP3 96 kbps encode. Full per-file provenance in manifest.json.

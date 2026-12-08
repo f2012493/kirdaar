@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en" data-game="merge">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tenali's Royal Merge · Kirdaar Play</title>
+<meta name="description" content="Drop the court's treasures, match them and merge them up: coins to crowns to a whole kingdom. One thumb, endless combos.">
+<meta property="og:title" content="Tenali's Royal Merge">
+<meta property="og:description" content="Coins to crowns to a kingdom. How far can you merge?">
+<meta name="theme-color" content="#1a0f1c">
+<style>
+html,body{margin:0;height:100%;background:#1a0f1c;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+#safe{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none}
+.ov{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(40,18,40,.72),rgba(18,10,20,.96) 70%)}
+.ov[hidden]{display:none}
+.ov h1{font:900 40px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}
+.ov h1 em{font-style:normal;color:var(--accent,#f2b33d);display:block}
+.ov p{margin:0;max-width:30ch;color:#e3d6c0;font-size:16px;line-height:1.45}
+.frame{width:120px;height:120px;border-radius:50%;padding:5px;background:conic-gradient(var(--accent,#f2b33d),var(--accent-lt,#fff1b8),var(--accent-dk,#c98a12),var(--accent,#f2b33d),var(--accent-lt,#fff1b8),var(--accent-dk,#c98a12),var(--accent,#f2b33d));box-shadow:0 10px 40px rgba(242,179,61,.35)}
+.frame img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid #2a1426;box-sizing:border-box}
+.btn{border:0;border-radius:999px;padding:16px 28px;font:800 18px system-ui,sans-serif;background:var(--accent,#f2b33d);color:var(--ink,#1b1408);min-width:220px;cursor:pointer;box-shadow:0 6px 0 var(--accent-sh,#a8730f),0 10px 30px rgba(242,179,61,.3)}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--accent-sh,#a8730f)}
+.btn.ghost{background:transparent;border:1px solid #6a5848;color:#f6efe2;min-width:0;padding:12px 20px;font-size:15px;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.small{font-size:12px;color:#a8977f}
+#ladder{width:300px;height:104px;max-width:90vw}
+.bub{background:#fff6e2;color:#2a1608;border-radius:16px;padding:10px 14px;font:600 15px/1.35 system-ui,sans-serif;max-width:30ch;position:relative}
+.tag{font-size:15px;color:#f6efe2;font-weight:700}
+.comm{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a8977f;border:1px solid #4a3a40;border-radius:999px;padding:4px 10px}
+.bub::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff6e2}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="safe"></div>
+<div class="ov" id="start">
+  <div class="frame"><img id="heroFace" src="/art/tenali-480.webp" alt="Tenali"></div>
+  <h1 id="startH">Tenali's <em>Royal Merge</em></h1>
+  <p class="tag" id="tagline" hidden></p>
+  <p id="startLine">Drag to aim, let go to drop. Match two treasures to merge them up.</p>
+  <canvas id="ladder" width="300" height="104" aria-label="Copper coin up to a kingdom"></canvas>
+  <button class="btn" id="go">Play</button>
+  <span class="small">Characters from public-domain stories · Made with AI</span>
+  <span class="comm" id="comm" hidden>Made by the community</span>
+</div>
+<div class="ov" id="rescue" hidden>
+  <div class="frame"><img id="rescueFace" src="/art/tenali-480.webp" alt="Tenali"></div>
+  <h1>Out of room!</h1>
+  <div class="bub" id="rescueLine">Give me a moment. I can sweep the bottom row clean, once.</div>
+  <button class="btn" id="rescueYes">Clear a row</button>
+  <button class="btn ghost" id="rescueNo">No thanks</button>
+</div>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+"use strict";
+
+// LOGIC START
+/* Pure game rules: a 5-column drop-and-merge board. Columns are stacks (bottom first) of {t, id} cells.
+   A dropped piece lands on top of its column. Equal neighbours (below, left, right, above) merge into it:
+   with k matching neighbours the result climbs k tiers. Gaps close, moved pieces re-check, chains multiply score. */
+var COLS = 5, ROWS = 7;
+// A creator recipe's difficulty (1-5, 3 = ours) and seed. At 3 / 0 every rule below is exactly the original.
+var TUNE = { d: 3, seed: 0 };
+function tuneK(){ return Math.max(-2, Math.min(2, Math.round(TUNE.d - 3) || 0)); }
+var TIERS = [
+  { name: "Copper coin", tile: "#8a4b2a", ink: "#f0995c" },
+  { name: "Silver coin", tile: "#4a5870", ink: "#e6ecf4" },
+  { name: "Gold coin",   tile: "#8a6610", ink: "#ffd34d" },
+  { name: "Gem",         tile: "#0f7a5a", ink: "#62f5cf" },
+  { name: "Ring",        tile: "#8c2f5a", ink: "#ffd34d" },
+  { name: "Bangle",      tile: "#4b3796", ink: "#ffcf4a" },
+  { name: "Necklace",    tile: "#a02a22", ink: "#fff3df" },
+  { name: "Crown",       tile: "#1f4fb8", ink: "#ffd34d" },
+  { name: "Throne",      tile: "#6b1f33", ink: "#ffcc45" },
+  { name: "Elephant",    tile: "#2f7a43", ink: "#d3d8df" },
+  { name: "Palace",      tile: "#0b86ad", ink: "#fbf6ec" },
+  { name: "Kingdom",     tile: "#5a1f9c", ink: "#ffd34d" }
+];
+var MAXT = TIERS.length - 1;
+function valueOf(t){ return Math.pow(2, t + 1); }
+function makeRng(seed){
+  var s = (seed >>> 0) || 1;
+  return function(){ s = (s + 0x6D2B79F5) >>> 0; var x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}
+// Which tiers can be dealt: starts at coins, climbs with the best treasure and with time, so the run keeps escalating.
+function spawnRange(top, drops){ var k = tuneK(), hi = Math.min(7, Math.max(2, top - 3 + (k > 1 ? 1 : 0), 2 + Math.floor((drops || 0) / (45 - k * 10)))); var lo = Math.max(0, Math.min(hi - 4, top - 8)); return [lo, hi]; }
+function spawn(g){
+  var r = spawnRange(g.top, g.drops), lo = r[0], hi = r[1], tot = 0, i;
+  for (i = lo; i <= hi; i++) tot += hi - i + 1;
+  var x = g.rand() * tot;
+  for (i = lo; i <= hi; i++) { x -= hi - i + 1; if (x < 0) return i; }
+  return lo;
+}
+// Seconds before the held piece drops by itself: generous at first, tighter as the run goes on.
+function fuseFor(drops){ var k = tuneK(); return Math.max(3 - k * .5, 9 - k - drops * (0.035 + k * .01)); }
+function newGame(seed){
+  var g = { seed: seed, rand: makeRng(TUNE.seed ? (seed ^ Math.imul(TUNE.seed, 2654435761)) >>> 0 : seed), cols: [], next: [], score: 0, top: 0, drops: 0, merges: 0, bestChain: 0, over: false, rescueUsed: false, uid: 0 };
+  for (var c = 0; c < COLS; c++) g.cols.push([]);
+  g.next.push(spawn(g), spawn(g));
+  return g;
+}
+function cellAt(g, c, r){ return c >= 0 && c < COLS && r >= 0 ? (g.cols[c][r] || null) : null; }
+function findCell(g, o){ for (var c = 0; c < COLS; c++) { var r = g.cols[c].indexOf(o); if (r >= 0) return { c: c, r: r }; } return null; }
+function canDrop(g, c){ var col = g.cols[c]; return col.length < ROWS || col[col.length - 1].t === g.next[0]; }
+function landRow(g, c){ return g.cols[c].length; }
+function positions(g){ var m = {}; for (var c = 0; c < COLS; c++) for (var r = 0; r < g.cols[c].length; r++) m[g.cols[c][r].id] = { c: c, r: r }; return m; }
+function pieceCount(g){ var n = 0; for (var c = 0; c < COLS; c++) n += g.cols[c].length; return n; }
+// Resolve every merge reachable from the active cells; appends animation phases; returns the chain length.
+function settle(g, active, phases){
+  var chain = 0, guard = 0;
+  while (active.length && guard++ < 1000) {
+    var best = null, bp = null, bi = -1;
+    for (var i = 0; i < active.length; i++) {
+      var p = findCell(g, active[i]);
+      if (!p) { active.splice(i, 1); i--; continue; }
+      if (!bp || p.r < bp.r || (p.r === bp.r && p.c < bp.c)) { best = active[i]; bp = p; bi = i; }
+    }
+    if (!best) break;
+    active.splice(bi, 1);
+    var t = best.t, grp = [], nb = [[bp.c, bp.r - 1], [bp.c - 1, bp.r], [bp.c + 1, bp.r], [bp.c, bp.r + 1]];
+    for (var k = 0; k < nb.length; k++) { var o = cellAt(g, nb[k][0], nb[k][1]); if (o && o.t === t) grp.push({ o: o, c: nb[k][0], r: nb[k][1] }); }
+    if (!grp.length) continue;
+    chain++;
+    var below = grp[0].c === bp.c && grp[0].r === bp.r - 1 ? grp[0] : null;
+    var target = below ? below.o : best, tc = bp.c, tr = below ? bp.r - 1 : bp.r;
+    var members = [{ o: best, c: bp.c, r: bp.r }].concat(grp), from = [];
+    for (k = 0; k < members.length; k++) if (members[k].o !== target) from.push(members[k]);
+    var nt = t + grp.length, bonus = 0;
+    if (nt > MAXT) { bonus = valueOf(MAXT) * (nt - MAXT); nt = MAXT; }
+    target.t = nt;
+    var gain = (valueOf(nt) + bonus) * chain;
+    g.score += gain; g.merges++;
+    var newTop = nt > g.top; if (newTop) g.top = nt;
+    if (chain > g.bestChain) g.bestChain = chain;
+    var before = positions(g);
+    for (k = 0; k < from.length; k++) { var col = g.cols[from[k].c]; col.splice(col.indexOf(from[k].o), 1); }
+    phases.push({ type: "merge", id: target.id, c: tc, r: tr, t: nt, gain: gain, chain: chain, newTop: newTop, from: from.map(function(f){ return { id: f.o.id, c: f.c, r: f.r }; }) });
+    var moves = [];
+    for (var c = 0; c < COLS; c++) for (var r = 0; r < g.cols[c].length; r++) {
+      var q = g.cols[c][r], b = before[q.id];
+      if (b && b.r !== r) { moves.push({ id: q.id, c: c, r0: b.r, r1: r }); if (active.indexOf(q) < 0) active.push(q); }
+    }
+    if (moves.length) phases.push({ type: "fall", moves: moves });
+    if (active.indexOf(target) < 0) active.push(target);
+  }
+  return chain;
+}
+// Drop the held piece into column c. Returns {phases, chain, over}. Dropping on a full column that does not match ends the run.
+function drop(g, c){
+  if (g.over) return { phases: [], chain: 0, over: true, c: c };
+  c = Math.max(0, Math.min(COLS - 1, Math.round(+c) || 0));
+  var t = g.next[0], col = g.cols[c], phases = [];
+  if (!canDrop(g, c)) { g.over = true; return { phases: phases, chain: 0, over: true, c: c }; }
+  var o = { t: t, id: ++g.uid };
+  col.push(o);
+  phases.push({ type: "land", id: o.id, c: c, r: col.length - 1, t: t });
+  if (t > g.top) g.top = t;
+  g.drops++;
+  g.next.shift(); g.next.push(spawn(g));
+  var chain = settle(g, [o], phases);
+  for (var i = 0; i < COLS; i++) if (g.cols[i].length > ROWS) g.over = true;
+  return { phases: phases, chain: chain, over: g.over, c: c };
+}
+// The one rescue per run: sweep the bottom row away and let everything fall (merges can follow).
+function clearRow(g){
+  var phases = [], cells = [], before = positions(g);
+  for (var c = 0; c < COLS; c++) if (g.cols[c].length) { var o = g.cols[c].shift(); cells.push({ id: o.id, c: c, t: o.t }); }
+  phases.push({ type: "clear", cells: cells });
+  var moves = [], all = [];
+  for (c = 0; c < COLS; c++) for (var r = 0; r < g.cols[c].length; r++) { var q = g.cols[c][r]; all.push(q); moves.push({ id: q.id, c: c, r0: before[q.id].r, r1: r }); }
+  if (moves.length) phases.push({ type: "fall", moves: moves });
+  g.over = false; g.rescueUsed = true;
+  settle(g, all, phases);
+  return { phases: phases };
+}
+// LOGIC END
+
+/* ---------- creator recipe (docs/recipe.md): null plays our original. The server validated it; we clamp again here
+   and only ever draw its text as text (textContent, fillText). */
+// RECIPE START
+// RECIPE START
+const Recipe = (() => {
+  const str = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max).trim() : "";
+  const lines = (a, n = 12, max = 80) => Array.isArray(a) ? a.slice(0, 50).map(s => str(s, max)).filter(Boolean).slice(0, n) : [];
+  const col = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  const art = v => typeof v === "string" && /^\/art\/[a-z0-9][a-z0-9_-]{0,63}\.(webp|jpg|png)$/i.test(v) ? v : null;
+  const int = (v, lo, hi, d) => { const n = typeof v === "number" || typeof v === "string" ? Math.round(Number(v)) : NaN; return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  function clean(R){
+    if (!R || typeof R !== "object" || Array.isArray(R)) return null;
+    const h = obj(R.hero), r = obj(R.rival), p = obj(R.palette), w = obj(R.words), it = obj(R.items), t = str(R.title, 40);
+    const palette = {}; for (const k of ["sky", "ground", "accent"]) { const c = col(p[k]); if (c) palette[k] = c; }
+    const items = {}; for (const k of ["good", "bad", "collect"]) { const s = str(it[k], 20); if (s) items[k] = s; }
+    return { title: t.length >= 3 ? t : "", tagline: str(R.tagline, 80),
+      hero: { name: str(h.name, 24), art: art(h.art) }, rival: { name: str(r.name, 24), art: art(r.art) }, palette,
+      words: { start: str(w.start, 80), win: lines(w.win), lose: lines(w.lose), quips: lines(w.quips) }, items,
+      difficulty: int(R.difficulty, 1, 5, 3), seed: int(R.seed, 0, 2147483647, 0) };
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+  const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  // push c toward black or white (whichever is away from `bg`) until the pair reads at `ratio`
+  const readable = (c, bg, ratio = 4.5) => { let x = c; const to = lum(bg) > .18 ? "#000000" : "#ffffff"; for (let i = 0; i < 24 && contrast(x, bg) < ratio; i++) x = mix(x, to, .15); return x; };
+  const darkTo = (c, maxL) => { let x = c; for (let i = 0; i < 30 && lum(x) > maxL; i++) x = mix(x, "#000000", .12); return x; };
+  const lightTo = (c, minL) => { let x = c; for (let i = 0; i < 30 && lum(x) < minL; i++) x = mix(x, "#ffffff", .12); return x; };
+  const inkOn = bg => contrast("#1b1408", bg) >= contrast("#ffffff", bg) ? "#1b1408" : "#ffffff";
+  const pick = (a, i) => a[((i % a.length) + a.length) % a.length];
+  return { clean, mix, lum, contrast, readable, darkTo, lightTo, inkOn, pick, str };
+})();
+// What the game calls things and how it looks. theme(null) is our original, word for word.
+function theme(R){
+  const C = Recipe, P = R?.palette || {};
+  const t = { recipe: !!R, title: R?.title || "Tenali's Royal Merge", hud: R?.title || "Royal Merge", tagline: R?.tagline || "", hero: R?.hero?.name || "Tenali",
+    heroArt: R?.hero?.art || "/art/tenali-480.webp", word: R?.items?.collect || R?.items?.good || "treasures",
+    start: R?.words?.start || "", win: R?.words?.win || [], lose: R?.words?.lose || [], quips: R?.words?.quips?.length ? R.words.quips : null,
+    d: R?.difficulty || 3, seed: R?.seed || 0,
+    bg0: "#3a1530", bg1: "#22102a", bg2: "#120a18", page: "#1a0f1c", tray0: "#2c1438", tray1: "#1a0c22", rim: "#b8862a", arch: "rgba(242,179,61,.07)",
+    accent: "#f2b33d", accentLt: "#fff1b8", accentDk: "#c98a12", accentSh: "#a8730f", ink: "#1b1408" };
+  const rgba = (h, a) => "rgba(" + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(",") + "," + a + ")";
+  if (P.sky) { const s = C.darkTo(P.sky, .05); t.bg0 = s; t.bg1 = C.mix(s, "#000000", .4); t.bg2 = C.mix(s, "#000000", .68); t.page = C.mix(s, "#000000", .55); }
+  if (P.ground) { const gr = C.darkTo(P.ground, .035); t.tray0 = gr; t.tray1 = C.mix(gr, "#000000", .42); }
+  if (P.accent) {
+    t.accent = C.readable(C.lightTo(P.accent, .2), t.bg0, 4.5); t.ink = C.inkOn(t.accent);
+    t.accentLt = C.mix(t.accent, "#ffffff", .7); t.accentDk = C.mix(t.accent, "#000000", .2); t.accentSh = C.mix(t.accent, "#000000", .32);
+    t.rim = C.mix(t.accent, "#000000", .25); t.arch = rgba(t.accent, .07);
+  } else if (P.sky || P.ground) t.accent = C.readable(t.accent, t.bg0, 4.5);
+  return t;
+}
+function article(name){ return (/^[aeiou]/i.test(name) ? "an " : "a ") + name.toLowerCase(); }
+function startLine(t){ return t.start || (t.recipe ? `Drag to aim, let go to drop. Match two ${t.word} to merge them up.` : "Drag to aim, let go to drop. Match two treasures to merge them up."); }
+function openQuip(t){ return t.recipe ? `Match two ${t.word} and they merge. Let us fill the board!` : "Match two treasures and they merge. Let us fill the royal vault!"; }
+function bannerLabel(t){ return t.recipe ? ("New " + t.word).toUpperCase() : "NEW TREASURE"; }
+// the end screen: title, sub and share text. `overLine` is our own line for this run; recipe lines replace it.
+function endTexts(t, top, topName, score, drops, overLine){
+  const sc = score.toLocaleString("en-US"), good = top >= 8;
+  if (!t.recipe) return { title: good ? "A royal haul!" : "The vault is full", sub: "Best treasure: " + topName + ". " + overLine, share: "I built " + article(topName) + " in Tenali's Royal Merge: " + sc + " points. Beat that:" };
+  const lines = good && t.win.length ? t.win : !good && t.lose.length ? t.lose : null;
+  return { title: good ? `What a haul, ${t.hero}!` : "The board is full", sub: `Best of your ${t.word}: ${topName}. ${lines ? Recipe.pick(lines, drops) : overLine}`,
+    share: `I merged my ${t.word} up to ${article(topName)} in ${t.title}: ${sc} points. Beat that:` };
+}
+// RECIPE END
+
+/* ---------------------------------------------------------------- view */
+const TENALI = {
+  1: "Silver! The king will ask where I found it. I will say: under his own cushion.",
+  2: "Gold shines brightest for the one who counts it twice.",
+  3: "A gem! The royal jeweller is jealous, and he is never jealous of me.",
+  4: "A ring! Now I only need a finger important enough to wear it.",
+  5: "Bangles jingle. Wise men listen and say nothing.",
+  6: "A necklace this heavy needs a neck this stubborn. Mine will do.",
+  7: "A crown fits any head. Only a clever one keeps it.",
+  8: "A throne! Sit carefully. Many stood up faster than they sat down.",
+  9: "An elephant! It never forgets, and neither does the treasurer.",
+  10: "A palace! Every room has a door, and every door has a rumour.",
+  11: "A whole kingdom! Rule it with a smile. Frowns are expensive to feed."
+};
+const COMBO_LINES = [
+  "Three at once? Even the court mathematician needs a nap.",
+  "Chains like that make the treasurer weep with joy.",
+  "Merge, merge, merge! I should charge the king for this lesson.",
+  "One clever drop, five happy counts. That is how wit pays."
+];
+const OVER_LINES = [
+  "The vault is full. A wise man builds a bigger idea, not a bigger vault.",
+  "Stack in haste, sweep at leisure. Try again!",
+  "Even I run out of shelves sometimes. Rarely. Almost never.",
+  "The treasure was not lost. It is just waiting for your next try."
+];
+const WARN_LINES = ["Careful! One column is full to the brim.", "A full column only takes a perfect match now."];
+
+const cv = document.getElementById("c"), fit = Kit.fit(cv), ctx = fit.ctx;
+const HUD = Kit.hud("Royal Merge");
+let TH = theme(null), comboLines = COMBO_LINES;
+const BEST = Kit.recipeId ? "best_r_" + Kit.recipeId : "best";   // a creator's game keeps its own best
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+let face = new Image(); face.src = "/art/tenali-480.webp";
+const DEBUG = /debug/.test(location.search);
+
+let g = null, state = "start", aim = 2, heldX = 2, dragging = false;
+let phases = [], ph = null, phT = 0, pending = false, busy = false;
+let sprites = new Map(), parts = [], texts = [], rings = [];
+let shake = 0, fuse = 9, fuseMax = 9, lastTickSec = -1, dyingT = 0, dyingCol = 0, dispScore = 0, banner = null, quip = null, flash = 0, time = 0, warned = false, bestNow = Kit.get(BEST, 0);
+let L = {}, tiles = [], bg = null, lw = 0, lh = 0, ldpr = 0;
+
+/* ---------- layout */
+function safeTop(){ const e = document.getElementById("safe"); return e ? e.getBoundingClientRect().height || 0 : 0; }
+function relayout(){
+  const W = fit.W, H = fit.H, top = 54 + safeTop(), info = 70;
+  const avail = H - top - info - 22 - 66; // 66px at the bottom for Tenali's remarks
+  const cell = Math.max(36, Math.floor(Math.min((W - 24) / COLS, avail / (ROWS + 1.35), 96)));
+  const bw = cell * COLS, bh = cell * ROWS, total = info + cell * 1.35 + bh;
+  const y0 = top + Math.max(0, (H - top - 78 - total) * 0.35);
+  L = { W, H, cell, bw, bh, bx: Math.round((W - bw) / 2), infoY: y0, boardTop: Math.round(y0 + info + cell * 1.35), tile: Math.round(cell * 0.9) };
+  L.boardBot = L.boardTop + bh;
+  lw = W; lh = H; ldpr = fit.dpr;
+  buildTiles(); buildBg();
+}
+const px = x => L.bx + (x + 0.5) * L.cell;
+const py = y => L.boardBot - (y + 0.5) * L.cell;
+const LANE = () => ROWS + 0.72;
+
+/* ---------- procedural treasure tiles */
+function shadeHex(hex, a){ // a in -1..1: darken or lighten
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a);
+  return "rgb(" + f(r) + "," + f(gg) + "," + f(b) + ")";
+}
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function poly(c, pts){ c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); }
+function star(c, x, y, R, r, n){ c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r : R; c.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } c.closePath(); }
+function metal(c, col, y0, y1){ const gr = c.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, shadeHex(col, .45)); gr.addColorStop(.5, col); gr.addColorStop(1, shadeHex(col, -.3)); return gr; }
+function coin(c, T, mark){
+  c.save(); c.translate(0, -7);
+  c.fillStyle = shadeHex(T.ink, -.45); c.beginPath(); c.arc(0, 2.5, 25, 0, 7); c.fill();
+  c.fillStyle = metal(c, T.ink, -25, 25); c.beginPath(); c.arc(0, 0, 25, 0, 7); c.fill();
+  c.strokeStyle = shadeHex(T.ink, -.35); c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, 18.5, 0, 7); c.stroke();
+  c.fillStyle = shadeHex(T.ink, -.4);
+  if (mark === 0) { rr(c, -6, -6, 12, 12, 2); c.fillStyle = T.tile; c.fill(); }
+  else if (mark === 1) { star(c, 0, 0, 12, 5, 5); c.fill(); }
+  else { c.beginPath(); c.arc(0, 0, 6.5, 0, 7); c.fill(); c.lineWidth = 2.4; c.strokeStyle = shadeHex(T.ink, -.4); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(a) * 9, Math.sin(a) * 9); c.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); c.stroke(); } }
+  c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 21.5, Math.PI * 1.1, Math.PI * 1.45); c.stroke();
+  c.restore();
+}
+function gemShape(c, x, y, s, col){
+  c.save(); c.translate(x, y); c.scale(s, s);
+  poly(c, [-22, -10, -12, -22, 12, -22, 22, -10, 0, 20]);
+  const gr = c.createLinearGradient(-20, -22, 20, 20); gr.addColorStop(0, shadeHex(col, .6)); gr.addColorStop(.5, col); gr.addColorStop(1, shadeHex(col, -.45));
+  c.fillStyle = gr; c.fill(); c.strokeStyle = shadeHex(col, -.55); c.lineWidth = 1.8; c.stroke();
+  c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 1.3; c.beginPath();
+  c.moveTo(-22, -10); c.lineTo(22, -10); c.moveTo(-12, -22); c.lineTo(-6, -10); c.lineTo(0, 20); c.moveTo(12, -22); c.lineTo(6, -10); c.lineTo(0, 20); c.moveTo(-6, -10); c.lineTo(0, -22); c.lineTo(6, -10); c.stroke();
+  c.restore();
+}
+const ICON = [
+  (c, T) => coin(c, T, 0),
+  (c, T) => coin(c, T, 1),
+  (c, T) => coin(c, T, 2),
+  (c, T) => { gemShape(c, 0, -5, 1.15, T.ink); c.fillStyle = "#fff"; star(c, 15, -26, 6, 1.6, 4); c.fill(); },
+  (c, T) => { // ring
+    c.lineWidth = 7; c.strokeStyle = shadeHex(T.ink, -.4); c.beginPath(); c.ellipse(0, 8, 18, 15, 0, 0, 7); c.stroke();
+    c.lineWidth = 5; c.strokeStyle = metal(c, T.ink, -8, 24); c.beginPath(); c.ellipse(0, 7, 18, 15, 0, 0, 7); c.stroke();
+    c.fillStyle = metal(c, T.ink, -14, -6); poly(c, [-8, -6, 8, -6, 5, -13, -5, -13]); c.fill();
+    gemShape(c, 0, -19, .55, "#ff6fa8");
+  },
+  (c, T) => { // bangle: two stacked bands with gems
+    for (const [y, w] of [[8, 5], [-4, 8]]) {
+      c.lineWidth = w + 2; c.strokeStyle = shadeHex(T.ink, -.5); c.beginPath(); c.ellipse(0, y + 1.5, 25, 12, 0, 0, 7); c.stroke();
+      c.lineWidth = w; c.strokeStyle = metal(c, T.ink, y - 12, y + 12); c.beginPath(); c.ellipse(0, y, 25, 12, 0, 0, 7); c.stroke();
+    }
+    const cols = ["#ff4d6d", "#4dffb5", "#5fb8ff"];
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (.15 + i * .117); c.fillStyle = cols[i % 3]; c.beginPath(); c.arc(Math.cos(a) * 25, -4 + Math.sin(a) * 12, 2.6, 0, 7); c.fill(); }
+  },
+  (c, T) => { // necklace: pearls on a curve and a ruby pendant
+    c.strokeStyle = "#ffcf4a"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-26, -28); c.quadraticCurveTo(0, 26, 26, -28); c.stroke();
+    for (let i = 0; i <= 12; i++) { const u = i / 12, x = (1 - u) * (1 - u) * -26 + 2 * u * (1 - u) * 0 + u * u * 26, y = (1 - u) * (1 - u) * -28 + 2 * u * (1 - u) * 26 + u * u * -28;
+      const gr = c.createRadialGradient(x - 1.2, y - 1.2, .5, x, y, 4.2); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "#d8c9b0"); c.fillStyle = gr; c.beginPath(); c.arc(x, y, 3.9, 0, 7); c.fill(); }
+    c.fillStyle = "#ffcf4a"; c.beginPath(); c.arc(0, 2, 4, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(0, 4); c.bezierCurveTo(12, 14, 8, 28, 0, 28); c.bezierCurveTo(-8, 28, -12, 14, 0, 4); c.fillStyle = "#ffcf4a"; c.fill();
+    c.beginPath(); c.moveTo(0, 8); c.bezierCurveTo(8, 15, 6, 25, 0, 25); c.bezierCurveTo(-6, 25, -8, 15, 0, 8); c.fillStyle = "#ff2f4f"; c.fill();
+    c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(-2, 15, 1.8, 0, 7); c.fill();
+  },
+  (c, T) => { // crown
+    c.save(); c.translate(0, -3);
+    poly(c, [-25, 10, -28, -18, -13, -3, 0, -26, 13, -3, 28, -18, 25, 10]);
+    c.fillStyle = metal(c, T.ink, -26, 12); c.fill(); c.strokeStyle = shadeHex(T.ink, -.5); c.lineWidth = 2; c.stroke();
+    rr(c, -26, 8, 52, 10, 3); c.fillStyle = metal(c, T.ink, 8, 18); c.fill(); c.stroke();
+    for (const [x, y, col] of [[-28, -19, "#fff"], [0, -27, "#ff2f4f"], [28, -19, "#fff"]]) { c.fillStyle = col; c.beginPath(); c.arc(x, y, 3.8, 0, 7); c.fill(); }
+    for (const [x, col] of [[-14, "#2fd8ff"], [0, "#ff2f4f"], [14, "#3dff9a"]]) { c.fillStyle = col; c.beginPath(); c.arc(x, 13, 3, 0, 7); c.fill(); }
+    c.restore();
+  },
+  (c, T) => { // throne
+    const gold = metal(c, T.ink, -30, 24), dk = shadeHex(T.ink, -.5);
+    c.strokeStyle = dk; c.lineWidth = 1.6; c.fillStyle = gold;
+    rr(c, -17, -30, 34, 38, 9); c.fill(); c.stroke();
+    rr(c, -11, -24, 22, 26, 6); c.fillStyle = "#d2283f"; c.fill();
+    c.fillStyle = gold; for (const x of [-17, 17]) { c.beginPath(); c.arc(x, -30, 4.5, 0, 7); c.fill(); c.stroke(); }
+    rr(c, -25, -6, 7, 14, 2); c.fill(); c.stroke(); rr(c, 18, -6, 7, 14, 2); c.fill(); c.stroke();
+    rr(c, -22, 4, 44, 9, 3); c.fill(); c.stroke();
+    rr(c, -18, -1, 36, 7, 3); c.fillStyle = "#ff4a5e"; c.fill();
+    c.fillStyle = gold; rr(c, -21, 12, 6, 14, 2); c.fill(); c.stroke(); rr(c, 15, 12, 6, 14, 2); c.fill(); c.stroke();
+    c.fillStyle = "#2fd8ff"; c.beginPath(); c.arc(0, -12, 3.5, 0, 7); c.fill();
+  },
+  (c, T) => { // elephant, facing left, with a festive cloth
+    const body = metal(c, T.ink, -20, 24), dk = shadeHex(T.ink, -.45);
+    c.fillStyle = body; c.strokeStyle = dk; c.lineWidth = 1.5;
+    for (const x of [-10, -2, 11, 18]) { rr(c, x, 6, 6.5, 15, 2); c.fill(); c.stroke(); }
+    c.beginPath(); c.ellipse(5, 0, 21, 14, 0, 0, 7); c.fill(); c.stroke();
+    c.lineCap = "round"; c.lineWidth = 7.5; c.strokeStyle = dk; c.beginPath(); c.moveTo(-22, -4); c.quadraticCurveTo(-31, 8, -25, 20); c.stroke();
+    c.lineWidth = 5.5; c.strokeStyle = body; c.beginPath(); c.moveTo(-22, -4); c.quadraticCurveTo(-31, 8, -25, 20); c.stroke();
+    c.beginPath(); c.arc(-16, -8, 11, 0, 7); c.fill(); c.lineWidth = 1.5; c.strokeStyle = dk; c.stroke();
+    c.beginPath(); c.ellipse(-8, -6, 7, 10, -.2, 0, 7); c.fillStyle = shadeHex(T.ink, -.2); c.fill(); c.stroke();
+    c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-22, 0); c.quadraticCurveTo(-24, 7, -18, 8); c.stroke(); c.lineCap = "butt";
+    c.fillStyle = "#222"; c.beginPath(); c.arc(-19, -11, 1.6, 0, 7); c.fill();
+    rr(c, 1, -14, 18, 15, 3); c.fillStyle = "#d2283f"; c.fill(); c.strokeStyle = "#ffcf4a"; c.lineWidth = 2; c.stroke();
+    c.fillStyle = "#ffcf4a"; c.beginPath(); c.arc(10, -7, 2.6, 0, 7); c.fill();
+    rr(c, -24, -19, 12, 5, 2); c.fill();
+  },
+  (c, T) => { // palace: dome, minarets, arch
+    const w = metal(c, T.ink, -30, 24), gold = "#ffcf4a", dk = shadeHex(T.tile, -.45);
+    c.fillStyle = w; c.strokeStyle = shadeHex(T.ink, -.4); c.lineWidth = 1.3;
+    rr(c, -30, 4, 60, 18, 2); c.fill(); c.stroke();
+    rr(c, -15, -10, 30, 16, 1); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-15, -10); c.bezierCurveTo(-17, -26, -3, -26, 0, -33); c.bezierCurveTo(3, -26, 17, -26, 15, -10); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = gold; c.lineWidth = 1.8; c.beginPath(); c.moveTo(0, -33); c.lineTo(0, -38); c.stroke();
+    for (const x of [-30, 24]) { c.fillStyle = w; c.strokeStyle = shadeHex(T.ink, -.4); c.lineWidth = 1.3; rr(c, x, -16, 6, 22, 1); c.fill(); c.stroke(); c.beginPath(); c.arc(x + 3, -16, 4.2, Math.PI, 0); c.fill(); c.stroke(); c.strokeStyle = gold; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 3, -20); c.lineTo(x + 3, -24); c.stroke(); }
+    c.fillStyle = dk; c.beginPath(); c.moveTo(-5, 22); c.lineTo(-5, 13); c.quadraticCurveTo(0, 6, 5, 13); c.lineTo(5, 22); c.closePath(); c.fill();
+    for (const x of [-22, -14, 14, 22]) { c.beginPath(); c.moveTo(x - 2, 16); c.lineTo(x - 2, 11); c.quadraticCurveTo(x, 8, x + 2, 11); c.lineTo(x + 2, 16); c.closePath(); c.fill(); }
+    c.fillStyle = gold; c.fillRect(-30, 3, 60, 2);
+  },
+  (c, T) => { // kingdom: a walled city under a rising sun, banners flying
+    c.save(); c.globalAlpha = .9; const sg = c.createRadialGradient(0, -14, 2, 0, -14, 30); sg.addColorStop(0, "#fff3b0"); sg.addColorStop(.5, "#ffc93d"); sg.addColorStop(1, "rgba(255,201,61,0)"); c.fillStyle = sg; c.beginPath(); c.arc(0, -14, 30, 0, 7); c.fill(); c.restore();
+    const gold = metal(c, T.ink, -26, 22), dk = shadeHex(T.ink, -.5);
+    c.fillStyle = gold; c.strokeStyle = dk; c.lineWidth = 1.3;
+    const crenel = (x, y, w) => { for (let i = x; i < x + w - 1; i += 6) { c.fillRect(i, y - 4, 3.5, 4); c.strokeRect(i, y - 4, 3.5, 4); } };
+    c.fillRect(-30, 2, 60, 20); c.strokeRect(-30, 2, 60, 20); crenel(-30, 2, 60);
+    for (const x of [-31, 19]) { c.fillRect(x, -14, 12, 36); c.strokeRect(x, -14, 12, 36); crenel(x, -14, 12); }
+    c.fillRect(-8, -22, 16, 44); c.strokeRect(-8, -22, 16, 44); crenel(-8, -22, 16);
+    c.strokeStyle = "#fff"; c.lineWidth = 1.4;
+    for (const [x, y] of [[-25, -18], [0, -26], [25, -18]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 11); c.stroke(); c.fillStyle = "#ff3a52"; poly(c, [x, y - 11, x + 10, y - 8, x, y - 5]); c.fill(); }
+    c.fillStyle = shadeHex(T.tile, -.5); c.beginPath(); c.moveTo(-5, 22); c.lineTo(-5, 10); c.quadraticCurveTo(0, 3, 5, 10); c.lineTo(5, 22); c.closePath(); c.fill();
+    c.fillRect(-26, -6, 3, 5); c.fillRect(23, -6, 3, 5); c.fillRect(-1.5, -12, 3, 5);
+  }
+];
+function drawTile(c, t, S){
+  const T = TIERS[t];
+  c.save(); c.translate(S / 2, S / 2); c.scale(S / 100, S / 100);
+  rr(c, -47, -45, 94, 94, 20); c.fillStyle = "rgba(0,0,0,.45)"; c.fill();
+  rr(c, -47, -48, 94, 94, 20);
+  const gr = c.createLinearGradient(0, -48, 0, 46); gr.addColorStop(0, shadeHex(T.tile, .28)); gr.addColorStop(.55, T.tile); gr.addColorStop(1, shadeHex(T.tile, -.35));
+  c.fillStyle = gr; c.fill();
+  c.lineWidth = t === MAXT ? 4.5 : 2.5; c.strokeStyle = t === MAXT ? "#ffd34d" : shadeHex(T.tile, .45); c.stroke();
+  rr(c, -41, -43, 82, 30, 14); c.fillStyle = "rgba(255,255,255,.10)"; c.fill();
+  ICON[t](c, T);
+  const v = String(valueOf(t));
+  c.font = "900 " + (v.length > 3 ? 16 : 18) + "px system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = "rgba(0,0,0,.55)"; c.strokeText(v, 0, 35); c.fillStyle = "#fff"; c.fillText(v, 0, 35);
+  c.restore();
+}
+function buildTiles(){
+  const S = Math.max(8, Math.round(L.tile * fit.dpr));
+  tiles = TIERS.map((_, t) => { const o = document.createElement("canvas"); o.width = o.height = S; drawTile(o.getContext("2d"), t, S); return o; });
+}
+function buildBg(){
+  const o = document.createElement("canvas"), d = fit.dpr; o.width = Math.max(1, L.W * d); o.height = Math.max(1, L.H * d);
+  const c = o.getContext("2d"); c.scale(d, d);
+  const gr = c.createLinearGradient(0, 0, 0, L.H); gr.addColorStop(0, TH.bg0); gr.addColorStop(.5, TH.bg1); gr.addColorStop(1, TH.bg2); c.fillStyle = gr; c.fillRect(0, 0, L.W, L.H);
+  c.strokeStyle = TH.arch; c.lineWidth = 2; // court arches
+  const aw = 90; for (let x = -aw / 2; x < L.W + aw; x += aw) { c.beginPath(); c.moveTo(x, L.H); c.lineTo(x, L.H * .35); c.quadraticCurveTo(x + aw / 2, L.H * .18, x + aw, L.H * .35); c.stroke(); }
+  c.fillStyle = "rgba(255,220,150,.05)"; for (let i = 0; i < 40; i++) { const x = (i * 97) % L.W, y = (i * 53) % L.H; c.beginPath(); c.arc(x, y, 1 + (i % 3), 0, 7); c.fill(); }
+  // the tray
+  const { bx, boardTop, bw, bh, cell } = L;
+  rr(c, bx - 8, boardTop - cell * 1.3, bw + 16, bh + cell * 1.3 + 8, 18); c.fillStyle = "rgba(0,0,0,.35)"; c.fill();
+  rr(c, bx - 6, boardTop - 6, bw + 12, bh + 12, 14);
+  const tg = c.createLinearGradient(0, boardTop, 0, boardTop + bh); tg.addColorStop(0, TH.tray0); tg.addColorStop(1, TH.tray1); c.fillStyle = tg; c.fill();
+  c.lineWidth = 3; c.strokeStyle = TH.rim; c.stroke();
+  for (let i = 0; i < COLS; i++) if (i % 2) { c.fillStyle = "rgba(255,255,255,.03)"; c.fillRect(bx + i * cell, boardTop, cell, bh); }
+  c.strokeStyle = "rgba(255,255,255,.04)"; c.lineWidth = 1; for (let r = 1; r < ROWS; r++) { c.beginPath(); c.moveTo(bx, boardTop + r * cell); c.lineTo(bx + bw, boardTop + r * cell); c.stroke(); }
+  bg = o;
+}
+
+/* ---------- start-screen ladder */
+function drawLadder(){
+  const el = document.getElementById("ladder"), d = Math.min(2, devicePixelRatio || 1); el.width = 300 * d; el.height = 104 * d;
+  const c = el.getContext("2d"); c.scale(d, d);
+  for (let t = 0; t <= MAXT; t++) { const x = (t % 6) * 51, y = Math.floor(t / 6) * 54; c.save(); c.translate(x, y); drawTile(c, t, 46); c.restore(); }
+}
+
+/* ---------- effects */
+const MAXP = 240;
+function burst(x, y, col, n, spd){
+  for (let i = 0; i < n && parts.length < MAXP; i++) { const a = Math.random() * 6.283, s = spd * (.35 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - spd * .3, life: .5 + Math.random() * .45, max: 1, col, r: 2 + Math.random() * 3.5, sq: Math.random() < .4 }); }
+}
+function say(x, y, text, col, size, life){ if (texts.length > 12) texts.shift(); texts.push({ x, y, text, col, size, life: life || .9, max: life || .9 }); }
+function quipSay(text, dur){ quip = { text, life: dur || 3.2, max: dur || 3.2 }; }
+
+/* ---------- sprites and phases */
+function spr(id, t, x, y){ const s = { id, t, x, y, sq: 0, sv: 0, pop: 0, pv: 0, tw: null, a: 1 }; sprites.set(id, s); return s; }
+function tween(s, x1, y1, d, ease){ s.tw = { x0: s.x, y0: s.y, x1, y1, d: Math.max(.01, d), e: 0, ease }; }
+const easeIn = p => p * p, easeIO = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+function beginPhase(p){
+  if (p.type === "land") {
+    const s = spr(p.id, p.t, heldX, LANE()); const dist = LANE() - p.r;
+    tween(s, p.c, p.r, .07 + .028 * dist, easeIn); p.dur = s.tw.d + .02;
+    Kit.sfx("whoosh");
+  } else if (p.type === "merge") {
+    for (const f of p.from) { const s = sprites.get(f.id); if (s) tween(s, p.c, p.r, .11, easeIO); }
+    p.dur = .13;
+  } else if (p.type === "fall") {
+    let m = 0; for (const mv of p.moves) { const s = sprites.get(mv.id); if (s) { tween(s, mv.c, mv.r1, .06 + .03 * (mv.r0 - mv.r1), easeIn); m = Math.max(m, s.tw.d); } }
+    p.dur = m + .01;
+  } else if (p.type === "clear") {
+    for (const cl of p.cells) { const s = sprites.get(cl.id); if (s) { s.pop = .3; burst(px(cl.c), py(0), TIERS[cl.t].ink, 14, 260); } }
+    rings.push({ x: L.bx + L.bw / 2, y: py(0), r: 10, life: .5, col: "#fff3c4" });
+    Kit.sfx("whoosh"); Kit.sfx("good", 1.2); Kit.buzz(40); shake = Math.max(shake, 8);
+    p.dur = .28;
+  }
+}
+function endPhase(p){
+  if (p.type === "land") {
+    const s = sprites.get(p.id); if (s) { s.x = p.c; s.y = p.r; s.tw = null; s.sq = .3; s.sv = 0; }
+    Kit.sfx("land", .9 + p.t * .03); Kit.buzz(8);
+    burst(px(p.c), py(p.r) + L.cell * .4, "rgba(255,240,210,.8)", 6, 90);
+  } else if (p.type === "merge") {
+    for (const f of p.from) sprites.delete(f.id);
+    const s = sprites.get(p.id); if (!s) return;
+    s.t = p.t; s.x = p.c; s.y = p.r; s.tw = null; s.pop = .5 + Math.min(.3, p.chain * .06); s.pv = 0;
+    const x = px(p.c), y = py(p.r), T = TIERS[p.t];
+    burst(x, y, T.ink, 12 + Math.min(18, p.chain * 4 + p.t), 160 + p.t * 18); burst(x, y, "#fff6c8", 6, 220);
+    rings.push({ x, y, r: L.cell * .3, life: .45, col: T.ink }); if (rings.length > 8) rings.shift();
+    say(x, y - L.cell * .2, "+" + p.gain.toLocaleString("en-US"), "#fff3c4", 18 + Math.min(10, p.chain * 2), .8);
+    if (p.chain >= 2) say(x, y - L.cell * .75, "Combo ×" + p.chain + "!", p.chain >= 4 ? "#ff7ad9" : "#7dffa8", 22 + Math.min(14, p.chain * 3), 1);
+    Kit.sfx("pop", Math.min(2.4, 1 + .14 * (p.chain - 1))); Kit.sfx("coin", .75 + p.t * .06);
+    if (p.chain >= 3) { Kit.sfx("combo", Math.min(2, .9 + .1 * p.chain)); if (p.chain === 3 || p.chain === 5) quipSay(comboLines[(g.merges + p.chain) % comboLines.length], 2.6); }
+    Kit.buzz(12 + p.chain * 6);
+    if (p.t >= 6 || p.chain >= 3) shake = Math.max(shake, Math.min(14, 3 + p.chain * 2 + (p.t - 5)));
+    if (p.newTop) {
+      banner = { t: p.t, life: 1.9, max: 1.9 }; Kit.sfx("perfect"); Kit.buzz(60);
+      if (TENALI[p.t]) quipSay(TH.quips ? Recipe.pick(TH.quips, p.t) : TENALI[p.t], 3.4);
+      if (p.t >= 3) Kit.count("level");
+      burst(x, y, "#ffd34d", 24, 300);
+    }
+  } else if (p.type === "fall") {
+    for (const mv of p.moves) { const s = sprites.get(mv.id); if (s) { s.x = mv.c; s.y = mv.r1; s.tw = null; s.sq = .18; } }
+    Kit.sfx("land", 1.3);
+  } else if (p.type === "clear") {
+    for (const cl of p.cells) sprites.delete(cl.id);
+  }
+}
+function resync(){ // make the sprites match the board exactly
+  const seen = new Set();
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < g.cols[c].length; r++) {
+    const o = g.cols[c][r]; seen.add(o.id); let s = sprites.get(o.id); if (!s) s = spr(o.id, o.t, c, r);
+    s.t = o.t; if (!s.tw) { s.x = c; s.y = r; }
+  }
+  for (const id of [...sprites.keys()]) if (!seen.has(id)) sprites.delete(id);
+}
+function nextPhase(){
+  if (phases.length) { ph = phases.shift(); phT = 0; beginPhase(ph); return; }
+  ph = null;
+  if (busy) { busy = false; onSettled(); }
+}
+function onSettled(){
+  resync();
+  const full = g.cols.some(col => col.length >= ROWS);
+  if (full && !warned) { warned = true; Kit.sfx("bad", 1.5); Kit.buzz(30); say(L.bx + L.bw / 2, L.boardTop + L.cell * .5, "Careful!", "#ff6a6a", 26, 1.1); quipSay(WARN_LINES[g.drops % 2], 2.4); }
+  if (!full) warned = false;
+  fuse = fuseMax = fuseFor(g.drops); lastTickSec = -1;
+  if (pending) { pending = false; doDrop(); }
+}
+function run(list){ phases = list.slice(); busy = true; nextPhase(); }
+
+/* ---------- game flow */
+function startGame(seed){
+  document.querySelector(".k-ov")?.remove();
+  document.getElementById("start").hidden = true; document.getElementById("rescue").hidden = true;
+  if (lw !== fit.W || lh !== fit.H || ldpr !== fit.dpr || !tiles.length) relayout();
+  g = newGame(seed == null ? ((Date.now() ^ (Math.random() * 1e9)) >>> 0) : seed);
+  state = "play"; aim = heldX = 2; phases = []; ph = null; busy = false; pending = false; dragging = false;
+  sprites = new Map(); parts = []; texts = []; rings = []; shake = 0; banner = null; flash = 0; warned = false; dispScore = 0;
+  fuse = fuseMax = fuseFor(0); lastTickSec = -1; bestNow = Kit.get(BEST, 0);
+  quipSay(openQuip(TH), 3);
+  Kit.count("start"); Kit.sfx("good");
+}
+function doDrop(){
+  if (state !== "play" || !g) return;
+  if (busy) { pending = true; return; }
+  const res = drop(g, aim);
+  if (res.over) { startDying(res.c); return; }
+  Kit.sfx("tap", 1.2);
+  run(res.phases);
+}
+function startDying(c){
+  state = "dying"; dyingT = 0; dyingCol = c; flash = 1; shake = Math.max(shake, 12);
+  Kit.sfx("bad", .8); Kit.buzz(150);
+  say(px(c), L.boardTop - L.cell * .2, "No room!", "#ff6a6a", 28, 1.2);
+}
+function afterDying(){
+  if (!g.rescueUsed) {
+    state = "rescue";
+    document.getElementById("rescueLine").textContent = "Give me a moment. I can sweep the bottom row clean, once per game.";
+    document.getElementById("rescueYes").disabled = false;
+    document.getElementById("rescue").hidden = false;
+    Kit.sfx("whoosh");
+  } else finish();
+}
+async function doRescue(){
+  if (state !== "rescue") return;
+  document.getElementById("rescueYes").disabled = true;
+  await Kit.breakpoint("continue");
+  if (state !== "rescue") return;
+  document.getElementById("rescue").hidden = true;
+  state = "play"; flash = 0;
+  quipSay("Swept! The bottom row is in my pocket. Do not tell the king.", 2.8);
+  run(clearRow(g).phases);
+}
+function finish(){
+  if (state === "over") return;
+  state = "over"; document.getElementById("rescue").hidden = true;
+  Kit.sfx("lose"); Kit.count("over");
+  const b = Kit.best(g.score, BEST), name = TIERS[g.top].name, sc = g.score.toLocaleString("en-US");
+  const E = endTexts(TH, g.top, name, g.score, g.drops, OVER_LINES[g.drops % OVER_LINES.length]);
+  Kit.end({
+    title: E.title,
+    big: sc,
+    best: { best: b.best.toLocaleString("en-US"), isNew: b.isNew },
+    sub: E.sub,
+    face: TH.heroArt,
+    primary: { label: "Play again", fn: () => startGame() },
+    shareText: E.share,
+    shareUrl: Kit.recipeId ? location.origin + location.pathname + "?r=" + Kit.recipeId : undefined
+  });
+}
+
+/* ---------- input */
+function setAimX(x){
+  const c = Math.max(0, Math.min(COLS - 1, Math.floor((x - L.bx) / L.cell)));
+  if (c !== aim) { aim = c; Kit.sfx("tap", .7 + c * .08); }
+}
+cv.addEventListener("pointerdown", e => { if (state !== "play") return; e.preventDefault(); dragging = true; try { cv.setPointerCapture(e.pointerId); } catch {} setAimX(e.clientX); });
+cv.addEventListener("pointermove", e => { if (dragging) setAimX(e.clientX); });
+cv.addEventListener("pointerup", e => { if (!dragging) return; dragging = false; setAimX(e.clientX); doDrop(); });
+cv.addEventListener("pointercancel", () => { dragging = false; });
+addEventListener("keydown", e => {
+  if (state === "start" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); startGame(); return; }
+  if (state !== "play") return;
+  if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); if (aim > 0) { aim--; Kit.sfx("tap", .7 + aim * .08); } }
+  else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); if (aim < COLS - 1) { aim++; Kit.sfx("tap", .7 + aim * .08); } }
+  else if (e.key === " " || e.key === "ArrowDown" || e.key === "Enter") { e.preventDefault(); if (!e.repeat) doDrop(); }
+});
+document.getElementById("go").addEventListener("click", () => startGame());
+document.getElementById("rescueYes").addEventListener("click", doRescue);
+document.getElementById("rescueNo").addEventListener("click", finish);
+
+/* ---------- simulation step */
+function step(dt){
+  time += dt;
+  if (lw !== fit.W || lh !== fit.H || ldpr !== fit.dpr) relayout();
+  const spd = pending ? 1.7 : 1;
+  if (state === "play" && g) {
+    if (ph) { phT += dt * spd; if (phT >= ph.dur) { const p = ph; ph = null; endPhase(p); nextPhase(); } }
+    else if (!busy) {
+      fuse -= dt;
+      const sec = Math.ceil(fuse);
+      if (fuse < 2.5 && sec !== lastTickSec) { lastTickSec = sec; Kit.sfx("tap", .6); }
+      if (fuse <= 0) doDrop();
+    }
+  } else if (state === "dying") {
+    dyingT += dt; if (dyingT > 1.1) afterDying();
+  }
+  for (const s of sprites.values()) {
+    if (s.tw) { s.tw.e += dt * spd; const p = Math.min(1, s.tw.e / s.tw.d), k = s.tw.ease(p); s.x = s.tw.x0 + (s.tw.x1 - s.tw.x0) * k; s.y = s.tw.y0 + (s.tw.y1 - s.tw.y0) * k; if (p >= 1) { s.x = s.tw.x1; s.y = s.tw.y1; } }
+    s.sv += (-s.sq * 320 - s.sv * 16) * dt; s.sq += s.sv * dt; if (Math.abs(s.sq) < .001 && Math.abs(s.sv) < .01) { s.sq = 0; s.sv = 0; }
+    s.pv += (-s.pop * 260 - s.pv * 14) * dt; s.pop += s.pv * dt; if (Math.abs(s.pop) < .001 && Math.abs(s.pv) < .01) { s.pop = 0; s.pv = 0; }
+  }
+  heldX += (aim - heldX) * Math.min(1, dt * 22);
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; } p.vy += 520 * dt; p.vx *= 1 - 1.5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  for (let i = texts.length - 1; i >= 0; i--) { const t = texts[i]; t.life -= dt; t.y -= 40 * dt; if (t.life <= 0) texts.splice(i, 1); }
+  for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.life -= dt; r.r += 220 * dt; if (r.life <= 0) rings.splice(i, 1); }
+  if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+  if (quip) { quip.life -= dt; if (quip.life <= 0) quip = null; }
+  shake = Math.max(0, shake - dt * 30); flash = Math.max(0, flash - dt * 1.2);
+  if (g) dispScore += (g.score - dispScore) * Math.min(1, dt * 10), Math.abs(g.score - dispScore) < 1 && (dispScore = g.score);
+}
+
+/* ---------- drawing */
+function drawSprite(s, glow){
+  const x = px(s.x), y = py(s.y), h = L.tile, sc = 1 + s.pop;
+  if (glow) {
+    const pulse = .55 + .45 * Math.sin(time * 4), gr = ctx.createRadialGradient(x, y, h * .2, x, y, h * .95);
+    gr.addColorStop(0, "rgba(255,214,90," + (.55 * pulse).toFixed(3) + ")"); gr.addColorStop(1, "rgba(255,214,90,0)");
+    ctx.fillStyle = gr; ctx.fillRect(x - h, y - h, h * 2, h * 2);
+  }
+  ctx.save(); ctx.translate(x, y + h / 2); ctx.scale(sc * (1 + s.sq), sc * (1 - s.sq)); ctx.globalAlpha = s.a;
+  ctx.drawImage(tiles[s.t], -h / 2, -h, h, h); ctx.restore();
+}
+function wrap(text, maxW){ const words = text.split(" "), lines = []; let line = ""; for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; } if (line) lines.push(line); return lines; }
+function draw(){
+  if (!L.cell || !bg) return;
+  const { W, H, cell, bx, bw, boardTop, boardBot } = L;
+  ctx.setTransform(fit.dpr, 0, 0, fit.dpr, 0, 0);
+  ctx.drawImage(bg, 0, 0, W, H);
+  ctx.save();
+  if (shake > 0 && !RM) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+
+  // info bar: medallion, score, next
+  const iy = L.infoY, mx = Math.max(12, bx) + 24, my = iy + 28;
+  ctx.save(); ctx.beginPath(); ctx.arc(mx, my, 25, 0, 7); ctx.fillStyle = TH.accent; ctx.fill();
+  ctx.beginPath(); ctx.arc(mx, my, 22, 0, 7); ctx.clip();
+  if (face.complete && face.naturalWidth) ctx.drawImage(face, mx - 22, my - 22, 44, 44); else { ctx.fillStyle = "#5a2a4a"; ctx.fill(); }
+  ctx.restore();
+  if (quip) { ctx.beginPath(); ctx.arc(mx, my, 27 + 2 * Math.sin(time * 10), 0, 7); ctx.strokeStyle = "rgba(255,240,190,.8)"; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+  ctx.font = "900 32px ui-serif,Georgia,serif"; ctx.fillText(Math.round(dispScore).toLocaleString("en-US"), W / 2, iy + 22);
+  const best = Math.max(bestNow, g ? g.score : 0);
+  ctx.font = "800 11px system-ui,sans-serif"; ctx.fillStyle = "#c9b48e"; ctx.fillText("BEST " + best.toLocaleString("en-US"), W / 2, iy + 48);
+  const nxX = Math.min(W - 12, bx + bw) - 26;
+  ctx.font = "800 10px system-ui,sans-serif"; ctx.fillStyle = "#c9b48e"; ctx.fillText("NEXT", nxX, iy + 6);
+  if (g && tiles.length) ctx.drawImage(tiles[g.next[1]], nxX - 18, iy + 14, 36, 36);
+
+  // aim beam and landing ghost
+  if (g && (state === "play" || state === "dying")) {
+    const ac = state === "dying" ? dyingCol : aim, ok = canDrop(g, ac), lr = Math.min(landRow(g, ac), ROWS - 1);
+    const beam = ctx.createLinearGradient(0, boardTop - cell, 0, boardBot);
+    beam.addColorStop(0, ok ? "rgba(255,214,90,.25)" : "rgba(255,70,70,.4)"); beam.addColorStop(1, ok ? "rgba(255,214,90,.03)" : "rgba(255,70,70,.08)");
+    ctx.fillStyle = beam; ctx.fillRect(bx + ac * cell + 3, boardTop - cell * 1.2, cell - 6, boardBot - boardTop + cell * 1.2);
+    if (!busy && ok && state === "play" && landRow(g, ac) < ROWS) {
+      ctx.globalAlpha = .22 + .08 * Math.sin(time * 6); ctx.drawImage(tiles[g.next[0]], px(ac) - L.tile / 2, py(lr) - L.tile / 2, L.tile, L.tile); ctx.globalAlpha = 1;
+    }
+    const topCell = g.cols[ac][g.cols[ac].length - 1];
+    if (!busy && topCell && topCell.t === g.next[0] && state === "play") { ctx.strokeStyle = "rgba(125,255,168," + (.6 + .4 * Math.sin(time * 8)).toFixed(2) + ")"; ctx.lineWidth = 3; rr(ctx, px(ac) - L.tile / 2 - 2, py(g.cols[ac].length - 1) - L.tile / 2 - 2, L.tile + 4, L.tile + 4, L.tile * .2); ctx.stroke(); }
+  }
+  // the top line
+  const danger = g && g.cols.some(col => col.length >= ROWS - 1), full = g && g.cols.some(col => col.length >= ROWS);
+  ctx.setLineDash([8, 7]); ctx.lineWidth = 2.5;
+  ctx.strokeStyle = full ? "rgba(255,70,70," + (.55 + .45 * Math.sin(time * 12)).toFixed(2) + ")" : danger ? "rgba(255,150,80,.7)" : "rgba(255,230,180,.25)";
+  ctx.beginPath(); ctx.moveTo(bx - 4, boardTop); ctx.lineTo(bx + bw + 4, boardTop); ctx.stroke(); ctx.setLineDash([]);
+  if (g) for (let c = 0; c < COLS; c++) if (g.cols[c].length >= ROWS) { ctx.fillStyle = "rgba(255,40,40," + (.10 + .08 * Math.sin(time * 10)).toFixed(3) + ")"; ctx.fillRect(bx + c * cell, boardTop, cell, L.bh); }
+
+  // pieces
+  if (g) {
+    const topOnBoard = g.cols.reduce((m, col) => col.reduce((mm, o) => Math.max(mm, o.t), m), -1);
+    const list = [...sprites.values()].sort((a, b) => (a.tw ? 1 : 0) - (b.tw ? 1 : 0));
+    for (const s of list) {
+      if (state === "dying" && Math.round(s.x) === dyingCol) { s.x += Math.sin(time * 60) * .004; }
+      drawSprite(s, s.t === topOnBoard && s.t >= 3 && !s.tw);
+    }
+    // held piece and its fuse
+    if (state === "play" && !busy) {
+      const hx = px(heldX), hy = py(LANE()) + Math.sin(time * 5) * 2, h = L.tile * .92;
+      ctx.drawImage(tiles[g.next[0]], hx - h / 2, hy - h / 2, h, h);
+      const f = Math.max(0, fuse / fuseMax), fw = cell * .9;
+      ctx.fillStyle = "rgba(0,0,0,.45)"; rr(ctx, hx - fw / 2, hy + h / 2 + 3, fw, 5, 2.5); ctx.fill();
+      ctx.fillStyle = f < .3 ? "#ff5a5a" : TH.accent; rr(ctx, hx - fw / 2, hy + h / 2 + 3, Math.max(5, fw * f), 5, 2.5); ctx.fill();
+    } else if (state === "dying") {
+      const hx = px(dyingCol) + Math.sin(time * 50) * 4, hy = py(LANE()), h = L.tile * .92;
+      ctx.globalAlpha = .5 + .5 * Math.sin(time * 20); ctx.drawImage(tiles[g.next[0]], hx - h / 2, hy - h / 2, h, h); ctx.globalAlpha = 1;
+    }
+  }
+  // effects
+  for (const r of rings) { ctx.globalAlpha = Math.max(0, r.life / .5); ctx.strokeStyle = r.col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 7); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  for (const p of parts) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; if (p.sq) ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  for (const t of texts) {
+    const k = t.life / t.max, sc = k > .85 ? 1 + (k - .85) * 3 : 1;
+    ctx.globalAlpha = Math.min(1, k * 2.5); ctx.font = "900 " + Math.round(t.size * sc) + "px system-ui,sans-serif";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(20,8,20,.85)"; ctx.strokeText(t.text, t.x, t.y); ctx.fillStyle = t.col; ctx.fillText(t.text, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+  if (banner) {
+    const k = banner.life / banner.max, inT = Math.min(1, (1 - k) * 8), a = Math.min(1, k * 4), cy = boardTop + L.bh * .32, s = .6 + .4 * (1 - Math.pow(1 - inT, 3));
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, cy); ctx.scale(s, s);
+    const bwid = Math.min(W - 24, 320);
+    ctx.fillStyle = "rgba(20,8,24,.88)"; rr(ctx, -bwid / 2, -52, bwid, 104, 18); ctx.fill(); ctx.strokeStyle = TH.accent; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save(); rr(ctx, -bwid / 2, -52, bwid, 104, 18); ctx.clip(); ctx.translate(-bwid / 2 + 52, 0); ctx.rotate(time * 1.5); ctx.fillStyle = "rgba(255,214,90,.2)"; for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.fillRect(-5, 0, 10, 64); } ctx.restore();
+    ctx.drawImage(tiles[banner.t], -bwid / 2 + 14, -38, 76, 76);
+    ctx.textAlign = "left"; ctx.font = "800 12px system-ui,sans-serif"; ctx.fillStyle = "#7dffa8"; ctx.fillText(bannerLabel(TH), -bwid / 2 + 104, -18, bwid - 116);
+    ctx.font = "900 26px ui-serif,Georgia,serif"; ctx.fillStyle = "#fff"; ctx.fillText(TIERS[banner.t].name, -bwid / 2 + 104, 10);
+    ctx.font = "700 12px system-ui,sans-serif"; ctx.fillStyle = "#c9b48e"; ctx.fillText("Tier " + (banner.t + 1) + " of " + TIERS.length, -bwid / 2 + 104, 32);
+    ctx.restore();
+  }
+  if (quip) { // Tenali's remark: a speech bubble under the board, his medallion beside it
+    const k = quip.life / quip.max, a = Math.min(1, k * 5, (1 - k) * 12), rise = (1 - Math.min(1, (1 - k) * 8)) * 12;
+    ctx.save(); ctx.globalAlpha = a; ctx.font = "600 13px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    const fx = Math.max(12, bx) + 20, left = fx + 30, maxW = Math.min(W - 12, bx + bw) - left, lines = wrap(quip.text, maxW - 22).slice(0, 3), bh = lines.length * 17 + 14;
+    const room = H - boardBot - 8, byq = Math.min(H - bh - 6, boardBot + 10 + Math.max(0, (room - bh - 10) / 2)) + rise, fy = byq + bh / 2;
+    ctx.save(); ctx.beginPath(); ctx.arc(fx, fy, 20, 0, 7); ctx.fillStyle = TH.accent; ctx.fill(); ctx.beginPath(); ctx.arc(fx, fy, 17.5, 0, 7); ctx.clip();
+    if (face.complete && face.naturalWidth) ctx.drawImage(face, fx - 17.5, fy - 17.5, 35, 35); ctx.restore();
+    ctx.fillStyle = "#fff6e2"; rr(ctx, left, byq, maxW, bh, 12); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(left + 1, fy - 6); ctx.lineTo(left - 8, fy); ctx.lineTo(left + 1, fy + 6); ctx.fill();
+    ctx.fillStyle = "#2a1608"; lines.forEach((l, i) => ctx.fillText(l, left + 11, byq + 15 + i * 17));
+    ctx.restore();
+  }
+  ctx.restore();
+  if (flash > 0) { ctx.fillStyle = "rgba(255,40,40," + (flash * .35 * (.6 + .4 * Math.sin(time * 30))).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
+}
+
+let last = performance.now();
+function frame(now){ const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now; step(dt); draw(); requestAnimationFrame(frame); }
+relayout(); drawLadder(); requestAnimationFrame(frame);
+
+// A creator's recipe: the start screen is already up; this re-dresses it when the recipe lands (never waits past ~2 s).
+function applyRecipe(raw){
+  const R = Recipe.clean(raw); if (!R) return false;
+  TH = theme(R); TUNE.d = TH.d; TUNE.seed = TH.seed; comboLines = TH.quips || COMBO_LINES;
+  face = new Image(); face.src = TH.heroArt;
+  const $ = id => document.getElementById(id);
+  for (const id of ["heroFace", "rescueFace"]) { $(id).src = TH.heroArt; $(id).alt = TH.hero; }
+  $("startH").textContent = TH.title; $("tagline").textContent = TH.tagline; $("tagline").hidden = !TH.tagline;
+  $("startLine").textContent = startLine(TH); $("comm").hidden = !Kit.recipeId;
+  HUD.set(TH.hud); document.title = TH.title + " · Kirdaar Play";
+  const st = document.documentElement.style;
+  st.setProperty("--accent", TH.accent); st.setProperty("--accent-lt", TH.accentLt); st.setProperty("--accent-dk", TH.accentDk); st.setProperty("--accent-sh", TH.accentSh); st.setProperty("--ink", TH.ink);
+  document.body.style.background = TH.page;
+  bestNow = Kit.get(BEST, 0);
+  if (L.cell) buildBg();
+  return true;
+}
+const recipeLoad = Promise.race([Promise.resolve().then(() => Kit.recipe ? Kit.recipe() : null).catch(() => null), new Promise(res => setTimeout(() => res(null), 2000))]);
+(async () => { const R = await recipeLoad; if (R) applyRecipe(R); })();
+
+if (DEBUG) window.__game = {
+  start(seed){ startGame(seed == null ? 1 : seed); return this; },
+  tick(seconds, policy){ const n = Math.max(0, Math.round((seconds || 0) * 60)); for (let i = 0; i < n; i++) { if (policy) policy(this); step(1 / 60); } draw(); return this; },
+  drop(x){ if (x != null) aim = Math.max(0, Math.min(COLS - 1, Math.round(x))); doDrop(); return this; },
+  aim(c){ aim = Math.max(0, Math.min(COLS - 1, Math.round(c))); return this; },
+  rescue(){ return doRescue(); },
+  decline(){ finish(); },
+  recipe(R){ return applyRecipe(R); }, get theme(){ return TH; },
+  get state(){ return state; }, get busy(){ return busy; },
+  get score(){ return g ? g.score : 0; }, get top(){ return g ? g.top : 0; },
+  get cols(){ return g ? g.cols.map(col => col.map(o => o.t)) : []; },
+  get next(){ return g ? g.next.slice() : []; }, get fuse(){ return fuse; },
+  get g(){ return g; }, get sprites(){ return sprites.size; }, get particles(){ return parts.length; },
+  logic: { COLS, ROWS, TIERS, drop, newGame, canDrop, clearRow, valueOf }
+};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/art/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/show/*
+  Cache-Control: public, max-age=86400
+/formats/*
+  Cache-Control: public, max-age=86400
+/growth.*
+  Cache-Control: public, max-age=300, must-revalidate
+/drama.js
+  Cache-Control: public, max-age=300, must-revalidate
+/drama/*
+  Cache-Control: public, max-age=86400
+/og.jpg
+  Cache-Control: public, max-age=86400
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-game="comic-branded-kite-truce">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Kite Truce · A Makar Sankranti comic · with Lumen Chai · Kirdaar Comics</title>
+<meta name="description" content="A sample branded comic: on Makar Sankranti, rivals Birbal and Tenali call a truce over a pot of chai. Made by Kirdaar for a fictional brand, Lumen Chai.">
+<link rel="canonical" href="https://kirdaar-studio.netlify.app/comics/branded/kite-truce/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Kite Truce · A Makar Sankranti comic · with Lumen Chai">
+<meta property="og:description" content="A sample branded comic: on Makar Sankranti, rivals Birbal and Tenali call a truce over a pot of chai. Made by Kirdaar for a fictional brand, Lumen Chai.">
+<meta property="og:image" content="https://kirdaar-studio.netlify.app/comics/branded/kite-truce/cover.jpg">
+<meta property="og:url" content="https://kirdaar-studio.netlify.app/comics/branded/kite-truce/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1410">
+<style>
+:root{--ink:#1b1410;--paper:#fbf4e6;--gold:#e8b04a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;-webkit-text-size-adjust:100%}
+html[data-lang=en] [lang=hi],html[data-lang=hi] [lang=en]{display:none}
+html[data-lang=hi] body{font-family:"Noto Sans Devanagari","Kohinoor Devanagari","Mangal",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(27,20,16,.92);backdrop-filter:blur(8px)}
+header a{color:var(--paper);text-decoration:none;font-weight:600;font-size:14px}
+header .sp{flex:1}
+.lang{display:flex;border:1px solid #5a4a3a;border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#cbb;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.bar{position:fixed;left:0;top:0;height:3px;background:var(--gold);width:0;z-index:6;transition:width .15s}
+main{max-width:720px;margin:0 auto;padding:0 0 40px}
+.p{position:relative;margin:0 0 6px;container-type:inline-size}
+.p img{display:block;width:100%;height:auto;background:#2a211a}
+.b{position:absolute;font-size:clamp(13px,3.9cqi,22px);line-height:1.28;color:#1b1410;font-weight:600}
+.b.speech,.b.thought{background:#fffdf7;border:2px solid #1b1410;border-radius:18px;padding:.5em .75em;box-shadow:2px 3px 0 rgba(0,0,0,.35)}
+.b.thought{border-radius:28px;border-style:dashed;font-style:italic;font-weight:500}
+.b.caption{background:#f6d98f;border:2px solid #1b1410;border-radius:4px;padding:.4em .65em;font-weight:700;box-shadow:2px 3px 0 rgba(0,0,0,.35)}
+.b.ink{color:#3a2410;font:700 clamp(15px,4.6cqi,26px)/1.3 Georgia,"Noto Serif Devanagari",serif;text-align:center}
+.b.sfx{background:none;color:#ffe27a;font:900 clamp(22px,8cqi,46px)/1 "Impact","Arial Black",system-ui;-webkit-text-stroke:2px #1b1410;paint-order:stroke;transform:rotate(-8deg);text-shadow:3px 3px 0 #1b1410}
+.b[data-tail]::after{content:"";position:absolute;width:16px;height:16px;background:#fffdf7;border:2px solid #1b1410;border-top:0;border-left:0;bottom:-9px;transform:rotate(45deg)}
+.b[data-tail=l]::after{left:22px}.b[data-tail=r]::after{right:22px}.b[data-tail=c]::after{left:calc(50% - 8px)}
+.title .t{position:absolute;left:0;right:0;top:0;padding:7% 6% 0;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.title .series{display:inline-block;font:700 12px system-ui;letter-spacing:.18em;text-transform:uppercase;background:var(--gold);color:var(--ink);padding:4px 10px;border-radius:999px}
+.title h1{margin:.35em 0 .2em;font:900 clamp(28px,9cqi,56px)/1.02 Georgia,"Noto Serif Devanagari",serif;color:#fff7e0}
+.title p{margin:0;font:600 clamp(14px,4cqi,22px) system-ui;color:#ffe9b0}
+.end{padding:28px 18px;text-align:center}
+.end h2{font:800 24px Georgia,serif;margin:0 0 6px}
+.end p{color:#d9c9b0;margin:0 0 18px}
+.btns{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto}
+.btn{display:block;padding:14px 18px;border-radius:14px;font:700 16px system-ui;text-decoration:none;text-align:center;border:0;cursor:pointer}
+.btn.pri{background:var(--gold);color:var(--ink)}.btn.sec{background:#2e241c;color:var(--paper);border:1px solid #5a4a3a}
+.play{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:22px auto 0}
+.play a{display:block;background:#2e241c;border:1px solid #5a4a3a;border-radius:14px;overflow:hidden;color:var(--paper);text-decoration:none;font:600 13px system-ui}
+.play img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}.play span{display:block;padding:8px}
+.adtag{background:#fbf4e6;color:#1b1410;font:800 12px system-ui;border-radius:4px;padding:2px 7px;margin-left:10px}
+.adbar{margin:0 auto;max-width:720px;padding:10px 14px;background:#fbf4e6;color:#1b1410;font-weight:700;font-size:14px;text-align:center}
+.prev{margin:18px 0 0}.prev a{display:inline-block;padding:12px 0;min-height:44px}.prev a,.brandnote a{color:#e8b04a}.brandnote{margin-top:22px;color:#d9c9b0;line-height:1.5}
+.credit{font-size:12px;color:#8f7f6a;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<header><a href="/comics/">← Comics</a><span class="adtag" title="AD · Sample comic for Lumen Chai, a made-up brand">Ad</span><span class="sp"></span>
+<div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">English</button><button data-l="hi" aria-pressed="false">हिंदी</button></div></header>
+<main>
+<p class="adbar"><span lang="en">AD · Sample comic for Lumen Chai, a made-up brand</span><span lang="hi">विज्ञापन (AD) · Lumen Chai के लिए सैंपल कॉमिक, ये ब्रांड काल्पनिक है</span></p>
+<figure class="p title" id="p1"><img src="1.webp" width="1080" height="1340" alt="" fetchpriority="high">
+  <figcaption class="t"><span class="series">Kirdaar Comics</span><h1><span lang="en">The Kite Truce</span><span lang="hi">पतंग वाली सुलह</span></h1><p><span lang="en">A Makar Sankranti comic · with Lumen Chai</span><span lang="hi">मकर संक्रांति की कॉमिक · Lumen Chai के साथ</span></p></figcaption></figure>
+<figure class="p" id="p2"><img src="2.webp" width="1080" height="1340" alt="Makar Sankranti. The sky over Agra. Tenali: My kite will touch the clouds before yours leaves the roof, Birbal!" loading="lazy" decoding="async"><div class="b caption" style="left:3%;top:3%;max-width:70%"><span lang="en">Makar Sankranti. The sky over Agra.</span><span lang="hi">मकर संक्रांति। आगरा का आसमान।</span></div><div class="b speech" style="left:44%;top:20%;max-width:52%"><span lang="en">My kite will touch the clouds before yours leaves the roof, Birbal!</span><span lang="hi">बीरबल, तुम्हारी पतंग छत छोड़े, उससे पहले मेरी बादल छू लेगी!</span></div></figure>
+<figure class="p" id="p3"><img src="3.webp" width="1080" height="1340" alt="Then the wind stopped. Ohhh…" loading="lazy" decoding="async"><div class="b caption" style="left:3%;top:3%;max-width:70%"><span lang="en">Then the wind stopped.</span><span lang="hi">फिर हवा रुक गई।</span></div><div class="b sfx" style="left:44%;top:20%;max-width:52%"><span lang="en">Ohhh…</span><span lang="hi">ओह्ह…</span></div></figure>
+<figure class="p" id="p4"><img src="4.webp" width="1080" height="1340" alt="Birbal: No wind, no winner. But there is always chai." loading="lazy" decoding="async"><div class="b thought" style="left:4%;top:3%;max-width:52%"><span lang="en">No wind, no winner. But there is always chai.</span><span lang="hi">हवा नहीं, तो कोई जीतेगा नहीं। पर चाय तो हमेशा है।</span></div></figure>
+<figure class="p" id="p5"><img src="5.webp" width="1080" height="1340" alt="Birbal: Truce, Tenali? The wind is resting. So should we." loading="lazy" decoding="async"><div class="b speech" style="left:4%;top:3%;max-width:52%"><span lang="en">Truce, Tenali? The wind is resting. So should we.</span><span lang="hi">सुलह, तेनाली? हवा आराम कर रही है। हमें भी करना चाहिए।</span></div></figure>
+<figure class="p" id="p6"><img src="6.webp" width="1080" height="1340" alt="Tenali: A truce? Only because your chai smells better than your kite flies." loading="lazy" decoding="async"><div class="b speech" style="left:4%;top:3%;max-width:52%"><span lang="en">A truce? Only because your chai smells better than your kite flies.</span><span lang="hi">सुलह? सिर्फ़ इसलिए कि तुम्हारी चाय की ख़ुशबू तुम्हारी पतंग से अच्छी है।</span></div></figure>
+<figure class="p" id="p7"><img src="7.webp" width="1080" height="1340" alt="One kettle. Two rooftops." loading="lazy" decoding="async"><div class="b caption" style="left:3%;top:3%;max-width:70%"><span lang="en">One kettle. Two rooftops.</span><span lang="hi">एक केतली। दो छतें।</span></div></figure>
+<figure class="p" id="p8"><img src="8.webp" width="1080" height="1340" alt="Whoosh! Tenali: Look! They&#39;re flying together!" loading="lazy" decoding="async"><div class="b sfx" style="left:4%;top:3%;max-width:52%"><span lang="en">Whoosh!</span><span lang="hi">सर्र्र!</span></div><div class="b speech" style="left:44%;top:20%;max-width:52%"><span lang="en">Look! They&#39;re flying together!</span><span lang="hi">देखो! दोनों साथ उड़ रही हैं!</span></div></figure>
+<figure class="p" id="p9"><img src="9.webp" width="1080" height="1340" alt="Emperor: Two rivals, one rooftop. Today the whole sky wins." loading="lazy" decoding="async"><div class="b speech" style="left:4%;top:3%;max-width:52%"><span lang="en">Two rivals, one rooftop. Today the whole sky wins.</span><span lang="hi">दो प्रतिद्वंद्वी, एक छत। आज पूरा आसमान जीत गया।</span></div></figure>
+<figure class="p" id="p10"><img src="10.webp" width="1080" height="1340" alt="Lumen Chai. Chai that brings people to the same rooftop. Happy Makar Sankranti." loading="lazy" decoding="async"><div class="b caption" style="left:3%;top:3%;max-width:70%"><span lang="en">Lumen Chai. Chai that brings people to the same rooftop. Happy Makar Sankranti.</span><span lang="hi">Lumen Chai। वो चाय जो सबको एक छत पर ले आए। मकर संक्रांति की शुभकामनाएँ।</span></div></figure>
+<section class="end" id="end">
+<h2><span lang="en">Your brand, our legends.</span><span lang="hi">आपका ब्रांड, हमारे किरदार।</span></h2>
+<p><span lang="en">This is a sample. We make comics like this around your brand&#39;s ethos, in English and Hindi, ready for Instagram, WhatsApp and the web.</span><span lang="hi">ये एक सैंपल है। हम आपके ब्रांड की सोच पर ऐसी कॉमिक्स बनाते हैं, हिंदी और English में, Instagram, WhatsApp और वेब के लिए तैयार।</span></p>
+<div class="btns">
+<a class="btn pri" href="/#branded" id="brandCta"><span lang="en">Make one for your brand</span><span lang="hi">अपने ब्रांड के लिए बनवाएँ</span></a>
+<button class="btn sec" id="share"><span lang="en">Share on WhatsApp</span><span lang="hi">WhatsApp पर भेजें</span></button>
+<a class="btn sec" href="/comics/"><span lang="en">More comics</span><span lang="hi">और कॉमिक्स</span></a>
+</div>
+
+
+<p class="brandnote"><span lang="en">For brands: we write comics like this around what your brand stands for, starring characters people already love. From ₹25,000. <a href="/#branded">See prices</a>.</span><span lang="hi">ब्रांड्स के लिए: हम आपके ब्रांड की सोच पर ऐसी कॉमिक्स बनाते हैं, उन किरदारों के साथ जिन्हें लोग पहले से पसंद करते हैं। ₹25,000 से। <a href="/#branded">कीमतें देखें</a>।</span></p>
+<p class="credit">Kirdaar Comics · <span lang="en">Retold from Indian folk tales. Art made with AI.</span><span lang="hi">भारतीय लोककथाओं से। चित्र AI से बनाए गए।</span></p>
+</section>
+</main>
+<script src="/play/kit.js"></script>
+<script>
+(function(){
+  const H = document.documentElement, K = window.Kit || { count(){}, share(){} };
+  const q = new URLSearchParams(location.search).get("lang");
+  let lang = q === "hi" || q === "en" ? q : (localStorage.getItem("castly_comic_lang") || ((navigator.language || "").startsWith("hi") ? "hi" : "en"));
+  const setLang = l => { lang = l; H.dataset.lang = l; H.lang = l; try { localStorage.setItem("castly_comic_lang", l); } catch {}
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === l))); };
+  setLang(lang);
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.l); K.count("lang", { l: b.dataset.l }); }));
+  // Reading funnel: start = past the title, level = halfway, over = reached the end. Kit also reports time on page.
+  const panels = [...document.querySelectorAll(".p")], n = panels.length, seen = new Set(); let started = false, half = false, done = false;
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) {
+    const i = panels.indexOf(e.target); seen.add(i);
+    if (!started && i >= 2) { started = true; K.count("start", { l: lang }); }
+    if (!half && i >= Math.floor(n / 2)) { half = true; K.count("level", { l: lang }); }
+  } }, { threshold: .55 });
+  panels.forEach(p => io.observe(p));
+  new IntersectionObserver(es => { if (!done && es[0].isIntersecting) { done = true; K.runEnd && K.runEnd(); K.count("over", { l: lang, seen: seen.size }); } }).observe(document.getElementById("end"));
+  const bar = document.getElementById("bar");
+  addEventListener("scroll", () => { const m = document.documentElement.scrollHeight - innerHeight; bar.style.width = (m > 0 ? 100 * scrollY / m : 0) + "%"; }, { passive: true });
+  const TXT = {"en":"The Kite Truce (A Makar Sankranti comic · with Lumen Chai). Free comic on Kirdaar:","hi":"पतंग वाली सुलह (मकर संक्रांति की कॉमिक · Lumen Chai के साथ)। किरदार पर मुफ़्त कॉमिक:"};
+  const bc = document.getElementById("brandCta"); if (bc) bc.addEventListener("click", () => K.count("brand_cta", { l: lang }));
+  const nx = document.getElementById("next"); if (nx) nx.addEventListener("click", () => K.count("next", { l: lang }));
+  document.getElementById("share").addEventListener("click", () => { const url = location.origin + location.pathname + "?lang=" + lang;
+    K.count("share", { l: lang }); if (K.share) K.share({ text: TXT[lang], url }); else open("https://wa.me/?text=" + encodeURIComponent(TXT[lang] + " " + url)); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.git
+.github
+tests
+kirdaar.db
+**/._*
+**/.DS_Store
+studio/node_modules
+studio/public
+studio/data
+studio/test
+public/_redirects

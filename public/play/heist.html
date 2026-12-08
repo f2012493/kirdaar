@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en" data-game="heist">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ali Baba's Sesame Heist · Kirdaar Play</title>
+<meta name="description" content="Sneak into the forty thieves' camp, steal magic sesame seeds and Roc eggs, grow a garden of gold, hatch pets and open the cave.">
+<meta property="og:title" content="Ali Baba's Sesame Heist">
+<meta property="og:description" content="Steal from the forty thieves. Grow gold. Open Sesame.">
+<meta name="theme-color" content="#2a1d12">
+<style>
+html,body{margin:0;height:100%;background:#2a1d12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6efe2}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.bar{position:fixed;top:calc(52px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:4}
+.pill{background:rgba(20,14,8,.62);border-radius:999px;padding:7px 12px;font:800 15px system-ui,sans-serif;text-shadow:0 1px 4px #000;white-space:nowrap}
+.cz{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe39a,#f6c453 45%,#c8922e);box-shadow:inset 0 0 0 2px #d9a12c,0 1px 0 #8a5a1a;vertical-align:-.12em}
+#coins b{color:#f6c453;font-size:18px}#coins small{color:#cbb894;font-weight:700;margin-left:6px;font-size:12px}
+#carry{font-size:18px;min-width:20px;text-align:center}
+#goal{position:fixed;top:calc(96px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(92vw,520px);z-index:4;pointer-events:none;background:rgba(20,14,8,.72);border:1px solid rgba(246,196,83,.45);border-radius:14px;padding:8px 14px;font:700 14px/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#goal .k{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#f6c453;margin-bottom:2px}
+#goal .pg{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}#goal .pg i{display:block;height:100%;background:#f6c453;width:0;transition:width .3s}
+#goal.flash{animation:gf .7s ease-out}@keyframes gf{30%{transform:translateX(-50%) scale(1.08);border-color:#fff}}
+#act{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;border:0;border-radius:999px;padding:15px 24px;font:800 16px system-ui,sans-serif;background:#f2b33d;color:#1b1408;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;animation:ap 1.4s ease-in-out infinite}
+#act[hidden]{display:none}#act.off{background:#5a4b36;color:#d9cdb8;animation:none}#act.ad{background:#7dd3a0}
+@keyframes ap{50%{transform:translateX(-50%) scale(1.05)}}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;pointer-events:none;background:rgba(20,14,8,.85);border-radius:12px;padding:9px 14px;font:700 14px system-ui,sans-serif;opacity:0;transition:opacity .25s;max-width:88vw;text-align:center}
+#toast.on{opacity:1}
+#shop{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:center;pointer-events:none}
+#shop[hidden]{display:none}
+#shop .in{pointer-events:auto;width:min(560px,100%);max-height:52vh;overflow:auto;background:#1f1710;border:1px solid #4a3a26;border-bottom:0;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+#shop h3{margin:0 0 2px;font:800 20px ui-serif,Georgia,serif;color:#f6c453}#shop p{margin:0 0 10px;color:#b5a993;font-size:13px}
+.it{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #3a2d1e}
+.it .e{font-size:26px;text-align:center}.it b{display:block;font-size:15px}.it span{font-size:12px;color:#b5a993}
+.it button{border:0;border-radius:999px;padding:9px 14px;font:800 14px system-ui,sans-serif;background:#f2b33d;color:#1b1408;cursor:pointer;min-width:86px}
+.it button:disabled{background:#4a3d2c;color:#9e927d;cursor:default}
+.ov{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,rgba(42,29,18,.55),rgba(20,14,8,.94) 70%)}
+.ov[hidden]{display:none}
+.ov h1{font:900 40px/1.02 ui-serif,Georgia,serif;margin:0;text-shadow:0 4px 30px #000}.ov h1 em{font-style:normal;color:#f2b33d;display:block;font-size:46px}
+.ov p{margin:0;max-width:32ch;color:#e6d9c2;font-size:16px;line-height:1.45}
+.ov .fr{width:124px;height:164px;border-radius:66px 66px 18px 18px;border:4px solid #f2b33d;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:bob 2.4s ease-in-out infinite}
+.ov .fr img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.ov .big{font-size:72px;line-height:1;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.btn{border:0;border-radius:999px;padding:16px 28px;font:800 17px system-ui,sans-serif;background:#f2b33d;color:#1b1408;min-width:220px;cursor:pointer}
+.btn.g{background:transparent;border:1px solid #6a5a40;color:#f6efe2;min-width:0;padding:11px 18px;font-size:15px}
+.btn.ad{background:#7dd3a0}
+.small{font-size:12px;color:#9e927d}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion: reduce){#act,.ov .fr,.ov .big{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="/play/kit.js"></script>
+<div class="bar"><span class="pill" id="coins"><i class="cz"></i> <b id="cn">0</b><small id="rate"></small></span><span class="pill" id="carry" title="What you carry"></span></div>
+<div id="goal" hidden><span class="k" id="goalK">Your goal</span><span id="goalT"></span><span class="pg"><i id="goalP"></i></span></div>
+<div id="toast"></div>
+<button id="act" hidden></button>
+<div id="shop" hidden><div class="in"><h3>Morgiana's Bazaar</h3><p>Spend your gold. Walk off the rug to close.</p><div id="shopList"></div></div></div>
+<div class="ov" id="start">
+  <div class="fr"><img src="/art/alibaba-480.webp" alt="Ali Baba"></div>
+  <h1>Ali Baba's <em>Sesame Heist</em></h1>
+  <p id="startLine">The forty thieves grow magic sesame. Sneak into their camp, steal the seeds, and grow a garden of gold. Then open their cave.</p>
+  <button class="btn" id="go">Play</button>
+  <div class="row"><button class="btn g" id="fresh" hidden>New heist</button></div>
+  <span class="small">Drag anywhere (or WASD) to move · Stay out of the guards' light</span>
+  <span class="small">Characters from public-domain stories · Made with AI</span>
+</div>
+<div class="ov" id="modal" hidden></div>
+<script>
+(function(){
+"use strict";
+const K = window.Kit, $ = id => document.getElementById(id);
+const cv = $("c"), view = K.fit(cv), g = cv.getContext("2d");
+K.hud("Sesame Heist");
+const DEV = /[?&]dev=1/.test(location.search);
+const fmt = n => { n = Math.floor(n); return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 || n % 1000 < 50 ? 0 : 1) + "k" : n.toLocaleString("en-US"); };
+const fmtT = s => { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ================= the world ================= */
+const WW = 1000, WH = 3300;
+// Zones from the bottom (home) up to the cave. y >= top belongs to that zone.
+const ZONES = [
+  { name: "Your courtyard", top: 2650 },
+  { name: "The Outer Tents", top: 1950, gate: 0 },
+  { name: "The Camel Pens", top: 1300, gate: 150 },
+  { name: "The Captain's Tents", top: 600, gate: 1800 },
+  { name: "The Cave of the Forty", top: 0, gate: 22000 }
+];
+const zoneAt = y => y >= 2650 ? 0 : y >= 1950 ? 1 : y >= 1300 ? 2 : y >= 600 ? 3 : 4;
+// Things: seeds by tier. rate is gold a second once grown.
+const TIERS = {
+  b: { n: "Bronze sesame", col: "#d08a4a", glow: "255,170,90", rate: 2, grow: 12, resp: 14, grab: .5, carry: .9, v: 1 },
+  s: { n: "Silver sesame", col: "#cfd8e6", glow: "200,220,255", rate: 9, grow: 18, resp: 22, grab: .7, carry: .86, v: 2 },
+  g: { n: "Golden sesame", col: "#f6c453", glow: "255,210,90", rate: 36, grow: 26, resp: 30, grab: .9, carry: .82, v: 3 },
+  j: { n: "Jewel sesame", col: "#d65cff", glow: "220,110,255", rate: 120, grow: 34, resp: 50, grab: 1.2, carry: .78, v: 4 },
+  G: { n: "The Great Sesame", col: "#7dffd0", glow: "120,255,210", rate: 0, grow: 6, resp: 1e9, grab: 1.6, carry: .8, v: 5 },
+  es: { n: "Silver Roc egg", col: "#e9eef6", glow: "220,230,255", egg: 1, grab: .8, carry: .82, v: 0, hatch: 35, resp: 45 },
+  eg: { n: "Golden Roc egg", col: "#ffd76a", glow: "255,215,110", egg: 1, grab: 1, carry: .78, v: 0, hatch: 50, resp: 60 }
+};
+const PETS = {
+  monkey: { e: "🐒", n: "Monkey", d: "Collects the gold from your garden every 5 seconds, wherever you are." },
+  parrot: { e: "🦜", n: "Parrot", d: "Squawks a warning. Guards notice you 30% slower." },
+  cat: { e: "🐈", n: "Cat", d: "Shows you the quiet paths. You move 12% faster." },
+  camel: { e: "🐫", n: "Camel", d: "Carries for you. Hold two seeds or eggs at once." },
+  falcon: { e: "🦅", n: "Falcon", d: "Swoops at the Captain in the cave. While he watches it, he can't see you." }
+};
+const EGG_POOL = { es: ["monkey", "parrot", "cat"], eg: ["falcon", "camel"] };
+// Obstacles: r = rect {x,y,w,h} centred, kind for drawing. blockSight: true blocks guards' eyes.
+const rects = [], circles = [], bushes = [], decor = [], pedestals = [];
+const R = (x, y, w, h, kind, c) => rects.push({ x, y, w, h, kind, c, sight: kind !== "fence" });
+// --- home
+R(180, 3170, 240, 170, "house");
+circles.push({ x: 430, y: 3060, r: 26, kind: "well" });
+const PLOTS = []; for (const y of [2790, 2905]) for (const x of [575, 675, 775, 875]) PLOTS.push({ x, y });
+const NEST = { x: 320, y: 2800 }, BAZAAR = { x: 175, y: 2930, w: 150, h: 96 }, SPAWN = { x: 500, y: 2720 };
+decor.push({ k: "palm", x: 60, y: 2720 }, { k: "palm", x: 950, y: 3150 }, { k: "palm", x: 420, y: 3240 }, { k: "palm", x: 960, y: 2700 });
+// --- fences between zones, with gates
+const GATES = [];
+function fence(y, zone){ R(225, y, 450, 18, "fence"); R(775, y, 450, 18, "fence"); GATES.push({ x: 500, y, zone, open: false }); }
+fence(2650, 1); fence(1950, 2); fence(1300, 3);
+// cave wall
+R(225, 590, 450, 40, "rock"); R(775, 590, 450, 40, "rock"); GATES.push({ x: 500, y: 590, zone: 4, open: false, cave: true });
+R(60, 300, 120, 600, "rock"); R(940, 300, 120, 600, "rock"); R(500, 20, 1000, 40, "rock");
+// --- zone 1: the outer tents
+const TENTC = [["#b8452f", "#e2c08a"], ["#3f6e8c", "#e7dcc0"], ["#7c3f8a", "#e6c26a"], ["#a5622c", "#f1e3c2"], ["#2f7a5a", "#e8d6a6"]];
+R(150, 2240, 130, 90, "tent", 0); R(790, 2190, 130, 90, "tent", 1); R(430, 2120, 110, 80, "tent", 2); R(655, 2450, 110, 80, "tent", 3); R(220, 2500, 100, 70, "tent", 4);
+bushes.push({ x: 340, y: 2390, r: 34 }, { x: 560, y: 2300, r: 30 }, { x: 880, y: 2430, r: 32 }, { x: 110, y: 2090, r: 30 }, { x: 610, y: 2040, r: 28 });
+decor.push({ k: "fire", x: 500, y: 2240 }, { k: "barrel", x: 90, y: 2300 }, { k: "barrel", x: 930, y: 2220 }, { k: "crate", x: 270, y: 2130 });
+pedestals.push({ x: 935, y: 2490, t: "b" }, { x: 175, y: 2370, t: "b" }, { x: 830, y: 2080, t: "b" }, { x: 430, y: 2025, t: "b" });
+// --- zone 2: the camel pens
+R(200, 1610, 190, 120, "pen"); R(800, 1660, 190, 120, "pen"); R(500, 1450, 120, 80, "tent", 1); R(330, 1830, 110, 70, "tent", 4); R(690, 1850, 110, 70, "tent", 0);
+bushes.push({ x: 490, y: 1700, r: 34, hay: 1 }, { x: 100, y: 1450, r: 30, hay: 1 }, { x: 905, y: 1420, r: 30, hay: 1 }, { x: 630, y: 1590, r: 28, hay: 1 }, { x: 200, y: 1880, r: 28, hay: 1 });
+decor.push({ k: "camel", x: 200, y: 1610 }, { k: "camel", x: 800, y: 1660 }, { k: "fire", x: 500, y: 1560 });
+pedestals.push({ x: 200, y: 1510, t: "s" }, { x: 820, y: 1555, t: "s" }, { x: 500, y: 1355, t: "s" }, { x: 900, y: 1830, t: "es" });
+// --- zone 3: the captain's tents
+R(220, 950, 180, 120, "tent", 0); R(780, 950, 180, 120, "tent", 2); R(500, 800, 200, 110, "tent", 3); R(350, 1180, 100, 70, "tent", 1); R(680, 1180, 100, 70, "tent", 4);
+bushes.push({ x: 500, y: 1060, r: 34 }, { x: 95, y: 1200, r: 30 }, { x: 920, y: 1150, r: 30 }, { x: 360, y: 700, r: 28 }, { x: 650, y: 700, r: 28 });
+decor.push({ k: "fire", x: 500, y: 960 }, { k: "chest", x: 600, y: 860 }, { k: "barrel", x: 940, y: 1250 }, { k: "barrel", x: 60, y: 1100 });
+pedestals.push({ x: 220, y: 860, t: "g" }, { x: 780, y: 1075, t: "g" }, { x: 95, y: 700, t: "g" }, { x: 905, y: 705, t: "j" }, { x: 55, y: 960, t: "eg" });
+// --- zone 4: the cave
+R(330, 330, 60, 60, "pillar"); R(670, 330, 60, 60, "pillar"); R(260, 160, 50, 50, "pillar"); R(740, 160, 50, 50, "pillar");
+decor.push({ k: "torch", x: 170, y: 120 }, { k: "torch", x: 830, y: 120 }, { k: "torch", x: 170, y: 480 }, { k: "torch", x: 830, y: 480 }, { k: "gold", x: 300, y: 80 }, { k: "gold", x: 700, y: 80 }, { k: "gold", x: 230, y: 420 }, { k: "gold", x: 780, y: 440 });
+pedestals.push({ x: 500, y: 95, t: "G" });
+for (const p of pedestals) { p.has = true; p.cd = 0; }
+
+/* ================= guards ================= */
+const GUARDS = [];
+function guard(zone, path, o = {}){ GUARDS.push({ zone, path, wi: 1, x: path[0][0], y: path[0][1], ang: 0, look: 0, wait: 0, st: "patrol", sus: 0, lost: 0, pong: !!o.pong, dir: 1,
+  spd: o.spd || 55, alert: o.alert || (zone === 2 ? .9 : 1), chase: o.chase || 160, range: o.range || 190, fov: o.fov || 1.05, captain: !!o.captain, base: path.map(p => p.slice()) }); }
+guard(1, [[300, 2585], [800, 2585], [800, 2340], [300, 2340]], { spd: 52, chase: 155, range: 150, alert: .7 });
+guard(1, [[130, 2010], [640, 2010]], { pong: 1, spd: 52, chase: 155, range: 150, alert: .7 });
+guard(2, [[380, 1725], [620, 1725], [620, 1515], [380, 1515]], { spd: 62, chase: 172, range: 190 });
+guard(2, [[80, 1375], [920, 1375]], { pong: 1, spd: 66, chase: 172, range: 190 });
+guard(2, [[150, 1925], [850, 1925]], { pong: 1, spd: 60, chase: 172, range: 180 });
+guard(3, [[90, 860], [345, 860], [345, 1050], [90, 1050]], { spd: 70, chase: 186, range: 205 });
+guard(3, [[655, 860], [910, 860], [910, 1050], [655, 1050]], { spd: 70, chase: 186, range: 205 });
+guard(3, [[150, 1255], [850, 1255]], { pong: 1, spd: 74, chase: 186, range: 200 });
+guard(3, [[250, 665], [950, 665]], { pong: 1, spd: 72, chase: 186, range: 200 });
+guard(4, [[210, 455], [790, 455]], { pong: 1, spd: 68, chase: 196, range: 200 });
+guard(4, [[190, 140], [190, 520]], { pong: 1, spd: 64, chase: 196, range: 180 });
+guard(4, [[810, 520], [810, 140]], { pong: 1, spd: 64, chase: 196, range: 180 });
+guard(4, [[500, 250], [500, 250]], { captain: 1, spd: 0, chase: 205, range: 340, fov: 1.25 });
+
+/* ================= state (saved) ================= */
+const UPG = {
+  spd: { e: "👡", n: "Sandals of the Wind", d: l => `Run ${8 * (l + 1)}% faster`, cost: [40, 160, 520, 1600, 4200] },
+  cloak: { e: "🧥", n: "Shadow Cloak", d: l => `Guards notice you ${15 * (l + 1)}% slower`, cost: [120, 480, 1700, 5200] },
+  sack: { e: "👝", n: "Strong Sack", d: l => `Carrying slows you ${["less", "even less", "hardly at all"][l]}`, cost: [90, 650, 2600] },
+  well: { e: "⛲", n: "Magic Well", d: l => `Trees grow faster and give ${25 * (l + 1)}% more gold`, cost: [220, 1300, 6200] },
+  plot: { e: "🌱", n: "New garden bed", d: l => `Bed ${l + 4} of 8: grow one more tree`, cost: [60, 260, 950, 3200, 8500] }
+};
+const EGG_SHOP = [{ t: "es", cost: 450 }, { t: "eg", cost: 4000 }];
+let S;
+function fresh(){ return { v: 1, coins: 0, earned: 0, time: 0, up: { spd: 0, cloak: 0, sack: 0, well: 0, plot: 0 }, beds: PLOTS.map(() => null), zones: 1, pets: [], nest: [], carry: [], won: 0, wonAt: 0, collected: 0, at: Date.now() }; }
+const OWNED_BEDS = () => 3 + S.up.plot;
+function save(){ S.at = Date.now(); K.set("save", S); }
+function load(){ const s = K.get("save", null); return s && s.v === 1 ? Object.assign(fresh(), s) : null; }
+
+/* ================= player, input ================= */
+const P = { x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, face: 1, walk: 0, dust: 0, grab: null, grabT: 0, hidden: false, inv: 0, trail: [] };
+const BASE_SPEED = 190;
+const speedNow = () => { let s = BASE_SPEED * (1 + .08 * S.up.spd) * (S.pets.includes("cat") ? 1.12 : 1); if (S.carry.length) { const m = Math.min(...S.carry.map(t => TIERS[t].carry)); s *= Math.min(1, m + .05 * S.up.sack); } return s; };
+const keys = {};
+addEventListener("keydown", e => { if (e.target.closest?.("textarea,input")) return; keys[e.key.toLowerCase()] = 1; if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault(); if ((e.key === "e" || e.key === "Enter" || e.key === " ") && !$("act").hidden && running) $("act").click(); });
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = 0; });
+addEventListener("blur", () => { for (const k in keys) keys[k] = 0; });
+const stick = { on: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 };
+let moved = false;
+cv.addEventListener("pointerdown", e => { stick.on = true; stick.id = e.pointerId; stick.ox = stick.x = e.clientX; stick.oy = stick.y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch {} });
+cv.addEventListener("pointermove", e => { if (stick.on && e.pointerId === stick.id) { stick.x = e.clientX; stick.y = e.clientY; } });
+const up = e => { if (e.pointerId === stick.id) stick.on = false; };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+function input(){
+  let x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), y = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+  if (stick.on) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy); if (d > 6) { const m = Math.min(1, d / 46); x = dx / d * m; y = dy / d * m; } }
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  return { x, y };
+}
+function collide(o, r){
+  o.x = clamp(o.x, 15, WW - 15); o.y = clamp(o.y, 15, WH - 15);
+  for (const b of rects) {
+    if (b.kind === "fence" || b.kind === "rock") { /* solid */ }
+    const hx = b.w / 2 + r, hy = b.h / 2 + r, dx = o.x - b.x, dy = o.y - b.y;
+    if (Math.abs(dx) < hx && Math.abs(dy) < hy) { const px = hx - Math.abs(dx), py = hy - Math.abs(dy); if (px < py) o.x += Math.sign(dx || 1) * px; else o.y += Math.sign(dy || 1) * py; }
+  }
+  for (const gt of GATES) if (!gt.open) { const hx = 50 + r, hy = (gt.cave ? 20 : 9) + r, dx = o.x - gt.x, dy = o.y - gt.y; if (Math.abs(dx) < hx && Math.abs(dy) < hy) { const px = hx - Math.abs(dx), py = hy - Math.abs(dy); if (px < py) o.x += Math.sign(dx || 1) * px; else o.y += Math.sign(dy || 1) * py; } }
+  for (const c of circles) { const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy), m = c.r + r; if (d < m && d > 0) { o.x = c.x + dx / d * m; o.y = c.y + dy / d * m; } }
+}
+// Can a guard at (ax,ay) see (bx,by)? Tents, pens, rocks and pillars block the view.
+function segHits(ax, ay, bx, by, b){ let t0 = 0, t1 = 1; const dx = bx - ax, dy = by - ay; for (const [p, q] of [[-dx, ax - (b.x - b.w / 2)], [dx, (b.x + b.w / 2) - ax], [-dy, ay - (b.y - b.h / 2)], [dy, (b.y + b.h / 2) - ay]]) { if (p === 0) { if (q < 0) return false; } else { const t = q / p; if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } } return true; }
+const sees = (ax, ay, bx, by) => { for (const b of rects) if (b.sight && b.kind !== "fence" && segHits(ax, ay, bx, by, b)) return false; return true; };
+
+/* ================= fx ================= */
+const parts = [], floats = [], flyers = [];
+let shake = 0, flash = 0, flashC = "255,255,255", T = 0;
+function puff(x, y, n, c, sp = 60, life = .5, r = 4){ for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rnd(.3, 1) * sp; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: 0, life: life * rnd(.7, 1.2), r: r * rnd(.7, 1.3), c }); } }
+function floatTxt(x, y, s, c = "#f6c453"){ floats.push({ x, y, s, c, t: 0 }); }
+let toastT = 0;
+function toast(s, ms = 2200){ const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms); }
+
+/* ================= camera ================= */
+const cam = { x: SPAWN.x, y: SPAWN.y, s: 1 };
+const scaleNow = () => window.__coverScale || clamp(Math.min(view.W / 440, view.H / 700), .72, 1.45);
+const toScreen = (x, y) => [view.W / 2 + (x - cam.x) * cam.s, view.H / 2 + (y - cam.y) * cam.s];
+
+/* ================= economy ================= */
+const bedRate = b => b && b.grown ? TIERS[b.t].rate * (1 + .25 * S.up.well) : 0;
+const totalRate = () => S.beds.reduce((a, b) => a + bedRate(b), 0);
+function addCoins(n, x, y){ S.coins += n; S.earned += n; if (x != null) { const [sx, sy] = toScreen(x, y); for (let i = 0; i < Math.min(8, 2 + Math.floor(Math.log10(n + 1) * 2)); i++) flyers.push({ x: sx + rnd(-10, 10), y: sy + rnd(-10, 10), t: -i * .05 }); } }
+function collectBed(i, silent){ const b = S.beds[i]; if (!b || b.bank < 1) return 0; const n = Math.floor(b.bank); b.bank -= n; addCoins(n, PLOTS[i].x, PLOTS[i].y - 30); if (!silent) { floatTxt(PLOTS[i].x, PLOTS[i].y - 50, "+" + fmt(n)); K.sfx("coin", 1 + Math.min(.6, n / 2000)); } S.collected++; return n; }
+function spend(n){ if (S.coins < n) return false; S.coins -= n; return true; }
+
+/* ================= the goal (always one clear next step) ================= */
+const has = t => S.carry.includes(t);
+const anyBed = t => S.beds.some(b => b && b.t === t);
+const nearestPed = t => { let best = null, bd = 1e9; for (const p of pedestals) if (p.t === t && p.has) { const d = Math.hypot(p.x - P.x, p.y - P.y); if (d < bd) { bd = d; best = p; } } return best || pedestals.find(p => p.t === t); };
+const freeBed = () => { for (let i = 0; i < OWNED_BEDS(); i++) if (!S.beds[i]) return PLOTS[i]; return PLOTS[0]; };
+const MILESTONES = 7;
+function goal(){
+  const seedCarry = S.carry.find(t => !TIERS[t].egg), eggCarry = S.carry.find(t => TIERS[t].egg);
+  if (S.won) return { k: "Heist complete", t: "Keep growing gold, or start a new heist from the menu.", m: 7 };
+  if (has("G")) return { k: "Final step", t: "Carry the Great Sesame home and plant it!", at: freeBed(), m: 6 };
+  if (seedCarry) return { k: "Bring it home", t: `Plant the ${TIERS[seedCarry].n.toLowerCase()} in a garden bed`, at: freeBed() };
+  if (eggCarry) return { k: "Bring it home", t: "Put the egg in the nest to hatch it", at: NEST };
+  if (!S.beds.some(Boolean)) return { k: "Step 1", t: "Sneak into the camp and steal a bronze sesame seed", at: nearestPed("b"), m: 0 };
+  if (!S.collected) return { k: "Step 2", t: S.beds.some(b => b && b.grown) ? "Walk over your tree to collect its gold" : "Your seed is growing. Steal another while you wait!", at: S.beds.some(b => b && b.grown) ? PLOTS[S.beds.findIndex(b => b && b.grown)] : nearestPed("b"), m: 1 };
+  if (!S.up.spd && S.coins >= UPG.spd.cost[0]) return { k: "Shop", t: "Buy Sandals of the Wind at the bazaar", at: BAZAAR, m: 1 };
+  if (S.zones < 2) return { k: "Step 3", t: `Save ${fmt(ZONES[2].gate)} gold to bribe the gate to the Camel Pens`, at: S.coins >= ZONES[2].gate ? GATES[1] : null, prog: S.coins / ZONES[2].gate, m: 2 };
+  if (!anyBed("s") && !anyBed("g")) return { k: "Step 4", t: "Steal a silver sesame from the Camel Pens", at: nearestPed("s"), m: 3 };
+  if (!S.pets.length && !S.nest.length) return { k: "Step 5", t: "Steal the Roc egg. A pet will hatch from it!", at: nearestPed("es"), m: 3 };
+  if (S.zones < 3) return { k: "Step 6", t: `Save ${fmt(ZONES[3].gate)} gold to open the Captain's Tents`, at: S.coins >= ZONES[3].gate ? GATES[2] : null, prog: S.coins / ZONES[3].gate, m: 4 };
+  if (!S.pets.includes("falcon")) return { k: "Step 7", t: S.nest.includes("eg") ? "The golden egg is hatching. Grow gold while you wait" : "Only a falcon can fool the Captain. Steal a golden Roc egg", at: S.nest.includes("eg") ? NEST : nearestPed("eg"), m: 5 };
+  if (S.zones < 4) return { k: "Step 8", t: `Save ${fmt(ZONES[4].gate)} gold to learn the words: Open Sesame`, at: S.coins >= ZONES[4].gate ? GATES[3] : null, prog: S.coins / ZONES[4].gate, m: 5 };
+  return { k: "The last heist", t: "Steal the Great Sesame. Wait for your falcon to distract the Captain, then run!", at: nearestPed("G"), m: 6 };
+}
+
+/* ================= actions (the one button) ================= */
+let act = null, rescue = null, rescueCd = 0;
+function setAct(a){ const b = $("act"); if (!a) { if (!b.hidden) b.hidden = true; act = null; return; } act = a; if (b._l !== a.label) { b._l = a.label; b.innerHTML = a.label; } b.className = a.off ? "off" : a.ad ? "ad" : ""; b.hidden = false; }
+$("act").addEventListener("click", async e => { e.stopPropagation(); if (!act || act.off) return; const a = act; setAct(null); await a.fn(); });
+function openGate(z){
+  const gt = GATES[z - 1]; if (!spend(ZONES[z].gate)) return;
+  gt.open = true; S.zones = Math.max(S.zones, z); save();
+  K.sfx("win"); K.buzz(40); shake = 8; flash = .35; flashC = "255,220,140"; puff(gt.x, gt.y, 30, "246,196,83", 160, .9, 5);
+  K.count("level", { z });
+  K.breakpoint("zone");
+  toast(z === 4 ? "“Open Sesame!” The cave door rumbles open." : `${ZONES[z].name} are open. Better seeds, sharper guards.`, 3200);
+  goalFlash();
+}
+function hatchNow(){ K.breakpoint("hatch").then(() => { if (S.nest[0]) { nestT = 1e9; } }); }
+
+/* ================= pets, eggs ================= */
+let nestT = 0;
+function hatch(){
+  const t = S.nest.shift(); nestT = 0;
+  const pool = EGG_POOL[t].filter(p => !S.pets.includes(p));
+  let msg;
+  if (pool.length) { const p = pool[Math.floor(Math.random() * pool.length)]; S.pets.push(p); msg = PETS[p]; }
+  else { const n = t === "eg" ? 2500 : 400; addCoins(n, NEST.x, NEST.y); msg = { e: "💰", n: fmt(n) + " gold", d: "You already have every pet from this egg, so it was full of gold." }; }
+  save(); K.sfx("perfect"); K.buzz(30); puff(NEST.x, NEST.y - 10, 26, "255,230,160", 120, .8, 5);
+  showModal(`<div class="big">${msg.e}</div><h1>${msg.n === "Falcon" ? "A falcon!" : msg.n}</h1><p>${msg.d}</p><button class="btn" data-ok>${S.pets.length ? "Nice!" : "OK"}</button>`, () => K.breakpoint("pet"));
+}
+function showModal(html, onClose){ const m = $("modal"); m.innerHTML = html; m.hidden = false; paused = true; m.querySelector("[data-ok]").onclick = () => { m.hidden = true; paused = false; onClose?.(); }; m.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { m.hidden = true; paused = false; b._fn?.(); }); }
+
+/* ================= shop ================= */
+let shopOpen = false, shopDirty = 0, shopHtml = "";
+function renderShop(){
+  const L = [];
+  for (const [k, u] of Object.entries(UPG)) { const l = S.up[k], max = u.cost.length; L.push(`<div class="it"><span class="e">${u.e}</span><div><b>${u.n}${l ? ` · ${l}/${max}` : ""}</b><span>${l >= max ? "Fully upgraded" : u.d(l)}</span></div>${l >= max ? `<button disabled>Max</button>` : `<button data-u="${k}" ${S.coins < u.cost[l] ? "disabled" : ""}><i class="cz"></i> ${fmt(u.cost[l])}</button>`}</div>`); }
+  for (const e of EGG_SHOP) { const locked = e.t === "eg" && S.zones < 3; L.push(`<div class="it"><span class="e">🥚</span><div><b>${TIERS[e.t].n}</b><span>${locked ? "Open the Captain's Tents first" : "Hatches a pet: " + EGG_POOL[e.t].map(p => PETS[p].e).join(" ")}</span></div><button data-egg="${e.t}" ${locked || S.coins < e.cost || S.nest.length >= 3 ? "disabled" : ""}><i class="cz"></i> ${fmt(e.cost)}</button></div>`); }
+  const h = L.join(""); if (h !== shopHtml) { shopHtml = h; $("shopList").innerHTML = h; }
+}
+$("shopList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.u) { const k = b.dataset.u, u = UPG[k]; if (!spend(u.cost[S.up[k]])) return; S.up[k]++; K.sfx("perfect"); toast(`${u.n} ${S.up[k]}/${u.cost.length}`); puff(P.x, P.y - 20, 16, "246,196,83", 90, .6, 4); }
+  if (b.dataset.egg) { const e2 = EGG_SHOP.find(x => x.t === b.dataset.egg); if (!spend(e2.cost)) return; S.nest.push(e2.t); K.sfx("pop"); toast("The egg is in your nest."); }
+  save(); renderShop();
+});
+
+/* ================= caught ================= */
+function caught(gd){
+  K.sfx("bad"); K.buzz(160); setTimeout(() => K.sfx("lose"), 200); shake = 12; flash = .5; flashC = "255,60,40";
+  const lost = S.carry.slice(); S.carry = [];
+  for (const t of lost) { const p = pedestals.find(q => q.t === t && !q.has); if (p) { p.has = true; p.cd = 0; } }
+  puff(P.x, P.y - 10, 20, "255,120,80", 140, .6, 5);
+  P.x = SPAWN.x; P.y = SPAWN.y; P.vx = P.vy = 0; P.grab = null; P.inv = 1.5; cam.x = P.x; cam.y = P.y;
+  for (const q of GUARDS) { q.st = "patrol"; q.sus = 0; }
+  const worth = lost.filter(t => TIERS[t].v >= 2 || TIERS[t].egg);
+  if (worth.length && T > rescueCd) { rescue = { items: lost, until: T + 6 }; rescueCd = T + 90; toast(`Caught! The thieves took back the ${TIERS[lost[0]].n.toLowerCase()}.`, 3000); }
+  else toast(lost.length ? `Caught! The thieves took back the ${TIERS[lost[0]].n.toLowerCase()}.` : "Caught! Thrown out of the camp.", 2600);
+  save();
+}
+
+/* ================= update ================= */
+let running = false, paused = false, saveT = 0;
+function step(dt){
+  T += dt; S.time += dt;
+  // --- player
+  const i = input(), sp = speedNow(); if (i.x || i.y) moved = true;
+  const tx = i.x * sp, ty = i.y * sp;
+  const acc = (t, v) => (t !== 0 && (Math.abs(t) > Math.abs(v) || Math.sign(t) !== Math.sign(v))) ? 1500 : 1700;
+  P.vx += Math.sign(tx - P.vx) * Math.min(Math.abs(tx - P.vx), acc(tx, P.vx) * dt);
+  P.vy += Math.sign(ty - P.vy) * Math.min(Math.abs(ty - P.vy), acc(ty, P.vy) * dt);
+  P.x += P.vx * dt; P.y += P.vy * dt; collide(P, 11);
+  const v = Math.hypot(P.vx, P.vy);
+  if (Math.abs(P.vx) > 8) P.face = Math.sign(P.vx);
+  P.walk += v * dt * .055; P.dust += v * dt;
+  if (P.dust > 34 && v > 80) { P.dust = 0; const z = zoneAt(P.y); parts.push({ x: P.x - P.vx * .04, y: P.y + 2, vx: -P.vx * .15 + rnd(-10, 10), vy: rnd(-20, -10), t: 0, life: .45, r: rnd(4, 7), c: z === 4 ? "120,100,90" : z === 0 ? "200,180,150" : "214,190,150" }); }
+  P.inv = Math.max(0, P.inv - dt);
+  P.trail.unshift([P.x, P.y]); if (P.trail.length > 90) P.trail.pop();
+  const pz = zoneAt(P.y);
+  P.hidden = bushes.some(b => Math.hypot(b.x - P.x, b.y - P.y) < b.r - 4) && v < 120;
+  // --- stealing: stand by a pedestal
+  const cap = S.pets.includes("camel") ? 2 : 1;
+  let near = null;
+  for (const p of pedestals) if (p.has && Math.hypot(p.x - P.x, p.y - P.y) < 30) { near = p; break; }
+  if (near && S.carry.length < cap && !(near.t === "G" && !S.pets.includes("falcon"))) {
+    if (P.grab !== near) { P.grab = near; P.grabT = 0; K.sfx("tap"); }
+    P.grabT += dt;
+    if (P.grabT >= TIERS[near.t].grab) { near.has = false; near.cd = TIERS[near.t].resp; S.carry.push(near.t); P.grab = null; K.sfx("good", 1 + TIERS[near.t].v * .08); K.buzz(20); puff(near.x, near.y - 16, 14, TIERS[near.t].glow, 90, .6, 4); floatTxt(near.x, near.y - 40, "Stolen!", "#fff"); goalFlash(); }
+  } else { P.grab = null; if (near && S.carry.length >= cap && T % 3 < dt) toast(cap === 1 ? "Your hands are full. Take it home first." : "You can't carry more."); }
+  for (const p of pedestals) if (!p.has) { p.cd -= dt; if (p.cd <= 0) { p.has = true; } }
+  // --- home: plant, nest, collect
+  if (pz === 0) {
+    for (let k = 0; k < PLOTS.length; k++) {
+      const pl = PLOTS[k]; if (Math.abs(pl.x - P.x) > 42 || Math.abs(pl.y - P.y) > 42) continue;
+      if (k >= OWNED_BEDS()) continue;
+      collectBed(k);
+      const seed = S.carry.filter(t => !TIERS[t].egg).sort((a, b) => TIERS[b].v - TIERS[a].v)[0];
+      if (seed) {
+        const b = S.beds[k], free = S.beds.slice(0, OWNED_BEDS()).some(x => !x);
+        if (!b || (!free && TIERS[seed].v > TIERS[b.t].v)) {
+          S.carry.splice(S.carry.indexOf(seed), 1); if (b) toast(`Swapped your ${TIERS[b.t].n.toLowerCase()} for ${TIERS[seed].n.toLowerCase()}`);
+          S.beds[k] = { t: seed, g: 0, grown: false, bank: 0 }; K.sfx("pop"); K.buzz(15); puff(pl.x, pl.y, 16, "140,100,60", 70, .6, 5); goalFlash(); save(); if (seed === "G") winStart(k);
+        } else if (!free && T - fullT > 4) { fullT = T; toast("Every bed has a tree as good as this. Buy a new bed at the bazaar, or steal a better seed.", 3000); }
+      }
+    }
+    if (Math.hypot(NEST.x - P.x, NEST.y - P.y) < 50) { const eggs = S.carry.filter(t => TIERS[t].egg); if (eggs.length) { for (const e of eggs) { S.nest.push(e); S.carry.splice(S.carry.indexOf(e), 1); } K.sfx("pop"); toast("The egg is warm in the nest. Watch it hatch!"); goalFlash(); save(); } }
+  }
+  // --- beds grow and earn
+  const well = S.up.well;
+  for (let k = 0; k < S.beds.length; k++) { const b = S.beds[k]; if (!b) continue; const tr = TIERS[b.t];
+    if (!b.grown) { b.g += dt / (tr.grow * (1 - .15 * well)); if (b.g >= 1) { b.g = 1; b.grown = true; if (pz === 0) K.sfx("pop", 1.4); puff(PLOTS[k].x, PLOTS[k].y - 30, 10, tr.glow, 60, .7, 4); } }
+    else b.bank = Math.min(bedRate(b) * 120, b.bank + bedRate(b) * dt); }
+  if (S.pets.includes("monkey")) { monkeyT += dt; if (monkeyT > 5) { monkeyT = 0; let n = 0; for (let k = 0; k < S.beds.length; k++) n += collectBed(k, true); if (n) { floatTxt(P.x, P.y - 70, "🐒 +" + fmt(n)); K.sfx("coin", 1.2); } } }
+  // --- nest
+  if (S.nest.length) { nestT += dt; if (nestT >= TIERS[S.nest[0]].hatch) hatch(); } else nestT = 0;
+  // --- guards
+  const sneak = Math.pow(.85, S.up.cloak) * (S.pets.includes("parrot") ? .7 : 1);
+  let danger = 0;
+  falconT += dt;
+  for (const q of GUARDS) {
+    const zoneOpen = S.zones >= q.zone || q.zone === 1;
+    if (q.captain) { q.look = q.st === "chase" ? q.look : Math.sin(T * .55) * 1.1; q.distract = S.pets.includes("falcon") && pz === 4 && (falconT % 9) > 5.5; }
+    if (q.st === "patrol") {
+      if (!q.captain) {
+        if (q.wait > 0) { q.wait -= dt; q.look = Math.sin((1.2 - q.wait) * 4) * .8; }
+        else { const [wx, wy] = q.path[q.wi], dx = wx - q.x, dy = wy - q.y, d = Math.hypot(dx, dy);
+          if (d < 3) { q.wait = 1.2; if (q.pong) { if (q.wi + q.dir >= q.path.length || q.wi + q.dir < 0) q.dir *= -1; q.wi += q.dir; } else q.wi = (q.wi + 1) % q.path.length; }
+          else { q.x += dx / d * q.spd * dt; q.y += dy / d * q.spd * dt; q.ang = Math.atan2(dy, dx); q.look *= .9; } }
+      } else q.ang = Math.PI / 2;
+    }
+    // eyes
+    const eye = q.ang + q.look, dx = P.x - q.x, dy = P.y - q.y, d = Math.hypot(dx, dy);
+    let seen = false;
+    if (running && zoneOpen && pz === q.zone && !P.hidden && !P.inv && !q.distract && d < q.range) {
+      let da = Math.atan2(dy, dx) - eye; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if ((Math.abs(da) < q.fov / 2 || d < 34) && sees(q.x, q.y, P.x, P.y)) seen = true;
+    }
+    if (q.st === "chase") {
+      if (seen) q.lost = 0; else q.lost += dt;
+      if (pz !== q.zone || q.lost > (P.hidden ? .6 : 2.2)) { q.st = "return"; q.sus = .5; floatTxt(q.x, q.y - 60, "?", "#fff"); }
+      else { const sp2 = q.chase; q.x += dx / d * sp2 * dt; q.y += dy / d * sp2 * dt; q.ang = Math.atan2(dy, dx); q.look = 0; collide(q, 12);
+        if (d < 22 && !P.inv) { caught(q); break; } }
+      danger = 1;
+    } else if (q.st === "return") {
+      const [wx, wy] = q.path[q.wi], ex = wx - q.x, ey = wy - q.y, e = Math.hypot(ex, ey);
+      if (e < 4) q.st = "patrol"; else { const rs = Math.max(60, q.spd) * 1.6; q.x += ex / e * rs * dt; q.y += ey / e * rs * dt; q.ang = Math.atan2(ey, ex); collide(q, 12); }
+      if (seen) q.sus += dt * 2;
+      q.sus = Math.max(0, q.sus - dt * .3);
+      if (q.sus >= 1) startChase(q);
+    } else {
+      if (seen) { const close = 1.7 - d / q.range, carry = S.carry.length ? 1.35 : .8, grabbing = P.grab ? 1.3 : 1; q.sus += dt * 1.25 * q.alert * close * carry * grabbing * sneak; if (q.captain) q.look = Math.atan2(dy, dx) - q.ang; }
+      else q.sus = Math.max(0, q.sus - dt * .45);
+      if (q.sus >= 1) startChase(q);
+      danger = Math.max(danger, q.sus);
+    }
+  }
+  dangerLvl += (danger - dangerLvl) * Math.min(1, dt * 6);
+  // --- rescue offer
+  if (rescue && T > rescue.until) rescue = null;
+  // --- fx
+  for (let k = parts.length - 1; k >= 0; k--) { const p = parts[k]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96; if (p.t > p.life) parts.splice(k, 1); }
+  for (let k = floats.length - 1; k >= 0; k--) { floats[k].t += dt; if (floats[k].t > 1.2) floats.splice(k, 1); }
+  for (let k = flyers.length - 1; k >= 0; k--) { flyers[k].t += dt * 2.2; if (flyers[k].t >= 1) { flyers.splice(k, 1); coinPop = 1; } }
+  shake *= .88; flash = Math.max(0, flash - dt * 1.6); coinPop = Math.max(0, coinPop - dt * 4);
+  // --- the one button
+  let a = null;
+  if (rescue) a = { label: "▶ Get it back", ad: 1, fn: async () => { await K.breakpoint("rescue"); S.carry = rescue.items.slice(0, cap); for (const t of S.carry) { const p = pedestals.find(q => q.t === t && q.has); if (p) { p.has = false; p.cd = TIERS[t].resp; } } rescue = null; K.sfx("good"); toast("Got it back. Now plant it!"); save(); } };
+  else {
+    for (const gt of GATES) if (!gt.open && Math.abs(gt.x - P.x) < 110 && P.y > gt.y && P.y - gt.y < 95) {
+      const z = gt.zone, cost = ZONES[z].gate;
+      if (z === 4 && !S.pets.includes("falcon")) a = { label: "🔒 You need a falcon to fool the Captain", off: 1 };
+      else a = S.coins >= cost ? { label: z === 4 ? `“Open Sesame!” · <i class="cz"></i> ${fmt(cost)}` : `Bribe the gate · <i class="cz"></i> ${fmt(cost)}`, fn: () => openGate(z) } : { label: `🔒 ${ZONES[z].name} · <i class="cz"></i> ${fmt(cost)}`, off: 1 };
+    }
+    if (!a && S.nest.length && Math.hypot(NEST.x - P.x, NEST.y - P.y) < 70 && TIERS[S.nest[0]].hatch - nestT > 4) a = { label: `▶ Hatch now (${Math.ceil(TIERS[S.nest[0]].hatch - nestT)}s)`, ad: 1, fn: hatchNow };
+  }
+  setAct(a);
+  // --- shop
+  const onRug = Math.abs(P.x - BAZAAR.x) < BAZAAR.w / 2 && Math.abs(P.y - BAZAAR.y) < BAZAAR.h / 2;
+  if (onRug !== shopOpen) { shopOpen = onRug; $("shop").hidden = !onRug; if (onRug) { renderShop(); K.sfx("tap"); } }
+  if (shopOpen && (shopDirty += dt) > .4) { shopDirty = 0; renderShop(); }
+  // --- save
+  if ((saveT += dt) > 5) { saveT = 0; save(); K.best(Math.floor(S.earned)); }
+}
+let fullT = -9, monkeyT = 0, falconT = 0, dangerLvl = 0, coinPop = 0;
+function startChase(q){ if (q.st === "chase") return; q.st = "chase"; q.sus = 1; q.lost = 0; K.sfx("bad", 1.3); K.buzz(60); floatTxt(q.x, q.y - 64, "!", "#ff5a3c"); if (!seenAlert) { seenAlert = 1; toast("Spotted! Run back past the gate, or stand still in a bush.", 3000); } }
+let seenAlert = 0;
+
+/* ================= drawing ================= */
+function drawPerson(x, y, o){
+  const { face = 1, walk = 0, m = 0, lean = 0, tunic = "#efe6d2", sash = "#d9692a", turban = "#f6f1e6", skin = "#c98f62", beard = "#1e1612", sword = false, scale = 1, alpha = 1 } = o;
+  const ph = walk * Math.PI, bob = Math.abs(Math.sin(ph)) * 3 * m;
+  g.save(); g.translate(x, y); g.scale(scale, scale); g.globalAlpha = alpha;
+  g.fillStyle = "rgba(40,25,10,.28)"; g.beginPath(); g.ellipse(0, 0, 13, 5, 0, 0, 7); g.fill();
+  const l1 = Math.sin(ph) * 5 * m;
+  g.fillStyle = "#5b3e26"; g.fillRect(-6 + l1 * .3, -9, 4, 9); g.fillRect(2 - l1 * .3, -9, 4, 9);
+  g.translate(0, -bob); g.rotate(lean); g.scale(face, 1);
+  if (sword) { g.save(); g.translate(10, -14); g.rotate(-.5 + Math.sin(ph) * .2 * m); g.fillStyle = "#d8dde6"; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(8, -12, 4, -26); g.quadraticCurveTo(2, -12, -2, 0); g.fill(); g.fillStyle = "#b8862e"; g.fillRect(-4, -1, 8, 3); g.restore(); }
+  g.fillStyle = tunic; g.beginPath(); g.moveTo(-11, -8); g.lineTo(11, -8); g.lineTo(9, -26); g.quadraticCurveTo(0, -31, -9, -26); g.closePath(); g.fill();
+  g.strokeStyle = "rgba(60,40,20,.35)"; g.lineWidth = 1; g.stroke();
+  g.fillStyle = sash; g.fillRect(-10, -17, 20, 4); g.fillRect(3, -14, 3, 6);
+  g.fillStyle = skin; g.beginPath(); g.arc(-11, -20 + Math.sin(ph + 1) * 2 * m, 3, 0, 7); g.arc(11, -20 - Math.sin(ph + 1) * 2 * m, 3, 0, 7); g.fill();
+  g.beginPath(); g.arc(0, -35, 8, 0, 7); g.fill();
+  g.fillStyle = beard; g.beginPath(); g.moveTo(-6, -34); g.quadraticCurveTo(-5, -24, 2, -25); g.quadraticCurveTo(8, -27, 8, -33); g.quadraticCurveTo(2, -30, -6, -34); g.fill();
+  g.fillStyle = "#1e1612"; g.fillRect(3, -38, 2, 2.5);
+  g.fillStyle = turban; g.beginPath(); g.ellipse(0, -42, 10, 6.5, 0, 0, 7); g.fill(); g.beginPath(); g.arc(-2, -45, 6, 0, 7); g.fill();
+  g.strokeStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.arc(0, -42, 8, Math.PI * .9, Math.PI * 1.9); g.stroke();
+  g.restore();
+}
+function coin(x, y, r = 7){ g.fillStyle = "#b8862e"; g.beginPath(); g.arc(x, y + 1, r, 0, 7); g.fill(); g.fillStyle = "#f6c453"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = "#d9a12c"; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r * .62, 0, 7); g.stroke(); }
+function coinTag(txt, x, y, col){ g.font = "800 13px system-ui"; const w = g.measureText(txt).width + 32; g.fillStyle = "rgba(20,14,8,.78)"; g.beginPath(); g.roundRect(x - w / 2, y - 11, w, 22, 11); g.fill(); coin(x - w / 2 + 13, y, 6.5); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x - w / 2 + 23, y + 5); g.textAlign = "center"; }
+function drawItem(t, x, y, s = 1){
+  const tr = TIERS[t]; g.save(); g.translate(x, y); g.scale(s, s);
+  const gl = g.createRadialGradient(0, 0, 2, 0, 0, 22); gl.addColorStop(0, `rgba(${tr.glow},.65)`); gl.addColorStop(1, `rgba(${tr.glow},0)`); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, 22, 0, 7); g.fill();
+  if (tr.egg) { g.fillStyle = tr.col; g.beginPath(); g.ellipse(0, 0, 9, 12, 0, 0, 7); g.fill(); g.fillStyle = "rgba(120,90,50,.45)"; for (const [a, b] of [[-3, -4], [4, 1], [-2, 5], [3, -7]]) { g.beginPath(); g.arc(a, b, 1.6, 0, 7); g.fill(); } g.strokeStyle = "rgba(0,0,0,.3)"; g.stroke(); }
+  else { g.fillStyle = tr.col; g.beginPath(); g.moveTo(0, -12); g.quadraticCurveTo(10, -2, 0, 10); g.quadraticCurveTo(-10, -2, 0, -12); g.fill(); g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 1.2; g.stroke(); g.fillStyle = "rgba(255,255,255,.6)"; g.beginPath(); g.ellipse(-2.5, -3, 2, 4, -.4, 0, 7); g.fill(); }
+  g.restore();
+}
+function drawTent(b){
+  const [c1, c2] = TENTC[b.c || 0], x = b.x - b.w / 2, y = b.y - b.h / 2;
+  g.fillStyle = "rgba(40,25,10,.25)"; g.beginPath(); g.ellipse(b.x + 6, b.y + b.h / 2 - 2, b.w / 2 + 8, 12, 0, 0, 7); g.fill();
+  g.fillStyle = c2; g.fillRect(x, y + b.h * .35, b.w, b.h * .65);
+  g.fillStyle = c1; for (let k = 0; k < 6; k++) if (k % 2 === 0) g.fillRect(x + k * b.w / 6, y + b.h * .35, b.w / 6, b.h * .65);
+  g.fillStyle = "#2a1a10"; g.beginPath(); g.moveTo(b.x - 12, y + b.h); g.lineTo(b.x, y + b.h * .45); g.lineTo(b.x + 12, y + b.h); g.fill();
+  g.fillStyle = c1; g.beginPath(); g.moveTo(x - 6, y + b.h * .38); g.lineTo(x + b.w * .18, y - 16); g.lineTo(x + b.w * .82, y - 16); g.lineTo(x + b.w + 6, y + b.h * .38); g.closePath(); g.fill();
+  g.fillStyle = "rgba(0,0,0,.12)"; g.beginPath(); g.moveTo(b.x, y - 16); g.lineTo(x + b.w * .82, y - 16); g.lineTo(x + b.w + 6, y + b.h * .38); g.lineTo(b.x, y + b.h * .38); g.fill();
+  g.fillStyle = c2; g.fillRect(x + b.w * .18, y - 19, b.w * .64, 4);
+  g.strokeStyle = "#5a3a20"; g.lineWidth = 2; g.beginPath(); g.moveTo(b.x, y - 19); g.lineTo(b.x, y - 32); g.stroke(); g.fillStyle = c1; g.beginPath(); g.moveTo(b.x, y - 32); g.lineTo(b.x + 12, y - 28); g.lineTo(b.x, y - 24); g.fill();
+}
+function drawRect(b){
+  const x = b.x - b.w / 2, y = b.y - b.h / 2;
+  if (b.kind === "tent") return drawTent(b);
+  if (b.kind === "fence") { g.fillStyle = "#6b4628"; g.fillRect(x, y - 4, b.w, 10); g.fillStyle = "#8a5d36"; for (let k = x; k < x + b.w; k += 14) { g.fillRect(k, y - 26, 9, 34); g.beginPath(); g.moveTo(k, y - 26); g.lineTo(k + 4.5, y - 33); g.lineTo(k + 9, y - 26); g.fill(); } return; }
+  if (b.kind === "rock") { g.fillStyle = "#5e4636"; g.fillRect(x, y - 30, b.w, b.h + 30); g.fillStyle = "#7a5b45"; for (let k = 0; k < b.w; k += 46) { g.beginPath(); g.ellipse(x + k + 23, y - 24, 26, 14, 0, 0, 7); g.fill(); } return; }
+  if (b.kind === "pillar") { g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(b.x, b.y + b.h / 2, b.w * .6, 9, 0, 0, 7); g.fill(); g.fillStyle = "#6e5646"; g.fillRect(x, y - 40, b.w, b.h + 40); g.fillStyle = "#8a6d58"; g.fillRect(x, y - 40, b.w, 14); return; }
+  if (b.kind === "pen") { g.strokeStyle = "#7a4f2c"; g.lineWidth = 5; g.strokeRect(x, y, b.w, b.h); g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + b.h / 2); g.lineTo(x + b.w, y + b.h / 2); g.stroke(); g.fillStyle = "rgba(160,120,60,.25)"; g.fillRect(x + 3, y + 3, b.w - 6, b.h - 6); return; }
+  if (b.kind === "house") {
+    g.fillStyle = "rgba(40,25,10,.25)"; g.fillRect(x + 10, y + b.h - 6, b.w, 14);
+    g.fillStyle = "#e7d3ac"; g.fillRect(x, y + 20, b.w, b.h - 20); g.fillStyle = "#cdb48a"; g.fillRect(x, y, b.w, 26);
+    g.fillStyle = "#e7d3ac"; g.beginPath(); g.arc(b.x, y + 4, 34, Math.PI, 0); g.fill();
+    g.fillStyle = "#3a2618"; g.beginPath(); g.moveTo(b.x - 20, y + b.h); g.lineTo(b.x - 20, y + b.h - 50); g.quadraticCurveTo(b.x, y + b.h - 78, b.x + 20, y + b.h - 50); g.lineTo(b.x + 20, y + b.h); g.fill();
+    g.fillStyle = "#4a7fa0"; for (const k of [-80, 60]) { g.beginPath(); g.moveTo(b.x + k, y + 90); g.lineTo(b.x + k, y + 64); g.quadraticCurveTo(b.x + k + 10, y + 50, b.x + k + 20, y + 64); g.lineTo(b.x + k + 20, y + 90); g.fill(); }
+    return;
+  }
+}
+function drawDecor(d){
+  const t = T;
+  if (d.k === "palm") { g.fillStyle = "rgba(40,25,10,.22)"; g.beginPath(); g.ellipse(d.x + 20, d.y, 40, 12, 0, 0, 7); g.fill(); g.strokeStyle = "#7a5230"; g.lineWidth = 7; g.beginPath(); g.moveTo(d.x, d.y); g.quadraticCurveTo(d.x - 8, d.y - 40, d.x + 4, d.y - 80); g.stroke(); g.fillStyle = "#3f7d3a"; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + Math.sin(t + k) * .05; g.beginPath(); g.ellipse(d.x + 4 + Math.cos(a) * 22, d.y - 80 + Math.sin(a) * 10, 26, 7, a, 0, 7); g.fill(); } return; }
+  if (d.k === "fire") { g.fillStyle = "#4a3426"; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28; g.beginPath(); g.arc(d.x + Math.cos(a) * 16, d.y + Math.sin(a) * 7, 5, 0, 7); g.fill(); } const f = 1 + Math.sin(t * 13) * .12 + Math.sin(t * 7) * .08; g.fillStyle = "rgba(255,140,40,.25)"; g.beginPath(); g.arc(d.x, d.y - 8, 40 * f, 0, 7); g.fill(); g.fillStyle = "#ff8a2a"; g.beginPath(); g.moveTo(d.x - 11, d.y); g.quadraticCurveTo(d.x - 6, d.y - 30 * f, d.x, d.y - 34 * f); g.quadraticCurveTo(d.x + 6, d.y - 30 * f, d.x + 11, d.y); g.fill(); g.fillStyle = "#ffd76a"; g.beginPath(); g.moveTo(d.x - 5, d.y); g.quadraticCurveTo(d.x, d.y - 20 * f, d.x + 5, d.y); g.fill(); return; }
+  if (d.k === "barrel") { g.fillStyle = "#7a4f2c"; g.fillRect(d.x - 11, d.y - 26, 22, 26); g.fillStyle = "#5a3a20"; g.fillRect(d.x - 11, d.y - 20, 22, 3); g.fillRect(d.x - 11, d.y - 8, 22, 3); g.fillStyle = "#8f6038"; g.beginPath(); g.ellipse(d.x, d.y - 26, 11, 4, 0, 0, 7); g.fill(); return; }
+  if (d.k === "crate" || d.k === "chest") { g.fillStyle = d.k === "chest" ? "#8a4a22" : "#9a6a3a"; g.fillRect(d.x - 16, d.y - 24, 32, 24); g.strokeStyle = d.k === "chest" ? "#f6c453" : "#6a4422"; g.lineWidth = 2; g.strokeRect(d.x - 16, d.y - 24, 32, 24); return; }
+  if (d.k === "camel") { g.font = "34px serif"; g.textAlign = "center"; g.fillText("🐪", d.x + Math.sin(t * .5) * 20, d.y + 12); return; }
+  if (d.k === "torch") { g.fillStyle = "#4a3426"; g.fillRect(d.x - 3, d.y - 30, 6, 30); const f = 1 + Math.sin(t * 11 + d.x) * .15; g.save(); g.globalCompositeOperation = "lighter"; const lg = g.createRadialGradient(d.x, d.y - 36, 4, d.x, d.y - 36, 110 * f); lg.addColorStop(0, "rgba(255,150,60,.35)"); lg.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = lg; g.beginPath(); g.arc(d.x, d.y - 36, 110 * f, 0, 7); g.fill(); g.restore(); g.fillStyle = "#ffb347"; g.beginPath(); g.ellipse(d.x, d.y - 38, 6, 11 * f, 0, 0, 7); g.fill(); return; }
+  if (d.k === "gold") { for (let k = 0; k < 9; k++) { g.fillStyle = k % 2 ? "#f6c453" : "#d9a12c"; g.beginPath(); g.ellipse(d.x + (k % 3 - 1) * 12, d.y - Math.floor(k / 3) * 6, 9, 5, 0, 0, 7); g.fill(); } return; }
+}
+function drawBush(b, inside){
+  g.fillStyle = "rgba(30,20,10,.25)"; g.beginPath(); g.ellipse(b.x, b.y + b.r * .4, b.r, b.r * .35, 0, 0, 7); g.fill();
+  const c = b.hay ? ["#b9913e", "#d9b35a", "#e8c874"] : ["#2f5d2c", "#3f7d3a", "#58a04c"];
+  if (inside) g.globalAlpha = .55;
+  for (let k = 0; k < 3; k++) { g.fillStyle = c[k]; for (const [ox, oy, rr] of [[-.4, .05, .6], [.4, .05, .6], [0, -.3, .65], [0, .15, .55]]) { g.beginPath(); g.arc(b.x + ox * b.r, b.y + oy * b.r - k * 4 - 8, rr * b.r * (1 - k * .18), 0, 7); g.fill(); } }
+  g.globalAlpha = 1;
+}
+function drawBed(k){
+  const p = PLOTS[k], owned = k < OWNED_BEDS(), b = S.beds[k];
+  g.fillStyle = owned ? "#6b4428" : "rgba(107,68,40,.25)"; g.fillRect(p.x - 38, p.y - 30, 76, 60);
+  if (owned) { g.fillStyle = "#5a3820"; for (let r = 0; r < 4; r++) g.fillRect(p.x - 34, p.y - 24 + r * 15, 68, 5); g.strokeStyle = "#8a5d36"; g.lineWidth = 3; g.strokeRect(p.x - 38, p.y - 30, 76, 60); }
+  else { g.strokeStyle = "rgba(255,255,255,.25)"; g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeRect(p.x - 38, p.y - 30, 76, 60); g.setLineDash([]); g.fillStyle = "rgba(255,255,255,.35)"; g.font = "700 12px system-ui"; g.textAlign = "center"; g.fillText("🔒", p.x, p.y - 2); g.font = "700 10px system-ui"; g.fillText("BAZAAR", p.x, p.y + 14); }
+  return b;
+}
+function drawPlant(k){
+  const p = PLOTS[k], b = S.beds[k]; if (!b) return; const tr = TIERS[b.t], gr = b.grown ? 1 : b.g, sw = Math.sin(T * 2 + k) * .06;
+  g.save(); g.translate(p.x, p.y + 6);
+  if (gr < .4) { g.fillStyle = "#58a04c"; g.rotate(sw); g.beginPath(); g.ellipse(-5, -8, 6, 3, -.6, 0, 7); g.ellipse(5, -8, 6, 3, .6, 0, 7); g.fill(); g.fillRect(-1, -8, 2, 8); }
+  else { const h = 20 + gr * 40; g.strokeStyle = "#6b4a2e"; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(sw * 30, -h / 2, 0, -h); g.stroke();
+    g.fillStyle = b.t === "G" ? "#3fd0a0" : "#3f7d3a"; g.beginPath(); g.arc(0, -h, 14 + gr * 12, 0, 7); g.arc(-12 * gr, -h + 8, 11 + gr * 6, 0, 7); g.arc(12 * gr, -h + 8, 11 + gr * 6, 0, 7); g.fill();
+    if (b.grown) { for (let q = 0; q < 5; q++) { const a = q / 5 * 6.28 + T * .3; drawItem(b.t, Math.cos(a) * 14, -h + Math.sin(a) * 9, .45); } } }
+  g.restore();
+  if (!b.grown) { g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 4; g.beginPath(); g.arc(p.x + 26, p.y - 20, 9, -Math.PI / 2, -Math.PI / 2 + b.g * 6.28); g.stroke(); }
+  if (b.bank >= 1) { const bb = Math.abs(Math.sin(T * 4 + k)) * 4; coinTag(fmt(b.bank), p.x, p.y - 87 - bb, b.bank >= bedRate(b) * 119 ? "#ff9a6a" : "#f6c453"); }
+}
+function drawCone(q){
+  const zoneOpen = S.zones >= q.zone || q.zone === 1;
+  const eye = q.ang + q.look, r = q.range, s = q.st === "chase" ? 1 : q.sus;
+  const col = q.distract ? "150,200,255" : s > .66 ? "255,70,40" : s > .25 ? "255,160,50" : "255,235,140";
+  g.save(); g.globalAlpha = zoneOpen ? 1 : .5;
+  const gr = g.createRadialGradient(q.x, q.y, 10, q.x, q.y, r); gr.addColorStop(0, `rgba(${col},${q.distract ? .12 : .34})`); gr.addColorStop(1, `rgba(${col},0)`);
+  g.fillStyle = gr; g.beginPath(); g.moveTo(q.x, q.y);
+  // ray-cast a few angles so tents cast shadows in the light
+  const n = 18; for (let k = 0; k <= n; k++) { const a = eye - q.fov / 2 + q.fov * k / n; let rr = r; for (let d = 20; d <= r; d += 16) { const px = q.x + Math.cos(a) * d, py = q.y + Math.sin(a) * d; if (rects.some(b => b.sight && b.kind !== "fence" && Math.abs(px - b.x) < b.w / 2 && Math.abs(py - b.y) < b.h / 2)) { rr = d; break; } } g.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); }
+  g.closePath(); g.fill(); g.restore();
+}
+function drawGuard(q){
+  const m = q.st === "patrol" && q.wait <= 0 && !q.captain ? .7 : q.st === "chase" ? 1 : q.st === "return" ? .8 : 0;
+  q.walkPh = (q.walkPh || 0) + m * .12;
+  drawPerson(q.x, q.y, { face: Math.cos(q.ang + q.look) < 0 ? -1 : 1, walk: q.walkPh, m, tunic: q.captain ? "#3a1f1a" : "#2b2b33", sash: q.captain ? "#f6c453" : "#8a1f1f", turban: q.captain ? "#8a1f1f" : "#b8302a", skin: "#a8724c", beard: "#120c0a", sword: true, scale: q.captain ? 1.35 : 1.1 });
+  const s = q.st === "chase" ? 1 : q.sus;
+  if (q.distract) { g.font = "20px serif"; g.textAlign = "center"; g.fillText("👀", q.x, q.y - 78); }
+  else if (s > .05) {
+    const y = q.y - (q.captain ? 80 : 66); g.fillStyle = "rgba(20,14,8,.8)"; g.beginPath(); g.arc(q.x, y, 12, 0, 7); g.fill();
+    g.strokeStyle = s >= 1 ? "#ff5a3c" : "#ffb347"; g.lineWidth = 3; g.beginPath(); g.arc(q.x, y, 12, -Math.PI / 2, -Math.PI / 2 + Math.min(1, s) * 6.28); g.stroke();
+    g.fillStyle = s >= 1 ? "#ff5a3c" : "#fff"; g.font = "900 15px system-ui"; g.textAlign = "center"; g.fillText(s >= 1 ? "!" : "?", q.x, y + 5);
+  }
+}
+function drawGate(gt){
+  const z = gt.zone;
+  if (gt.cave) {
+    g.fillStyle = gt.open ? "#120c0a" : "#5e4636"; g.fillRect(gt.x - 52, gt.y - 50, 104, 70);
+    if (!gt.open) { g.strokeStyle = "#3a2a20"; g.lineWidth = 3; g.beginPath(); g.moveTo(gt.x, gt.y - 50); g.lineTo(gt.x, gt.y + 20); g.stroke(); g.fillStyle = "#f6c453"; g.font = "800 12px system-ui"; g.textAlign = "center"; g.fillText("OPEN SESAME?", gt.x, gt.y - 58); coinTag(fmt(ZONES[4].gate), gt.x, gt.y + 34, S.coins >= ZONES[4].gate ? "#7dffa8" : "#f6c453"); }
+    return;
+  }
+  if (gt.open) { g.fillStyle = "#8a5d36"; g.fillRect(gt.x - 64, gt.y - 30, 12, 38); g.fillRect(gt.x + 52, gt.y - 30, 12, 38); return; }
+  g.fillStyle = "#5a3a20"; g.fillRect(gt.x - 50, gt.y - 6, 100, 12); g.fillStyle = "#7a4f2c"; for (let k = -48; k < 48; k += 12) g.fillRect(gt.x + k, gt.y - 28, 9, 36);
+  g.fillStyle = "#f6c453"; g.beginPath(); g.arc(gt.x, gt.y - 10, 7, 0, 7); g.fill(); g.fillStyle = "#3a2618"; g.fillRect(gt.x - 2, gt.y - 10, 4, 6);
+  coinTag(fmt(ZONES[z].gate), gt.x, gt.y + 26, S.coins >= ZONES[z].gate ? "#7dffa8" : "#f6c453");
+}
+const GROUND = ["#d9c08e", "#d8b47a", "#cfa66b", "#c59a62", "#3a2c24"];
+function draw(){
+  const W = view.W, H = view.H; cam.s = scaleNow();
+  const s = cam.s;
+  cam.x += (clamp(P.x, W / s / 2, WW - W / s / 2) - cam.x) * .14; const shH = shopOpen ? $("shop").firstElementChild.offsetHeight : 0; cam.y += (P.y - 40 / s + shH / 2 / s - cam.y) * .14;
+  if (W / s > WW) cam.x = WW / 2;
+  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); g.fillStyle = "#2a1d12"; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2 + (Math.random() - .5) * shake, H / 2 + (Math.random() - .5) * shake); g.scale(s, s); g.translate(-cam.x, -cam.y);
+  const vx0 = cam.x - W / s / 2 - 60, vx1 = cam.x + W / s / 2 + 60, vy0 = cam.y - H / s / 2 - 100, vy1 = cam.y + H / s / 2 + 140;
+  // ground by zone
+  for (let z = 0; z < 5; z++) { const top = ZONES[z].top, bot = z ? ZONES[z - 1].top : WH; if (bot < vy0 || top > vy1) continue; g.fillStyle = GROUND[z]; g.fillRect(-3000, top, WW + 6000, bot - top); }
+  g.fillStyle = "rgba(20,12,6,.38)"; g.fillRect(-3000, 0, 3000, WH); g.fillRect(WW, 0, 3000, WH);
+  g.fillStyle = "#cdb48a"; g.fillRect(0, 2660, WW, 640); g.fillStyle = "rgba(255,255,255,.06)"; for (let x = 0; x < WW; x += 40) for (let y = 2660; y < WH; y += 40) if ((x + y) % 80 === 0) g.fillRect(x, y, 40, 40);
+  for (let x = Math.floor(vx0 / 80) * 80; x < vx1; x += 80) for (let y = Math.max(0, Math.floor(vy0 / 80) * 80); y < Math.min(2640, vy1); y += 80) { const h = ((x * 73856093) ^ (y * 19349663)) >>> 0; g.fillStyle = y < 600 ? "rgba(0,0,0,.12)" : h % 3 ? "rgba(140,100,60,.14)" : "rgba(255,240,200,.16)"; g.beginPath(); g.ellipse(x + h % 60, y + (h >> 8) % 60, 6 + h % 9, 3, 0, 0, 7); g.fill(); }
+  // home: rug, nest, beds, well
+  g.fillStyle = "#8a2f2a"; g.fillRect(BAZAAR.x - BAZAAR.w / 2, BAZAAR.y - BAZAAR.h / 2, BAZAAR.w, BAZAAR.h); g.strokeStyle = "#f6c453"; g.lineWidth = 3; g.strokeRect(BAZAAR.x - BAZAAR.w / 2 + 6, BAZAAR.y - BAZAAR.h / 2 + 6, BAZAAR.w - 12, BAZAAR.h - 12);
+  g.fillStyle = "#f6c453"; g.font = "800 13px system-ui"; g.textAlign = "center"; g.fillText("BAZAAR", BAZAAR.x, BAZAAR.y + 5);
+  for (let k = 0; k < PLOTS.length; k++) if (PLOTS[k].y > vy0 && PLOTS[k].y < vy1) drawBed(k);
+  g.fillStyle = "#b08a4a"; g.beginPath(); g.ellipse(NEST.x, NEST.y, 34, 18, 0, 0, 7); g.fill(); g.strokeStyle = "#8a6a32"; g.lineWidth = 3; for (let k = 0; k < 8; k++) { g.beginPath(); g.arc(NEST.x, NEST.y, 26 + k % 3 * 3, k, k + 1); g.stroke(); }
+  // light cones go on the ground
+  for (const q of GUARDS) if (q.y > vy0 - q.range && q.y < vy1 + q.range) drawCone(q);
+  // y-sorted things
+  const L = [];
+  for (const b of rects) if (b.y + b.h / 2 > vy0 && b.y - b.h / 2 < vy1) L.push([b.kind === "fence" || b.kind === "rock" ? b.y + 8 : b.y + b.h / 2, () => drawRect(b)]);
+  for (const gt of GATES) L.push([gt.y + 9, () => drawGate(gt)]);
+  for (const d of decor) if (d.y > vy0 && d.y < vy1) L.push([d.y, () => drawDecor(d)]);
+  for (const b of bushes) if (b.y > vy0 && b.y < vy1) L.push([b.y + b.r * .4, () => drawBush(b, Math.hypot(b.x - P.x, b.y - P.y) < b.r)]);
+  for (const c of circles) if (c.kind === "well") L.push([c.y + 10, () => { g.fillStyle = "#8a7a68"; g.beginPath(); g.ellipse(c.x, c.y, c.r, c.r * .6, 0, 0, 7); g.fill(); g.fillStyle = "#2a3a5a"; g.beginPath(); g.ellipse(c.x, c.y - 4, c.r * .7, c.r * .38, 0, 0, 7); g.fill(); if (S.up.well) { g.fillStyle = "rgba(120,200,255,.6)"; g.beginPath(); g.arc(c.x, c.y - 14 - Math.abs(Math.sin(T * 3)) * 10, 4, 0, 7); g.fill(); } }]);
+  for (let k = 0; k < PLOTS.length; k++) if (S.beds[k]) L.push([PLOTS[k].y + 20, () => drawPlant(k)]);
+  for (const p of pedestals) if (p.y > vy0 && p.y < vy1) L.push([p.y + 6, () => drawPed(p)]);
+  for (let k = 0; k < S.nest.length && k < 3; k++) L.push([NEST.y + 1, () => { const w = k === 0 ? Math.sin(T * (6 + nestT)) * nestT / TIERS[S.nest[0]].hatch * .3 : 0; g.save(); g.translate(NEST.x - 14 + k * 14, NEST.y - 6); g.rotate(w); drawItem(S.nest[k], 0, 0, k ? .7 : 1); g.restore(); if (k === 0) { g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.arc(NEST.x + 30, NEST.y - 26, 9, -Math.PI / 2, -Math.PI / 2 + nestT / TIERS[S.nest[0]].hatch * 6.28); g.stroke(); } }]);
+  for (const q of GUARDS) if (q.y > vy0 && q.y < vy1 + 60) L.push([q.y, () => drawGuard(q)]);
+  S.pets.forEach((p, k) => { const tr = P.trail[Math.min(P.trail.length - 1, 14 + k * 12)] || [P.x, P.y]; const fly = p === "falcon" || p === "parrot"; L.push([tr[1], () => { g.font = "22px serif"; g.textAlign = "center"; if (!fly) { g.fillStyle = "rgba(40,25,10,.25)"; g.beginPath(); g.ellipse(tr[0], tr[1], 9, 3.5, 0, 0, 7); g.fill(); } g.fillText(PETS[p].e, tr[0], tr[1] - (fly ? 40 + Math.sin(T * 5 + k) * 5 : 4)); }]); });
+  L.push([P.y, () => { drawPerson(P.x, P.y, { face: P.face, walk: P.walk, m: Math.min(1, Math.hypot(P.vx, P.vy) / BASE_SPEED), lean: P.vx / BASE_SPEED * .12, alpha: P.hidden ? .55 : P.inv > 0 ? (Math.sin(T * 30) > 0 ? .4 : 1) : 1 });
+    S.carry.forEach((t, k) => drawItem(t, P.x + (S.carry.length > 1 ? (k ? 9 : -9) : 0), P.y - 62 - Math.abs(Math.sin(P.walk * Math.PI)) * 2, .9));
+    if (P.hidden) { g.font = "700 11px system-ui"; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText("hidden", P.x, P.y + 16); } }]);
+  L.sort((a, b) => a[0] - b[0]); for (const [, f] of L) f();
+  // falcon swoop in the cave
+  const cpt = GUARDS.find(q => q.captain); if (cpt.distract) { const a = T * 3; g.font = "28px serif"; g.textAlign = "center"; g.fillText("🦅", cpt.x + Math.cos(a) * 50, cpt.y - 90 + Math.sin(a) * 16); }
+  // grab ring
+  if (P.grab) { const f = P.grabT / TIERS[P.grab.t].grab; g.strokeStyle = "rgba(0,0,0,.4)"; g.lineWidth = 7; g.beginPath(); g.arc(P.grab.x, P.grab.y - 18, 22, 0, 7); g.stroke(); g.strokeStyle = "#7dffa8"; g.lineWidth = 5; g.beginPath(); g.arc(P.grab.x, P.grab.y - 18, 22, -Math.PI / 2, -Math.PI / 2 + f * 6.28); g.stroke(); }
+  for (const p of parts) { const a = 1 - p.t / p.life; g.fillStyle = `rgba(${p.c},${a * .75})`; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + p.t), 0, 7); g.fill(); }
+  for (const f of floats) { g.globalAlpha = 1 - f.t / 1.2; g.font = "900 18px system-ui"; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.6)"; g.strokeText(f.s, f.x, f.y - f.t * 40); g.fillStyle = f.c; g.fillText(f.s, f.x, f.y - f.t * 40); g.globalAlpha = 1; }
+  // cave darkness
+  if (cam.y < 900) { const gr = g.createLinearGradient(0, 640, 0, 560); gr.addColorStop(0, "rgba(10,6,4,0)"); gr.addColorStop(1, "rgba(10,6,4,.35)"); g.fillStyle = gr; g.fillRect(0, 0, WW, 640); }
+  g.restore();
+  // ---- screen space
+  if (dangerLvl > .05) { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, "rgba(255,40,20,0)"); gr.addColorStop(1, `rgba(255,40,20,${dangerLvl * .35})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  if (flash > 0) { g.fillStyle = `rgba(${flashC},${flash * .5})`; g.fillRect(0, 0, W, H); }
+  // goal arrow at the screen edge
+  const gl = curGoal; if (gl?.at && running) { const [sx, sy] = toScreen(gl.at.x, gl.at.y); const m = 46, inView = sx > m && sx < W - m && sy > 150 && sy < H - 90;
+    if (!inView) { const cx = W / 2, cy = H / 2, dx = sx - cx, dy = sy - cy, k = Math.min((W / 2 - m) / Math.abs(dx || 1e-6), (H / 2 - 110) / Math.abs(dy || 1e-6)); const ax = cx + dx * k, ay = cy + dy * k, a = Math.atan2(dy, dx);
+      g.save(); g.translate(ax, ay); g.rotate(a); g.fillStyle = "#f6c453"; g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 3; g.beginPath(); g.moveTo(18, 0); g.lineTo(-10, -13); g.lineTo(-4, 0); g.lineTo(-10, 13); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+    else { const b = Math.abs(Math.sin(T * 4)) * 8; g.fillStyle = "#f6c453"; g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, sy - 70 - b); g.lineTo(sx - 11, sy - 88 - b); g.lineTo(sx + 11, sy - 88 - b); g.closePath(); g.stroke(); g.fill(); } }
+  // coins flying to the counter
+  const cr = $("coins").getBoundingClientRect(), tx = cr.left + 22, ty = cr.top + cr.height / 2;
+  for (const f of flyers) if (f.t > 0) { const e = f.t * f.t, x = f.x + (tx - f.x) * e, y = f.y + (ty - f.y) * e - Math.sin(f.t * Math.PI) * 60; coin(x, y, 8); }
+  if (stick.on) { g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; g.beginPath(); g.arc(stick.ox, stick.oy, 46, 0, 7); g.stroke(); const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy), k = d > 46 ? 46 / d : 1; g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.arc(stick.ox + dx * k, stick.oy + dy * k, 18, 0, 7); g.fill(); }
+  if (running && !moved && !window.__coverScale) { const x = W / 2 + Math.sin(T * 2) * 40, y = H * .72; g.font = "40px serif"; g.textAlign = "center"; g.fillText("👆", x, y); g.font = "800 15px system-ui"; g.fillStyle = "#fff"; g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 4; g.strokeText("Drag anywhere to move", W / 2, y + 40); g.fillText("Drag anywhere to move", W / 2, y + 40); }
+}
+function drawPed(p){
+  g.fillStyle = "rgba(30,20,10,.3)"; g.beginPath(); g.ellipse(p.x, p.y + 4, 18, 6, 0, 0, 7); g.fill();
+  g.fillStyle = p.t === "G" ? "#4a6a62" : "#8a7a68"; g.fillRect(p.x - 12, p.y - 14, 24, 18); g.fillStyle = p.t === "G" ? "#6a9a8a" : "#a8987f"; g.beginPath(); g.ellipse(p.x, p.y - 14, 14, 6, 0, 0, 7); g.fill();
+  if (p.has) drawItem(p.t, p.x, p.y - 28 + Math.sin(T * 3 + p.x) * 3);
+  else if (p.cd < 1e8) { g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y - 28, 8, -Math.PI / 2, -Math.PI / 2 + (1 - p.cd / TIERS[p.t].resp) * 6.28); g.stroke(); }
+  const z = zoneAt(p.y); if (p.has && S.zones < z && z > 1) { g.fillStyle = "rgba(20,14,8,.6)"; g.font = "14px serif"; g.textAlign = "center"; g.fillText("🔒", p.x, p.y - 46); }
+}
+
+/* ================= HUD ================= */
+let curGoal = null, lastGoalT = "", hudT = 0;
+function goalFlash(){ const e = $("goal"); e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash"); }
+function hud(){
+  $("cn").textContent = fmt(S.coins); const r = totalRate(); $("rate").textContent = r ? `+${fmt(r)}/s` : "";
+  $("coins").style.transform = coinPop ? `scale(${1 + coinPop * .12})` : "";
+  $("carry").textContent = S.carry.length ? S.carry.map(t => TIERS[t].egg ? "🥚" : "🌰").join("") : "✋";
+  curGoal = goal();
+  if (curGoal.t !== lastGoalT) { lastGoalT = curGoal.t; $("goalK").textContent = curGoal.k; $("goalT").textContent = curGoal.t; }
+  $("goalP").style.width = (curGoal.prog != null ? Math.min(1, curGoal.prog) : ((curGoal.m ?? 0) / MILESTONES)) * 100 + "%";
+}
+
+/* ================= win ================= */
+let winning = null;
+function winStart(k){ winning = { k, t: 0 }; K.sfx("win"); flash = .6; flashC = "160,255,220"; shake = 10; puff(PLOTS[k].x, PLOTS[k].y - 30, 50, "120,255,210", 200, 1.2, 6); }
+function winEnd(){
+  S.won = 1; S.wonAt = S.wonAt || S.time; save();
+  const bestT = K.get("fastest", 0), isNew = !bestT || S.wonAt < bestT; if (isNew) K.set("fastest", Math.round(S.wonAt));
+  K.best(Math.floor(S.earned)); K.count("level", { z: 5 });
+  running = false;
+  K.end({ title: "Open Sesame! The cave is yours", big: fmtT(S.wonAt), best: { best: fmtT(isNew ? S.wonAt : bestT), isNew: isNew && bestT > 0, label: "Fastest heist" },
+    sub: `You robbed the forty thieves with ${S.pets.length} pet${S.pets.length === 1 ? "" : "s"} and ${fmt(S.earned)} gold earned. The Great Sesame now grows in your garden.`,
+    face: "/art/alibaba-480.webp", gameTitle: "Sesame Heist",
+    shareText: `I robbed the forty thieves in ${fmtT(S.wonAt)} in Ali Baba's Sesame Heist. Can you do it faster?`,
+    primary: { label: "Keep growing gold", fn: () => { running = true; } },
+    retry: () => newGame() });
+}
+
+/* ================= loop ================= */
+let last = performance.now();
+function frame(t){ const dt = Math.min(.05, (t - last) / 1000); last = t; tick(dt); requestAnimationFrame(frame); }
+function tick(dt){
+  if (running && !paused) { step(dt); if (winning) { winning.t += dt; if (winning.t > 2.4) { winning = null; winEnd(); } } }
+  else { T += dt; }
+  draw(); if ((hudT += dt) > .1) { hudT = 0; hud(); }
+}
+requestAnimationFrame(frame);
+
+/* ================= start, offline gold ================= */
+function begin(){
+  $("start").hidden = true; $("goal").hidden = false; running = true; K.count("start"); K.sfx("whoosh");
+  for (let z = 1; z < 5; z++) GATES[z - 1].open = S.zones >= z;
+  const away = (Date.now() - (S.at || Date.now())) / 1000, r = totalRate();
+  if (away > 60 && r > 0) { const n = Math.floor(r * Math.min(away, 7200) * .3);
+    if (n >= 20) { const m = $("modal"); m.innerHTML = `<div class="big">🌳</div><h1>Welcome back</h1><p>While you were away your garden grew <b>${fmt(n)}</b> gold.</p><button class="btn ad" data-ad>▶ Collect ×3</button><button class="btn g" data-ok>Collect ${fmt(n)}</button>`; m.hidden = false; paused = true;
+      m.querySelector("[data-ok]").onclick = () => { m.hidden = true; paused = false; addCoins(n, P.x, P.y); K.sfx("coin"); save(); };
+      m.querySelector("[data-ad]").onclick = async () => { await K.breakpoint("offline"); m.hidden = true; paused = false; addCoins(n * 3, P.x, P.y); K.sfx("perfect"); save(); }; } }
+  save();
+}
+function newGame(){ S = fresh(); for (const gt of GATES) gt.open = false; for (const p of pedestals) { p.has = true; p.cd = 0; } for (const q of GUARDS) { q.x = q.base[0][0]; q.y = q.base[0][1]; q.wi = 1 % q.path.length; q.st = "patrol"; q.sus = 0; } P.x = SPAWN.x; P.y = SPAWN.y; P.vx = P.vy = 0; cam.x = P.x; cam.y = P.y; seenAlert = 0; begin(); }
+S = load();
+if (S && !(S.earned > 0 || S.beds.some(Boolean) || S.carry.length)) S = null;
+if (S) { $("go").innerHTML = S.won ? "Keep playing" : `Continue · <i class="cz"></i> ${fmt(S.coins)}`; $("fresh").hidden = false; }
+else S = fresh();
+$("go").addEventListener("click", () => begin());
+$("fresh").addEventListener("click", () => { if (confirm("Start a new heist? Your garden and pets will be lost.")) newGame(); });
+addEventListener("pagehide", () => { if (running) save(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && running) save(); });
+window.__heist = { get S(){ return S; }, P, GUARDS, pedestals, GATES, keys, TIERS, tick(n = 1, dt = 1 / 60){ for (let i = 0; i < n; i++) tick(dt); }, begin, newGame, openGate, get running(){ return running; }, goal: () => goal() };
+if (DEV) { addEventListener("keydown", e => { if (e.key === "g") addCoins(1000); if (e.key === "t") { P.y -= 300; } }); }
+})();
+</script>
+</body>
+</html>

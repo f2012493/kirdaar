@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="castly-site" content="studio">
+<title>Kirdaar · Trends with loved characters, in Claude</title>
+<meta name="description" content="Tell Claude who your ideal customer is. Kirdaar finds the trends they already share and makes them with characters they already love, licence-checked.">
+<meta property="og:title" content="Trends your customers share. Starring characters they love.">
+<meta property="og:description" content="Tell Claude who your ideal customer is. Kirdaar finds the trends they share and makes them with characters they love.">
+<meta property="og:image" content="https://kirdaar-studio.netlify.app/og.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--page:#F6F6F3;--s1:#FFFFFF;--s2:#ECECE7;--line:#D6D6CF;--ink:#121212;--mut:#55554F;--red:#C8102E;color-scheme:light}
+*{box-sizing:border-box}
+html,body{background:var(--page);color:var(--ink);margin:0}
+body{font:400 16px/1.55 "Hanken Grotesk",system-ui,-apple-system,sans-serif}
+a{color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.top a{text-decoration:none}
+h1{font:400 clamp(36px,5.6vw,64px)/1.04 Gloock,Georgia,serif;margin:72px 0 18px;letter-spacing:-.01em;text-wrap:balance}
+h2{font:400 28px/1.05 Gloock,Georgia,serif;margin:0 0 14px}
+.lead{font-size:19px;max-width:620px;color:var(--ink);margin:0 0 28px}
+section{margin-top:clamp(56px,8vw,104px)}
+.url{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:0 0 10px}
+.url code{flex:1 1 320px;background:var(--s1);border:1px solid var(--line);border-radius:4px;padding:13px 14px;font:500 15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+button{font:600 15px "Hanken Grotesk",system-ui,sans-serif;background:var(--red);color:#fff;border:0;border-radius:4px;padding:13px 20px;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+button:active{transform:scale(.97)}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+@media (max-width:640px){.grid{grid-template-columns:1fr;gap:14px}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:4px;padding:18px 20px}
+.card h3{font:600 16px "Hanken Grotesk",system-ui,sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--mut)}
+.card code{font:500 13px ui-monospace,Menlo,monospace}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin:0 0 10px}
+pre{background:var(--s1);border:1px solid var(--line);border-radius:4px;padding:13px 14px;font:500 14px ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.prompts li{margin:0 0 12px}
+.rule{border-top:1px solid var(--ink);padding-top:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+footer{margin-top:96px;font-size:14px;color:var(--mut)}
+footer a{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/">Kirdaar</a><a href="/#dfy">Send a brief</a></div>
+
+  <h1>Trends your customers share.<br> Starring characters they love.</h1>
+  <p class="lead">Tell Claude who your ideal customer is. With Kirdaar connected, it finds the short-video trends and the moments that customer already shares, casts a story character they already love, such as Birbal, Tenali Raman, Sherlock Holmes or Alice, and writes the reels: the hook, the shots and the lines. It checks what your brand may use before anything goes live, and Kirdaar can make the finished series.</p>
+
+  <div class="url"><code id="u">https://kirdaar-studio.netlify.app/api/mcp</code><button type="button" id="copy">Copy the address</button></div>
+  <p class="mut small">Free. No sign-in. Works in claude.ai, Claude Desktop and Claude Code.</p>
+
+  <section>
+    <h2>What Claude can do with it</h2>
+    <div class="grid">
+      <div class="card"><h3>Plan trend content for your ideal customer</h3><p>The reel formats working now, each dated with where it was seen, plus the moments coming up and what India is searching for today. Claude turns them into concepts your customer would share, and says why.</p></div>
+      <div class="card"><h3>Find characters for a brand</h3><p>It lists every character your brand may use, with what people love about each. Claude chooses, and says whether your brand is like the character or beats them.</p></div>
+      <div class="card"><h3>Get a character's profile</h3><p>Their look, voice, story angles and what they must never do, so the writing and art stay true to the character.</p></div>
+      <div class="card"><h3>Check the licence</h3><p>Character, category, audience, country and dates: allowed, needs approval, or refused, with the reasons. Written rules, not a guess, so you can show it to a client.</p></div>
+      <div class="card"><h3>Make it happen</h3><p>When you want the finished reels, comic or series, Claude sends Kirdaar the brief once you confirm. We reply by email with questions or a quote.</p></div>
+      <div class="card"><h3>No promises of viral</h3><p>Nobody can promise that. What you get is a format that is working now, a character your customer already loves, and a clear reason they would share it, week after week.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Add it</h2>
+    <div class="two">
+      <div>
+        <p><strong>claude.ai or Claude Desktop</strong></p>
+        <ol class="steps">
+          <li>Open Settings, then Connectors.</li>
+          <li>Choose Add custom connector.</li>
+          <li>Name it Kirdaar and paste the address above.</li>
+        </ol>
+      </div>
+      <div>
+        <p><strong>Claude Code</strong></p>
+        <pre>claude mcp add --transport http kirdaar https://kirdaar-studio.netlify.app/api/mcp</pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Try asking</h2>
+    <ul class="prompts">
+      <li>"Our ideal customer is a 24-year-old in Pune who orders chai to the office and shares office memes. Plan three reels for Republic Day week with a character they'd love."</li>
+      <li>"Which trend should our payments app ride this month for small shop owners in Tier-2 towns? Cast a story character and write the hook."</li>
+      <li>"Can we use Dracula for our kids' cereal launch in India next month? Check the licence."</li>
+    </ul>
+  </section>
+
+  <section class="rule">
+    <div class="two">
+      <div>
+        <h2>Free, and what needs a booking</h2>
+        <p>Matching, profiles, ideas and licence answers are free for anyone. Finished art made for your brand, the right to publish it, and Kirdaar's sign-off come with a booking. Branded comics start at ₹25,000, and work begins after a 50% advance.</p>
+      </div>
+      <div>
+        <h2>What it keeps</h2>
+        <p>Only a booking is saved: the name, email, company and brief you confirm. Other calls are counted, not stored. See <a href="/privacy">Privacy</a>. Questions: <a href="/contact">Contact</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></footer>
+</main>
+<script>
+document.getElementById("copy").addEventListener("click", async e => {
+  const b = e.currentTarget, t = document.getElementById("u").textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("u")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Press Ctrl+C or ⌘C"; }
+  setTimeout(() => { b.textContent = "Copy the address"; }, 2000);
+});
+</script>
+</body>
+</html>

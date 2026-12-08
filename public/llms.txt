@@ -1,0 +1,16 @@
+# Kirdaar
+
+> Kirdaar is an ad studio for brands and creators. Pick a well-loved character, describe your product, and Kirdaar makes a short video ad with that character, ready for Instagram and YouTube.
+
+## How it works
+
+- Choose a character audiences already love, such as Sherlock Holmes, Count Dracula or Sun Wukong.
+- Write a short brief about your product. Kirdaar drafts a storyboard you can edit before anything is made.
+- Each video is rendered on request and paid per render from a prepaid rupee wallet. Top up from Rs 500; prices are shown in rupees before you approve a render, with GST added on top.
+- Every video is labelled as made with AI.
+
+## Pages
+
+- Studio: https://kirdaar-studio.netlify.app/
+- Kirdaar Play, free browser games: https://kirdaar-studio.netlify.app/play
+- Terms: https://kirdaar-studio.netlify.app/terms
