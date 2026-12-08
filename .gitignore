@@ -2,3 +2,6 @@
 .DS_Store
 public/_redirects
 __pycache__/
+studio/public/
+studio/data/
+studio/node_modules/

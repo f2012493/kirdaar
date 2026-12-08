@@ -1,7 +1,11 @@
-public/*
-!public/index.html
-!public/kirdaar2026.js
-!public/kirdaar2026.css
 .git
+.github
 tests
+kirdaar.db
 **/._*
+**/.DS_Store
+studio/node_modules
+studio/public
+studio/data
+studio/test
+public/_redirects

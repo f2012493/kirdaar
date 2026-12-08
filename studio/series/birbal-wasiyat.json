@@ -1,0 +1,68 @@
+{
+ "id": "birbal-wasiyat",
+ "title": "Birbal Aur Wasiyat",
+ "logline": "A Mumbai billionaire dies leaving his fortune to whoever answers one riddle, and the only man who can see through his greedy family walks into the funeral in Mughal court dress: Birbal.",
+ "style": "desi-soap",
+ "language": "hinglish",
+ "seed": 7,
+ "cast": [
+  { "id": "birbal", "kind": "legend", "who": "birbal", "name": "Birbal", "role": "Lead", "look": "a clean-cut Indian man in his forties with a neat beard and a calm knowing smile, in Mughal-era court dress: a cream angarkha, a jewelled turban and a sash", "voice": "a calm, warm, amused Hindi voice with perfect timing" },
+  { "id": "radha", "kind": "original", "name": "Radha", "role": "The maid's daughter", "seed": 23, "look": "a quiet, sharp-eyed Indian woman of twenty-four with a long plait, a plain cotton salwar kameez in faded blue, no jewellery", "voice": "a soft but steady Hindi voice" },
+  { "id": "vikram", "kind": "original", "name": "Vikram Malhotra", "role": "The elder son", "seed": 41, "look": "an arrogant Indian man of thirty-five, gelled hair, a trimmed stubble, a black designer suit with an open collar and a gold watch", "voice": "a loud, sneering Hindi voice" },
+  { "id": "sunaina", "kind": "original", "name": "Sunaina Malhotra", "role": "The stepmother", "seed": 57, "look": "an elegant, cold Indian woman of fifty with a sleek bun, diamond earrings and a white chiffon mourning saree", "voice": "a smooth, icy Hindi voice" }
+ ],
+ "locations": [
+  { "id": "hall", "name": "Malhotra mansion hall", "look": "a grand marble hall in a Mumbai mansion, crystal chandeliers, white funeral garlands, a large framed portrait of an old businessman, mourners in white" },
+  { "id": "quarter", "name": "Servants' quarter", "look": "a small tidy room behind the mansion kitchen, a steel trunk, faded family photos on the wall, a single tube light" },
+  { "id": "garden", "name": "Mansion garden at night", "look": "a manicured mansion garden at night, a lit fountain, marble benches, the mansion windows glowing behind" }
+ ],
+ "episodes": [
+  { "n": 1, "title": "Wasiyat", "synopsis": "At Seth Malhotra's funeral his son Vikram claims everything, until a stranger in Mughal court dress arrives with the real will: the fortune goes to whoever answers one riddle.", "cliffhanger": "Birbal turns to the maid's daughter: the dead man asked her the same riddle.",
+   "shots": [
+    { "speaker": "vikram", "with": "", "location": "Malhotra mansion hall", "camera": "low angle, slow push-in", "action": "slams his hand on a marble table in the middle of the funeral, everyone flinches", "line": "Papa ki saari property ab meri hai. Sab log bahar niklo." },
+    { "speaker": "sunaina", "with": "vikram", "location": "Malhotra mansion hall", "camera": "two-shot, medium", "action": "puts a cold hand on his arm, smiling for the mourners", "line": "Wasiyat abhi padhi nahi gayi, Vikram. Thoda sabr karo." },
+    { "speaker": "radha", "with": "", "location": "Malhotra mansion hall", "camera": "medium close-up, she is half hidden by a pillar", "action": "holds a tray of water glasses, eyes on the old man's portrait", "line": "Babuji kehte the, sach ek din khud bolega." },
+    { "speaker": "vikram", "with": "radha", "location": "Malhotra mansion hall", "camera": "over-the-shoulder close-up", "action": "turns on her, sneering, and knocks a glass off her tray", "line": "Naukrani ki beti? Tu yahan kya kar rahi hai?" },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "wide shot from behind the mourners, then a slow push-in", "action": "walks in through the tall doors, every head turning to stare at his court dress", "line": "Maaf kijiye, thoda der ho gayi. Paheliyon mein waqt lagta hai." },
+    { "speaker": "sunaina", "with": "", "location": "Malhotra mansion hall", "camera": "close-up, eyes narrowing", "action": "looks him up and down without blinking", "line": "Aap kaun hain? Yeh family ka maamla hai." },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "close-up on his hand, then his face", "action": "raises a sealed envelope with a red wax seal", "line": "Seth Malhotra ki aakhri wasiyat. Unhone mujhe khud bheja hai." },
+    { "speaker": "vikram", "with": "birbal", "location": "Malhotra mansion hall", "camera": "two-shot, tense", "action": "steps right up to him, jaw clenched", "line": "Toh padhiye! Sab kuch mera hi hai." },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "slow push-in as he reads", "action": "breaks the seal and reads aloud to the silent hall", "line": "Meri daulat usko milegi jo bataye, duniya ki sabse keemti cheez kya hai." },
+    { "speaker": "vikram", "with": "", "location": "Malhotra mansion hall", "camera": "medium shot, mourners behind him", "action": "laughs loudly and spreads his arms", "line": "Sona! Heere! Yeh toh bachchon wala sawaal hai." },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "close-up, a small smile", "action": "folds the will slowly", "line": "Galat. Aur aapke paas sirf teen jawab bache hain." },
+    { "speaker": "sunaina", "with": "vikram", "location": "Malhotra mansion hall", "camera": "tight two-shot, whispering", "action": "pulls him close and whispers in his ear", "line": "Agla jawab soch ke dena. Pehle pata karo yeh aadmi kaun hai." },
+    { "speaker": "radha", "with": "", "location": "Servants' quarter", "camera": "close-up, warm tube light", "action": "touches an old photo of her with the late Seth, eyes wet", "line": "Babuji, aapne yahi sawaal mujhse bhi poocha tha." },
+    { "speaker": "birbal", "with": "radha", "location": "Servants' quarter", "camera": "slow push-in from the doorway", "action": "is suddenly standing in her doorway, calm and curious", "line": "Aur tumne kya jawab diya tha, Radha?" }
+   ] },
+  { "n": 2, "title": "Teen Jawab", "synopsis": "Vikram tries to buy the answer and burns his second guess, while Sunaina searches the mansion for something the old man hid.", "cliffhanger": "Sunaina finds a birth certificate that names Radha as Seth Malhotra's daughter.",
+   "shots": [
+    { "speaker": "radha", "with": "birbal", "location": "Servants' quarter", "camera": "two-shot, quiet", "action": "turns the photo face down on the trunk", "line": "Maine kuch nahi kaha tha. Main bas chup ho gayi thi." },
+    { "speaker": "birbal", "with": "", "location": "Servants' quarter", "camera": "close-up, a knowing look", "action": "smiles as if she has already answered", "line": "Kabhi kabhi chup rehna hi sabse sachcha jawab hota hai." },
+    { "speaker": "vikram", "with": "birbal", "location": "Mansion garden at night", "camera": "medium shot by the fountain", "action": "pushes a thick envelope of cash into his hands", "line": "Ek crore. Bas mujhe jawab bata do, Birbal." },
+    { "speaker": "birbal", "with": "vikram", "location": "Mansion garden at night", "camera": "over-the-shoulder close-up", "action": "weighs the envelope and hands it straight back", "line": "Jo cheez bik jaaye, woh sabse keemti nahi ho sakti." },
+    { "speaker": "vikram", "with": "", "location": "Mansion garden at night", "camera": "close-up, furious", "action": "throws the cash into the fountain", "line": "Theek hai. Doosra jawab: taakat! Taakat sabse keemti hai!" },
+    { "speaker": "birbal", "with": "", "location": "Mansion garden at night", "camera": "slow push-in, fountain light on his face", "action": "shakes his head once", "line": "Galat. Ab sirf ek jawab bacha hai." },
+    { "speaker": "sunaina", "with": "", "location": "Malhotra mansion hall", "camera": "low angle, she climbs the stairs alone", "action": "walks up the marble staircase at night with a phone torch", "line": "Woh budha kuch chhupa ke gaya hai. Main dhoondh ke rahungi." },
+    { "speaker": "sunaina", "with": "", "location": "Malhotra mansion hall", "camera": "close-up on her hands", "action": "pulls a locked metal box from behind the old man's portrait", "line": "Pachchis saal se yeh deewar ke peeche tha?" },
+    { "speaker": "radha", "with": "", "location": "Servants' quarter", "camera": "medium close-up", "action": "sits up in bed hearing a noise upstairs", "line": "Itni raat ko upar kaun hai?" },
+    { "speaker": "birbal", "with": "radha", "location": "Mansion garden at night", "camera": "two-shot on a marble bench", "action": "points up at a lit window where a shadow is moving", "line": "Jab sawaal mushkil ho, log jawab nahi, sabooton ki chori karte hain." },
+    { "speaker": "sunaina", "with": "", "location": "Malhotra mansion hall", "camera": "close-up, a paper trembling in her hand", "action": "breaks open the box and unfolds an old document", "line": "Janm praman patra. Radha. Pita ka naam..." },
+    { "speaker": "sunaina", "with": "", "location": "Malhotra mansion hall", "camera": "extreme close-up, eyes wide", "action": "goes completely still as she reads the name", "line": "Seth Raghunath Malhotra. Yeh naukrani ki beti nahi hai." }
+   ] },
+  { "n": 3, "title": "Badhti Chhadi", "synopsis": "The birth certificate vanishes overnight, and Birbal uses an old trick, a stick that grows in the thief's hand, to catch who took it.", "cliffhanger": "The thief is not Sunaina. It is someone Radha trusts.",
+   "shots": [
+    { "speaker": "vikram", "with": "sunaina", "location": "Malhotra mansion hall", "camera": "two-shot, morning light", "action": "storms in waving his phone", "line": "Raat ko meri tijori khuli thi! Kuch kaagaz gaayab hain!" },
+    { "speaker": "sunaina", "with": "", "location": "Malhotra mansion hall", "camera": "close-up, too calm", "action": "adjusts her saree and does not look at him", "line": "Is ghar mein chor ko dhoondhna mushkil nahi hai. Naukron se poocho." },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "wide shot, the household lined up in a row", "action": "walks along a line of servants and family holding a bundle of identical sticks", "line": "Har ek ko ek chhadi milegi. Sab barabar lambi hain." },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "close-up, eyebrows raised", "action": "taps a stick against his palm", "line": "Kal subah tak chor ki chhadi do ungli badh jaayegi." },
+    { "speaker": "radha", "with": "birbal", "location": "Malhotra mansion hall", "camera": "two-shot, she takes a stick", "action": "accepts her stick with steady hands", "line": "Chhadiyaan badhti nahi, Birbal ji. Aap kya kar rahe hain?" },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "close-up, a wink", "action": "leans in close", "line": "Chhadi nahi badhti, Radha. Darr badhta hai." },
+    { "speaker": "sunaina", "with": "", "location": "Mansion garden at night", "camera": "medium shot by the fountain", "action": "holds her stick up to the light, studying it", "line": "Bewakoof paheliyan. Meri chhadi bilkul theek hai." },
+    { "speaker": "vikram", "with": "", "location": "Mansion garden at night", "camera": "close-up, sweating", "action": "measures his stick against his hand twice", "line": "Yeh pagalpan hai. Phir bhi... check karne mein kya jaata hai." },
+    { "speaker": "radha", "with": "", "location": "Servants' quarter", "camera": "close-up, tube light flickering", "action": "hears a small sound and looks toward the door", "line": "Koi hai? Kaka, aap ho?" },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "wide shot at dawn, everyone lined up again", "action": "walks the line, looking only at the sticks", "line": "Sab apni chhadiyaan aage karo." },
+    { "speaker": "birbal", "with": "", "location": "Malhotra mansion hall", "camera": "close-up, he stops", "action": "stops in front of one stick that is clearly shorter than the rest", "line": "Kisi ne raat ko apni chhadi do ungli kaat di. Darr ke maare." },
+    { "speaker": "radha", "with": "", "location": "Malhotra mansion hall", "camera": "slow push-in on her face", "action": "follows his gaze down the line and goes pale", "line": "Nahi. Yeh nahi ho sakta. Aap?" }
+   ] }
+ ]
+}
