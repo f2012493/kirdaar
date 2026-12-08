@@ -98,12 +98,12 @@ def build_openapi_spec(base_url: str = "https://kirdaar-studio.netlify.app") -> 
             "/api/v1/creatives/jobs/{pair_id}": {
                 "get": {
                     "operationId": "kirdaarGetCreativeJob",
-                    "summary": "Poll render job status, Meta Marketing API payloads, and tracking URLs for a generated pair",
+                    "summary": "Read the job for a generated pair: status spec_ready (terminal; render the reels at studio_render_url), Meta payloads and tracking URLs",
                     "parameters": [
                         {"name": "pair_id", "in": "path", "required": True, "schema": {"type": "string"}}
                     ],
                     "responses": {
-                        "200": {"description": "Render job state and pair payload"},
+                        "200": {"description": "Pair payload with render_job.status = spec_ready, terminal = true, requires_studio_render = true"},
                         "404": {"description": "Creative pair not found"},
                     },
                 }
@@ -141,7 +141,7 @@ def build_mcp_registry_manifest(base_url: str = "https://kirdaar-studio.netlify.
     root = base_url.rstrip("/")
     return {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "app.netlify.kirdaar-studio/kirdaar-mcp",
+        "name": "io.github.f2012493/kirdaar-mcp",
         "title": "Kirdaar Studio — Legend Creative & Holdout MCP",
         "description": (
             "Autonomous creative-attention supply for media buyers: list 52 cultural legends with live "
@@ -157,9 +157,24 @@ def build_mcp_registry_manifest(base_url: str = "https://kirdaar-studio.netlify.
 def build_llms_txt(base_url: str = "https://kirdaar-studio.netlify.app") -> str:
     root = base_url.rstrip("/")
     return (
-        "# Kirdaar Studio — Agent & Growth Platform Specification\n\n"
-        "> Scarce cultural attention + matched-control holdout proof for autonomous media-buying platforms "
-        "(Converge/Hudson, Meta Advantage+, Triple Whale) and AI performance agencies.\n\n"
+        "# Kirdaar\n\n"
+        "> Kirdaar is an ad studio for brands and creators. Pick a well-loved character, describe your product, "
+        "and Kirdaar makes a short video ad with that character, ready for Instagram and YouTube. Each character ad "
+        "can run against a matched plain control ad, so a brand sees whether the character beat its usual creative.\n\n"
+        "## How it works\n"
+        "- Choose a character audiences already love, such as Sherlock Holmes, Count Dracula or Sun Wukong.\n"
+        "- Write a short brief about your product. Kirdaar drafts a storyboard you can edit before anything is made.\n"
+        "- Each video is rendered on request and paid per render from a prepaid rupee wallet; prices are shown in rupees "
+        "before you approve a render, with GST added on top.\n"
+        "- A Category Exclusivity Lock keeps one brand per character, category, market and quarter.\n"
+        "- Every video is labelled as made with AI.\n\n"
+        "## Pages\n"
+        f"- Studio: {root}/\n"
+        f"- Kirdaar Play, free browser games: {root}/play\n"
+        f"- Terms: {root}/terms\n\n"
+        "## For agents and media-buying platforms\n"
+        "Matched-control holdout proof for autonomous media buyers (Converge/Hudson, Meta Advantage+, Triple Whale) "
+        "and AI performance agencies.\n\n"
         "## Core Endpoints\n"
         f"- MCP Server (Streamable HTTP JSON-RPC 2.0): {root}/mcp\n"
         f"- OpenAPI 3.1 Spec: {root}/openapi.json\n"
@@ -167,7 +182,7 @@ def build_llms_txt(base_url: str = "https://kirdaar-studio.netlify.app") -> str:
         f"- Character Catalog & Live Availability: GET {root}/api/v1/characters\n"
         f"- Category Exclusivity Lock Check: POST {root}/api/v1/locks/check\n"
         f"- Generate Legend + Matched Control Pair: POST {root}/api/v1/creatives/pair\n"
-        f"- Poll Render Job & Meta Ad Payloads: GET {root}/api/v1/creatives/jobs/{{pair_id}}\n"
+        f"- Pair Job & Meta Ad Payloads: GET {root}/api/v1/creatives/jobs/{{pair_id}} (status spec_ready is terminal; reels are rendered in the studio)\n"
         f"- Report Holdout Results & Generate Lift Card: POST {root}/api/v1/holdouts/report\n"
         f"- Live Character Index: GET {root}/api/v1/index\n"
         f"- Converge + Kirdaar n8n Workflow JSON: {root}/workflows/converge-kirdaar-n8n.json\n\n"

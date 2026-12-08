@@ -54,6 +54,13 @@ class AgentDistributionTests(unittest.TestCase):
         assert polled is not None
         self.assertEqual(polled["pair_id"], pair["pair_id"])
         self.assertEqual(polled["render_job"]["job_id"], pair["render_job"]["job_id"])
+        for job in (pair["render_job"], polled["render_job"]):
+            self.assertEqual(job["status"], "spec_ready")
+            self.assertTrue(job["terminal"])
+            self.assertTrue(job["requires_studio_render"])
+            self.assertIn("arm=character", job["studio_render_url"]["character_arm"])
+            self.assertIn("arm=control", job["studio_render_url"]["control_arm"])
+            self.assertFalse(job["webhook_sent"])
 
     def test_mcp_generate_pair_and_report_holdout_end_to_end(self) -> None:
         gen_resp = handle_mcp_request(
@@ -117,6 +124,9 @@ class AgentDistributionTests(unittest.TestCase):
         self.assertIn("/mcp", llms)
         self.assertIn("/openapi.json", llms)
         self.assertIn("INR 50,000/quarter", llms)
+        self.assertTrue(llms.startswith("# Kirdaar\n"))
+        self.assertLess(llms.index("ad studio for brands"), llms.index("## Core Endpoints"))
+        self.assertEqual(manifest["name"], "io.github.f2012493/kirdaar-mcp")
 
         wf = build_n8n_workflow()
         self.assertEqual(len(wf["nodes"]), 4)

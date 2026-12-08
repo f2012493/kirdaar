@@ -497,14 +497,7 @@ class KirdaarDB:
                 "asci_disclosure": compliance["asci_ai_label"],
             },
         }
-        render_job = {
-            "job_id": f"JOB-{pair_id}",
-            "pair_id": pair_id,
-            "status": "queued",
-            "status_url": f"{self.base_url}/api/v1/creatives/jobs/{pair_id}",
-            "webhook_url": payload.get("webhook_url"),
-            "estimated_seconds": 45,
-        }
+        render_job = self._render_job(pair_id, char["id"], payload.get("webhook_url"))
         tracking["meta_ad_payload"] = meta_ad_payload
         tracking["render_job"] = render_job
 
@@ -545,6 +538,26 @@ class KirdaarDB:
             "report_endpoint": f"{self.base_url}/api/v1/holdouts/report",
         }
 
+    def _render_job(self, pair_id: str, character_id: str, webhook_url: Optional[str] = None) -> Dict[str, Any]:
+        """Job state for a pair. MP4s are not rendered automatically yet: the pair ends at "spec_ready"
+        (scripts, shots, Meta payloads and tracking are final) and the reels are made in the studio.
+        The status is terminal, so polling loops stop on the first read."""
+        return {
+            "job_id": f"JOB-{pair_id}",
+            "pair_id": pair_id,
+            "status": "spec_ready",
+            "terminal": True,
+            "requires_studio_render": True,
+            "studio_render_url": {
+                "character_arm": f"{self.base_url}/#make/{character_id}?pair={pair_id}&arm=character",
+                "control_arm": f"{self.base_url}/#make/{character_id}?pair={pair_id}&arm=control",
+            },
+            "status_url": f"{self.base_url}/api/v1/creatives/jobs/{pair_id}",
+            "webhook_url": webhook_url,
+            "webhook_sent": False,
+            "note": "Automated MP4 rendering is not live yet. The pair spec is final; render both reels in the studio, then upload them with meta_ad_payload.",
+        }
+
     def get_creative_pair(self, pair_id: str) -> Optional[Dict[str, Any]]:
         row = self.conn.execute("SELECT * FROM creative_pairs WHERE id = ?", (pair_id,)).fetchone()
         if not row:
@@ -565,12 +578,7 @@ class KirdaarDB:
             "control_reel": json.loads(d["control_reel_json"]),
             "tracking": tracking,
             "meta_ad_payload": tracking.get("meta_ad_payload"),
-            "render_job": tracking.get("render_job") or {
-                "job_id": f"JOB-{d['id']}",
-                "pair_id": d["id"],
-                "status": "queued",
-                "status_url": f"{self.base_url}/api/v1/creatives/jobs/{d['id']}",
-            },
+            "render_job": self._render_job(d["id"], d["character_id"], (tracking.get("render_job") or {}).get("webhook_url")),
             "compliance": json.loads(d["compliance_json"]),
             "report_endpoint": f"{self.base_url}/api/v1/holdouts/report",
         }

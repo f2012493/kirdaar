@@ -59,7 +59,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "kirdaar_generate_pair",
         "title": "Generate Legend & Control Creative Pair",
-        "description": "Generate 1 Kirdaar Character Reel + 1 Matched No-Character Control Reel (identical offer, format, CTA, length) with unique first-party tracking/UTM links, Meta ad-ready payloads, async render job ID, and ASCI AI-ad compliance metadata.",
+        "description": "Generate 1 Kirdaar Character Reel + 1 Matched No-Character Control Reel (identical offer, format, CTA, length) with unique first-party tracking/UTM links, Meta ad-ready payloads, a render job that returns status spec_ready (reels are rendered in the studio), and ASCI AI-ad compliance metadata.",
         "annotations": {
             "title": "Generate Legend & Control Creative Pair",
             "readOnlyHint": False,
@@ -77,7 +77,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "character_id": {"type": "string"},
                 "language": {"type": "string", "enum": ["en", "hi", "hinglish"], "default": "en"},
                 "format": {"type": "string", "default": "reel_9x16"},
-                "webhook_url": {"type": "string", "format": "uri", "description": "Optional callback URL invoked when 9:16 MP4 renders finish."},
+                "webhook_url": {"type": "string", "format": "uri", "description": "Optional callback URL, stored with the pair. Not called yet: automated MP4 rendering is not live, so jobs end at status spec_ready."},
                 "fatigue_context": {
                     "type": "object",
                     "description": "Optional signal from autonomous media buyer (e.g. Converge/Hudson CPA spike or frequency cap).",
