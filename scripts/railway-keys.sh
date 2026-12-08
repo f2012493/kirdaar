@@ -1,7 +1,7 @@
 #!/bin/bash
 # Puts the studio's provider keys and business details on the linked Railway service.
 # Keys are typed with hidden input and sent to Railway on stdin: never echoed, never on a command line, never in a file.
-# Leave any answer blank to keep what Railway already has. Run from the repo after `railway login` and `railway link`.
+# Keys Railway already has are skipped (--all asks for every one); leave an answer blank to skip it. Run from the repo after `railway login` and `railway link`.
 set -euo pipefail
 command -v railway >/dev/null || { echo "Install the Railway CLI first: npm install -g @railway/cli"; exit 1; }
 railway status >/dev/null 2>&1 || { echo "Run 'railway login' and 'railway link' first."; exit 1; }
@@ -10,13 +10,17 @@ have=$(railway variable list --kv 2>/dev/null | cut -d= -f1 || true)
 set_var() {   # name, value on stdin
   railway variable set "$1" --stdin --skip-deploys >/dev/null && echo "  $1 saved"
 }
+# Anything Railway already has is skipped; run with --all to replace a key.
+ALL=0; [ "${1:-}" = "--all" ] && ALL=1
+isset() { [ "$ALL" = 0 ] && [[ " $(echo $have) " == *" $1 "* ]]; }
 secret() {    # name, prompt
-  local v; [[ " $have " == *" $1 "* ]] && echo "  ($1 is already set; Enter keeps it)"
+  local v; if isset "$1"; then echo "  $1 already set"; return 0; fi
   read -r -s -p "$2: " v; echo
   [ -n "$v" ] && printf '%s' "$v" | set_var "$1"; return 0
 }
 plain() {
-  local v; read -r -p "$2: " v
+  local v; if isset "$1"; then echo "  $1 already set"; return 0; fi
+  read -r -p "$2: " v
   [ -n "$v" ] && printf '%s' "$v" | set_var "$1"; return 0
 }
 
