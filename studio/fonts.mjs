@@ -1,11 +1,16 @@
 // Caption fonts for ffmpeg drawtext. An env var wins; otherwise the first font that exists on this
-// machine: the Linux packages the Docker image installs, then Windows (the old spark-pc host), then macOS.
+// machine: the Montserrat Black shipped in fonts/, the Linux packages the Docker image installs, then Windows (the old spark-pc host), then macOS.
 // Last resort: fontconfig's best match. Throws a clear error rather than handing ffmpeg a missing path.
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 const CANDIDATES = {
   caption: [
+    path.join(HERE, "fonts", "Montserrat-Black.ttf"),   // shipped with the code (SIL OFL, fonts/Montserrat-OFL.txt)
     "/usr/share/fonts/opentype/montserrat/Montserrat-Black.otf",
     "/usr/share/fonts/truetype/montserrat/Montserrat-Black.ttf",
     "C:\\Windows\\Fonts\\Montserrat-Black.ttf",

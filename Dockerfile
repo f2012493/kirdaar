@@ -4,7 +4,7 @@
 FROM node:22-bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 ffmpeg fontconfig fonts-montserrat fonts-liberation2 ca-certificates \
+ && apt-get install -y --no-install-recommends python3 ffmpeg fontconfig fonts-liberation2 ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
