@@ -94,7 +94,7 @@ function wireCards(root) {
 function startCreate(formatId) {
   const go = () => { location.hash = "workspace/create" + (formatId ? "/" + formatId : ""); };
   if (K().me) return go();
-  K().signIn(go, studio() ? "Sign in with your email to make this format." : "Sign in with your work email to make this format. Your first 2 videos are free.");
+  K().signIn(go, studio() ? "Sign in to make this format." : "Sign in with your work email to make this format. Your first 2 videos are free.");
 }
 
 /* ---------- landing sections */
@@ -254,7 +254,7 @@ async function renderWorkspace(path) {
   const [sub = "overview", a, b, c] = path;
   if (K().mode && K().mode !== "server") { root.innerHTML = `<div class="g-empty"><h3>The studio is offline</h3><p>The workspace needs the Kirdaar studio. Try again in a few minutes.</p></div>`; return; }
   if (!K().me) {
-    root.innerHTML = `<div class="g-empty" style="max-width:620px;margin:40px auto"><h3>Your growth workspace</h3><p>Brand kit, storyboards, your video library and the scoreboard, for your whole team. Sign in with your ${studio() ? "email" : "work email; your first 2 videos are free"}.</p><button class="btn acc" id="gSignIn">Sign in</button></div>`;
+    root.innerHTML = `<div class="g-empty" style="max-width:620px;margin:40px auto"><h3>Your growth workspace</h3><p>Brand kit, storyboards, your video library and the scoreboard, for your whole team. ${studio() ? "Sign in with Google." : "Sign in with your work email; your first 2 videos are free."}</p><button class="btn acc" id="gSignIn">Sign in</button></div>`;
     $("#gSignIn").addEventListener("click", () => K().signIn(() => renderWorkspace(path)));
     return;
   }

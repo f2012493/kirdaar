@@ -3180,7 +3180,7 @@ function renderContest(s){
   contestPoll = setInterval(() => { if($("#contest").hidden){ clearInterval(contestPoll); clearInterval(contestTick); return; } loadContest(); }, 30e3);
 }
 async function openEnter(){
-  if(!me) return signIn(() => openEnter(), "Sign in with your email to enter the contest.");
+  if(!me) return signIn(() => openEnter(), "Sign in to enter the contest.");
   let mine;
   try{ mine = (await sapi("api/contest/mine")).reels || []; }catch(e){ if(e.status === 401){ me = null; renderAcct(); } toast(e.message || studioMsg(e)); return; }
   if(!mine.length){
@@ -3383,7 +3383,7 @@ function countryOptions(){
   return COUNTRIES.map(c => [c, (dn && dn.of(c)) || c]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("");
 }
 async function openTopup(need){
-  if(!me) return signIn(() => openTopup(need), "Sign in with your email to top up your wallet.");
+  if(!me) return signIn(() => openTopup(need), "Sign in to top up your wallet.");
   let wl;
   try{ wl = WALLET = await sapi("api/wallet"); }catch(e){ if(e.status===401){ me = null; renderAcct(); } toast(studioMsg(e)); return; }
   const amounts = wl.amounts?.length ? wl.amounts : [500, 2000, 5000, 10000];
@@ -3822,13 +3822,28 @@ function renderAcct(){
   if(engine.mode!=="server"){ b.hidden = true; return; }
   b.hidden = false; b.textContent = me ? me.org : "Sign in"; loadPlans(); loadWallet();
   dispatchEvent(new CustomEvent("castly:me", { detail: me }));
-  b.title = me ? `Signed in as ${me.email}. Click to sign out.` : "Sign in with your email";
+  b.title = me ? `Signed in as ${me.email}. Click to sign out.` : "Sign in";
 }
 $("#acct").addEventListener("click", () => { if(me) openBilling(); else signIn(); });
 function modal(html){ const m = $("#modal"); m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><button class="x" id="mx">Close</button>${html}</div>`; m.hidden = false; $("#mx").addEventListener("click", closeModal); m.addEventListener("click", e => { if(e.target===m) closeModal(); }, {once:true}); return m; }
 const setBusy = (b, on) => { if(!b) return; b.disabled = on; b.classList.toggle("busy", on); };
 function closeModal(){ $("#modal").hidden = true; $("#modal").innerHTML = ""; }
+/* Email codes are off for now (Railway blocks SMTP); sign-in is Continue with Google only. Set true to bring the code form back. */
+const EMAIL_CODES = false;
 function signIn(then, why){
+  const google = !!(typeof CONFIG!=="undefined" && CONFIG && CONFIG.googleClientId);
+  if(!EMAIL_CODES){
+    modal(`<h3 class="disp">Sign in</h3>
+    ${why?`<p style="margin:0">${esc(why)}</p>`:""}
+    <p class="muted" style="margin:0">Continue with your Google account. Your wallet is tied to its email, so use the one you'll keep.</p>
+    ${google?`<div id="siGoogle" style="min-height:44px;display:grid;justify-items:center;align-items:center"></div>`:""}
+    <div class="status" id="siStatus" aria-live="polite">${google?"":"Sign-in is paused for a moment. Refresh the page and try again."}</div>`);
+    if(google) googleButton($("#siGoogle"), async credential => {
+      try{ me = (await api("api/auth/google", {credential})).user; track("signin_done"); renderAcct(); closeModal(); toast(`Signed in to ${me.org}`); loadMine(); if(then) then(); else if(!$("#campaigns").hidden) renderCampaigns(); }
+      catch(e){ const st = $("#siStatus"); if(st) st.textContent = e.message || "Google sign-in didn't go through. Try again."; }
+    }, () => { const st = $("#siStatus"); if(st) st.textContent = "Google sign-in couldn't load. Check your connection or ad blocker, then refresh."; });
+    return;
+  }
   modal(`<h3 class="disp">Sign in with your email</h3>
     ${why?`<p style="margin:0">${esc(why)}</p>`:""}
     <p class="muted" style="margin:0">${(typeof CONFIG!=="undefined"&&CONFIG&&CONFIG.mode==="studio")?"Any email works. Your wallet is tied to it, so use the one you'll keep.":"Kirdaar is for brand and agency teams, so personal addresses (Gmail, Yahoo and the like) aren't accepted. Your company's domain becomes your workspace."}</p>
@@ -3869,12 +3884,12 @@ let gsiP;
 function loadGsi(){
   return gsiP ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.onload = ok; s.onerror = () => { gsiP = null; no(); }; document.head.appendChild(s); });
 }
-function googleButton(slot, onCredential){
+function googleButton(slot, onCredential, onFail){
   loadGsi().then(() => {
     if(!slot.isConnected) return;
     google.accounts.id.initialize({ client_id: CONFIG.googleClientId, ux_mode: "popup", context: "signin", callback: r => { if(slot.isConnected && r?.credential) onCredential(r.credential); } });
     google.accounts.id.renderButton(slot, { type: "standard", theme: "filled_black", size: "large", text: "continue_with", shape: "pill", logo_alignment: "left", width: Math.max(200, Math.min(400, slot.clientWidth || 320)) });
-  }).catch(() => { if(slot.isConnected){ slot.hidden = true; const o = $("#siOr"); if(o) o.hidden = true; $("#siEmail")?.focus(); } });
+  }).catch(() => { if(slot.isConnected){ slot.hidden = true; const o = $("#siOr"); if(o) o.hidden = true; $("#siEmail")?.focus(); if(onFail) onFail(); } });
 }
 
 /* ---------- Launch ---------- */
@@ -3923,7 +3938,7 @@ function wireCopy(root){ root.querySelectorAll("[data-copy]").forEach(b => b.add
 async function renderCampaigns(){
   const B = $("#campBody");
   if(engine.mode!=="server"){ B.innerHTML = `<div class="panel"><p style="margin:0">Campaigns, tracking and launch run on castly. This copy is the studio preview.</p></div>`; return; }
-  if(!me){ B.innerHTML = `<div class="panel stack"><p style="margin:0">Sign in with your email to see your team's campaigns.</p><div><button class="btn acc" id="cSign">Sign in</button></div></div>`; $("#cSign").addEventListener("click", () => signIn()); return; }
+  if(!me){ B.innerHTML = `<div class="panel stack"><p style="margin:0">Sign in to see your team's campaigns.</p><div><button class="btn acc" id="cSign">Sign in</button></div></div>`; $("#cSign").addEventListener("click", () => signIn()); return; }
   try{
     await getOffer();
     if(openCampaign) return renderCampaign((await api(`api/campaigns/${openCampaign}`)).campaign, (await api(`api/campaigns/${openCampaign}/pack`)));
