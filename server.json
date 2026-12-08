@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.f2012493/kirdaar-mcp",
+  "title": "Kirdaar Studio — Legend Creative & Holdout MCP",
+  "description": "Cast loved characters in ad reels, check category locks, and prove lift against a plain control.",
+  "repository": {
+    "url": "https://github.com/f2012493/kirdaar",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://kirdaar-studio.netlify.app/#agents",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kirdaar-studio.netlify.app/mcp"
+    }
+  ]
+}

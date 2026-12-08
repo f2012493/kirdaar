@@ -143,11 +143,8 @@ def build_mcp_registry_manifest(base_url: str = "https://kirdaar-studio.netlify.
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "io.github.f2012493/kirdaar-mcp",
         "title": "Kirdaar Studio — Legend Creative & Holdout MCP",
-        "description": (
-            "Autonomous creative-attention supply for media buyers: list 52 cultural legends with live "
-            "Category Exclusivity Lock status, generate Legend + Matched Control ad pairs with ASCI compliance, "
-            "and report holdout lift to the Character Index."
-        ),
+        "description": "Cast loved characters in ad reels, check category locks, and prove lift against a plain control.",
+        "repository": {"url": "https://github.com/f2012493/kirdaar", "source": "github"},
         "version": "1.0.0",
         "websiteUrl": f"{root}/#agents",
         "remotes": [{"type": "streamable-http", "url": f"{root}/mcp"}],
