@@ -34,7 +34,7 @@ const fv = await import("../freevideo.mjs");
 const reels = await import("../reels.mjs");
 
 const API = "https://api.higgsfield.ai";
-const IMAGE_MODEL = "bytedance/seedream-5.0";
+const { DEFAULT_IMAGE_MODEL: IMAGE_MODEL, DEFAULT_IMAGE_USD: IMAGE_USD } = await import("../video.mjs");
 const BUSINESS = "CASTLY_LEGAL_NAME=Kirdaar Studio Pvt Ltd\nCASTLY_GSTIN=27ABCDE1234F1Z5\nCASTLY_STATE=MH\nCASTLY_UPI_ID=castly@upi\n";
 const ORG = "acme.in", EMAIL = "buyer@acme.in";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
@@ -78,7 +78,7 @@ function signIn() {
   return token;
 }
 // The buyer confirms today's per-still price; a test can override confirmPriceInr (or set it undefined).
-const STILL_INR = () => w.priceInr(0.054);
+const STILL_INR = () => w.priceInr(IMAGE_USD);
 async function image(body, token) {
   body = { confirmPriceInr: STILL_INR(), ...body };
   const req = { method: "POST", url: "/api/image", headers: token ? { cookie: "roster_session=" + token } : {}, socket: {}, body };
@@ -103,7 +103,7 @@ test("image costs a still and saves png", async () => {
   const cs = charges();
   assert.equal(cs.length, 1);
   assert.equal(cs[0].label, "Storyboard still · shot 2");
-  assert.equal(cs[0].paise, w.priceInr(0.054) * 100);
+  assert.equal(cs[0].paise, w.priceInr(IMAGE_USD) * 100);
   assert.equal(w.balance(ORG).heldInr, 0, "the hold is released after the charge");
   // the same still again is free
   const again = await image({ prompt: "Sherlock on a rainy street", w: 768, h: 1344, seed: 3, shot: 2 }, token);

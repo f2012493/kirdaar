@@ -114,7 +114,7 @@ test("status url on another host is refused", async () => {
 test("image: default model, price, ext", async () => {
   const calls = stub(happy(["queued", "completed"]));
   const r = await V.generateImage({ prompt: "a poster", refs, aspect: "9:16" });
-  assert.ok(r.buf.length > 0); assert.equal(r.ext, "png"); assert.equal(r.costUsd, 0.054);
+  assert.ok(r.buf.length > 0); assert.equal(r.ext, "png"); assert.equal(r.costUsd, V.DEFAULT_IMAGE_USD);
   assert.equal(r.model, V.DEFAULT_IMAGE_MODEL);
   const sub = calls.find(c => c.method === "POST" && c.url === `${API}/${r.model}`);
   assert.equal(JSON.parse(sub.body).aspect_ratio, "9:16");
@@ -270,4 +270,18 @@ test("the console's one-piece API key (KEY_ID:KEY_SECRET) works in HIGGSFIELD_KE
     process.env.HIGGSFIELD_CREDENTIALS = "kid3:secret789";
     assert.deepEqual(V.hfCreds(), { id: "kid3", secret: "secret789" });
   } finally { process.env.HIGGSFIELD_KEY_ID = id; process.env.HIGGSFIELD_KEY_SECRET = sec; delete process.env.HIGGSFIELD_CREDENTIALS; }
+});
+
+test("upload: the provider's upload_headers replace ours case-insensitively, so the presigned PUT is signed for exactly them", async () => {
+  const calls = stub((url, init) => {
+    if (url.endsWith("/files/generate-upload-url")) return json({ public_url: "https://cdn.example/x.jpg", upload_url: "https://s3.example/put?sig=1", upload_headers: { "Content-Type": "image/jpeg", "x-amz-tagging": "retention=temporary" } });
+    if (url.startsWith("https://s3.example/")) return new Response("", { status: 200 });
+    return happy(["completed"])(url, init);
+  });
+  await V.generateShot({ ...shot, refs: [{ buf: Buffer.from("fresh-ref-" + Date.now()), name: "b.jpg" }] }, "higgsfield").catch(() => {});
+  const put = calls.find(c => c.url.startsWith("https://s3.example/"));
+  assert.ok(put, "the file was uploaded");
+  assert.equal(put.headers["content-type"], "image/jpeg");
+  assert.equal(put.headers["x-amz-tagging"], "retention=temporary");
+  assert.equal(put.headers.authorization, undefined, "no Higgsfield credentials go to storage");
 });

@@ -35,8 +35,9 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x"), p = url.pathname;
   const body = await readBody(req);
   if (p === "/stats") return json(res, 200, { submits: order.length, order, completed, refused, open: [...reqs.values()].filter(r => !r.done).length });
-  if (p === "/files/generate-upload-url" && req.method === "POST") { const id = crypto.randomUUID(); return json(res, 200, { upload_url: `${base(req)}/upload/${id}`, public_url: `${base(req)}/files/${id}.jpg`, upload_headers: {} }); }
-  if (p.startsWith("/upload/") && req.method === "PUT") { res.writeHead(200); return res.end(); }
+  if (p === "/files/generate-upload-url" && req.method === "POST") { const id = crypto.randomUUID(); return json(res, 200, { upload_url: `${base(req)}/upload/${id}`, public_url: `${base(req)}/files/${id}.jpg`, upload_headers: { "Content-Type": "image/jpeg", "x-amz-tagging": "retention=temporary" } }); }
+  // Like S3's presigned PUT: signed for one Content-Type; a merged "image/jpeg, image/jpeg" fails the signature.
+  if (p.startsWith("/upload/") && req.method === "PUT") { const ct = req.headers["content-type"] || ""; if (ct.includes(",") || req.headers.authorization) { res.writeHead(403); return res.end("<Error><Code>SignatureDoesNotMatch</Code></Error>"); } res.writeHead(200); return res.end(); }
   if (p.startsWith("/files/") || p === "/out/still.jpg") return file(res, STILL, "image/jpeg");
   if (p === "/out/clip.mp4") return file(res, CLIP, "video/mp4");
   if (p.startsWith("/estimate/") && req.method === "POST") return json(res, 200, { usd: USD });

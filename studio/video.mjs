@@ -92,7 +92,8 @@ export const DEFAULT_MODEL = { local: "fasth3", gemini: "gemini-omni-1.2-flash",
 export const HOLDOUT_MODEL = "xai/grok-imagine-video/v1.5/reference-to-video";
 export const holdoutModel = () => env("ROSTER_HF_HOLDOUT_MODEL") || HOLDOUT_MODEL;
 // Stills: Seedream 5.0 at $0.054 is the design's default; its Higgsfield endpoint id is unconfirmed, so it is configurable.
-export const DEFAULT_IMAGE_MODEL = "bytedance/seedream-5.0", DEFAULT_IMAGE_USD = 0.054;
+// Seedream answers 404 model_not_found on Higgsfield (8 Dec 2026); Grok Image 2.0 at 1k estimates $0.060 a still.
+export const DEFAULT_IMAGE_MODEL = "xai/grok-imagine-image-2.0", DEFAULT_IMAGE_USD = 0.06;
 const ALIAS = { veo: "gemini", google: "gemini" };
 export const backendOf = name => ALIAS[name] || name;
 
@@ -310,7 +311,11 @@ async function hfUpload(r) {
   const up = await (await fetchRetry(`${base}/files/generate-upload-url`, { method: "POST", headers: { ...hfAuth(), "content-type": "application/json" }, body: JSON.stringify({ content_type: ct }) }, { what: "higgsfield upload url" })).json();
   if (!up.upload_url || !up.public_url) throw new Error("higgsfield: no upload url in the reply");
   // Presigned storage: no Higgsfield credentials go there.
-  await fetchRetry(up.upload_url, { method: "PUT", headers: { "content-type": ct, ...(up.upload_headers || {}) }, body: r.buf }, { what: "higgsfield upload", timeoutMs: 120000 });
+  // The URL is signed for exactly the headers Higgsfield names (Content-Type, x-amz-tagging): merge them by lowercase name,
+  // or fetch sends "content-type: image/jpeg, image/jpeg" and storage answers 403 SignatureDoesNotMatch.
+  const put = { "content-type": ct };
+  for (const [k, v] of Object.entries(up.upload_headers || {})) put[k.toLowerCase()] = String(v);
+  await fetchRetry(up.upload_url, { method: "PUT", headers: put, body: r.buf }, { what: "higgsfield upload", timeoutMs: 120000 });
   loadUploads().set(h, { url: up.public_url, at: Date.now() }); saveUploads();
   return up.public_url;
 }
