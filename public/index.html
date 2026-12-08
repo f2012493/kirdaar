@@ -1,7 +1,4 @@
 <!doctype html><html lang="en" class="studio"><head><meta charset="utf-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=c12c20ec-3fbe-4c9e-97cc-466570df8e89
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kirdaar · Cast legends people already love. Prove they beat your ads.</title>
 <meta name="description" content="Converge and Meta optimize your spend. Kirdaar gives them English & Hindi ads people don't skip—starring Birbal, Tenali Raman, Sherlock Holmes, and 50+ icons, each paired with a plain control to prove real CPA lift.">
@@ -25,6 +22,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="growth.css?v=56eac1c371">
 <link rel="stylesheet" href="/kirdaar2026.css">
+<style>html.studio .pill.ok{background:#E8F5EE;color:#0E7A3D}html.studio .pill.warn{background:#FEF5E7;color:#8A5A00}html.studio .pill.bad{background:#FDECEC;color:#B3261E}html.studio .pill.info,html.studio .pill.evergreen{background:#E8EEF9;color:#1F4E9E}</style>
 <style>
 /* Layout: a dark, media-first studio. Full-bleed hero carousel, a rail of character tiles, a composer bar, and finished ads in device frames. One deliberate dark look. */
 :root{
@@ -493,7 +491,7 @@ html.studio .g-eyebrow{font:600 var(--t-sm) var(--body);letter-spacing:0;text-tr
 html.studio .xhero{display:none}
 html.studio header.nav{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 html.studio #brandMenu{display:none!important}
-html.studio:not([data-panel="formats"],[data-panel="make"],[data-panel="workspace"],[data-panel="campaigns"],[data-panel="wallet"]) :is(#wPill,#navStart){display:none!important}
+html.studio:not([data-panel="formats"],[data-panel="make"],[data-panel="workspace"],[data-panel="campaigns"],[data-panel="wallet"]) #wPill{display:none!important}
 html.studio:is([data-panel="formats"],[data-panel="make"],[data-panel="workspace"],[data-panel="campaigns"],[data-panel="wallet"]) .navbrief{display:none}
 html.studio nav.tabs :is(button,a.tablink){background:none;color:var(--mut);border-radius:0}
 html.studio nav.tabs :is(button,a.tablink):hover{color:var(--fg)}
@@ -869,6 +867,10 @@ details.adv>summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--mu
 <section id="studio" role="tabpanel" aria-label="Home" style="padding-top:0">
   <div class="wrap studio-only ag">
     <div class="k26-hero"><h1 class="disp">Cast legends people already love. Prove they beat your ads.</h1><p class="k26-sub">Converge and Meta optimize your spend. Kirdaar gives them English &amp; Hindi ads people don't skip—starring Birbal, Tenali Raman, Sherlock Holmes, and 50+ icons, each paired with a plain control to prove real CPA lift.</p><form class="k26-form" id="heroForm" aria-label="Generate 2 free reels from your product URL"><input id="heroUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="url" placeholder="Paste your product URL" aria-label="Paste your product URL" required><button class="btn acc" type="submit" id="heroSubmit">Make 2 free reels →</button></form><p class="k26-micro"><span>First 2 reels + matched control free · No card required · ₹500/render after</span> <a href="/report/sample" style="color:var(--fg);font-weight:600">See a live split-test report →</a></p></div>
+    <h2 class="disp" id="castH" style="font-size:clamp(28px,3.4vw,42px);margin:clamp(36px,4vw,56px) 0 0">The cast</h2>
+    <div class="ag-filters" id="agFilters" role="group" aria-label="Show characters by kind"></div>
+    <div class="roster first" id="roster" aria-live="polite"><button class="rcard big" type="button" data-id="birbal"><span class="ph"><img src="/art/home/birbal-lead.webp" alt="" width="480" height="600" decoding="async"><span class="seen">Comic, game</span></span><h2>Birbal</h2><p>The original problem-solver. Good for fintech &amp; payments, edtech, food &amp; beverage.</p></button></div>
+    <button class="btn ghost ag-more" id="agMore" type="button" hidden></button>
     <div class="who" hidden><div class="disp" id="heroName"></div><div class="dots" id="dots"></div></div>
   </div>
 
@@ -1288,7 +1290,7 @@ details.adv>summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--mu
 <section id="agents" role="tabpanel" aria-labelledby="t-agents" hidden><div class="wrap"><div class="lbl" style="color:var(--acc)">Creative Attention API + MCP</div><h1 class="disp" style="font-size:clamp(38px,6vw,74px);margin:6px 0 12px">For AI Agents &amp; Growth Platforms</h1><p class="muted" style="max-width:68ch;font-size:17px">Autonomous media buyers like Converge (Hudson), Meta Advantage+, and in-house growth agents call Kirdaar programmatically when creative fatigue spikes—spinning up fresh legend reels paired with matched no-character controls.</p><div class="cols2" style="margin-top:28px"><div class="panel"><div class="lbl">1 · Connect via MCP</div><h2 class="disp" style="font-size:28px;margin:6px 0 8px">MCP Server Config</h2><pre class="codeblock" id="mcpConfigCode">{
   "mcpServers": {
     "kirdaar": {
-      "url": "/mcp",
+      "url": "https://kirdaar-studio.netlify.app/mcp",
       "transport": "streamable-http"
     }
   }
@@ -1707,7 +1709,7 @@ function goMake(focus){
 // Older callers asked for the builder on the home page; it now lives on the character page.
 function goStudio(anchor){ if(anchor === "#mkSec") return goMake(); if(!$("#studio").hidden){ $(anchor)?.scrollIntoView({behavior:reduced?"auto":"smooth"}); return; } location.hash="studio"; setTimeout(()=>$(anchor)?.scrollIntoView(),50); }
 $("#navStart").addEventListener("click", () => { track("make_click"); if(isStudio()) return goMake("#mUrl"); location.hash = me ? "workspace/create" : "formats"; });
-$("#heroStart").addEventListener("click", () => { track("make_click"); goMake("#mUrl"); });
+$("#heroStart")?.addEventListener("click", () => { track("make_click"); goMake("#mUrl"); });
 $("#navCast")?.addEventListener("click", e => { e.preventDefault(); goStudio(document.documentElement.classList.contains("studio") ? "#roster" : "#castSec"); });
 $("#licMake")?.addEventListener("click", () => { track("make_click"); goMake("#mUrl"); });
 // "For brands": its menu is fixed-position so the phone's scrolling tab row can't clip it; the nav's backdrop-filter
@@ -1733,13 +1735,14 @@ function instant(url, pickStar){
   goMake(); $("#mOut").innerHTML = ""; $("#mUrl").value = url; autoWrite = { pickStar };
   setTimeout(() => $("#mUrlForm").requestSubmit(), 80);
 }
-$("#heroForm").addEventListener("submit", e => { e.preventDefault(); instant($("#heroUrl").value, true); });
-$("#heroPilot").addEventListener("click", () => openPilot("hero"));
+// #heroForm is wired by /kirdaar2026.js (hero URL -> #make with the top-3 picks).
+$("#heroPilot")?.addEventListener("click", () => openPilot("hero"));
 
 /* ---------- Hero ---------- */
 const HERO = ["sherlock","alice","wukong","eliza","tenali","dracula","quixote"];
 let heroI = 0, heroT = null;
 function renderHero(){
+  if(!$("#slides") || !$("#dots")) return; // the 2026 hero has no slideshow
   // Slide 0 is in the HTML (preloaded); the rest get their picture just before they show.
   $("#slides").insertAdjacentHTML("beforeend", HERO.slice(1).map(() => `<div class="slide"></div>`).join(""));
   $("#dots").innerHTML = HERO.map((k,i) => `<button aria-label="${esc(spec(k).name)}" aria-current="${i===0}"></button>`).join("");
@@ -2330,6 +2333,7 @@ $("#cMarket").addEventListener("change", renderClearance);
 function renderProof(){
   const reported = ledger.filter(l=>l.results), decided = queue.filter(q=>q.decision), approved = decided.filter(q=>q.decision==="approved").length;
   const brands = new Set(ledger.map(l=>l.brand)), repeat = [...brands].filter(b=>ledger.filter(l=>l.brand===b).length>1).length, wins = reported.filter(l=>l.results.charCpa<l.results.holdCpa).length;
+  if(!$("#kpis") || !$("#index")) return; // the 2026 Character Index panel renders #liveIndex instead
   $("#kpis").innerHTML = [[ledger.length,"Licences issued in this browser"],[brands.size?`${repeat}/${brands.size}`:"–","Brands with a repeat lock"],[decided.length?Math.round(approved/decided.length*100)+"%":"–","Owner approval rate"],[reported.length?`${wins}/${reported.length}`:"–","Campaigns where the character beat the holdout"]].map(([v,t])=>`<div class="kpi"><div class="v disp">${v}</div><div class="t">${esc(t)}</div></div>`).join("");
   $("#index").innerHTML = `<thead><tr><th>Licence</th><th>Character</th><th>Category · market</th><th>Character CPA (₹)</th><th>Holdout CPA (₹)</th><th>Lift</th><th></th></tr></thead><tbody>` + (ledger.length ? ledger.map((l,i)=>{ const r=l.results, lift=r?Math.round((r.holdCpa-r.charCpa)/r.holdCpa*100):null;
     return `<tr><td class="mono">${esc(l.id)}</td><td>${esc(spec(l.charKey).name)}</td><td>${esc(l.category)} · ${esc(l.market)}</td><td><input type="text" inputmode="decimal" id="cc${i}" aria-label="Character CPA" value="${r?r.charCpa:""}" placeholder="from ad account"></td><td><input type="text" inputmode="decimal" id="hc${i}" aria-label="Holdout CPA" value="${r?r.holdCpa:""}" placeholder="from ad account"></td><td>${lift===null?"–":`<span class="pill ${lift>0?"ok":"bad"}">${lift>0?"+":""}${lift}%</span>`}</td><td><button class="btn ghost sm" data-rep="${i}">Record</button></td></tr>`; }).join("") : `<tr><td colspan="7" class="muted">Issue a licence, run both ads, then record each side's cost per acquisition here.</td></tr>`) + `</tbody>`;
@@ -2945,6 +2949,7 @@ async function wdApi(path, body){
 // A refused token: drop it and hide the admin tabs again (true), or leave it for any other error (false).
 function wdRefused(e){ if(e && (e.status === 401 || e.status === 403)){ try{ localStorage.removeItem("castly:admin"); }catch(x){} applySite(); return true; } return false; }
 function wdShowRefused(e){
+  if(!$("#wdBody")) return;
   WD.d = null; WD.armed = ""; WD.busy = "";
   $("#wdBody").innerHTML = `<div class="note bad" role="alert">${esc(e.message || "Admin token required.")}</div><div><button class="btn ghost sm" id="wdRe">Try another token</button></div>`;
   $("#wdRe").addEventListener("click", renderWalletDesk);
@@ -3218,7 +3223,7 @@ async function openEnter(){
 // Every studio-only path checks CONFIG.mode === "studio"; play-only and full never reach them.
 const isStudio = () => CONFIG.mode === "studio";
 const isAdmin = () => { try{ return !!localStorage.getItem("castly:admin"); }catch(e){ return false; } };
-const ADMIN_PANELS = new Set(["vault", "clearance", "plan"]);
+const ADMIN_PANELS = new Set(["vault", "plan"]);
 // What a buyer sees for each refusal the studio API can give. Never names the video provider or the house's credit.
 const STUDIO_ERR = {
   rendering_offline: "Rendering is offline for a moment. Your wallet wasn't charged.",
@@ -4113,7 +4118,7 @@ const cfgP = fetch("api/config").then(r => r.ok ? r.json() : null).catch(() => n
 cfgP.then(c => { if(c){ CONFIG = Object.assign(CONFIG, c); applySite(); } });
 let afterDone = false;
 async function afterEngine(){
-  const e = $("#engine"); e.classList.toggle("on", engine.ready); e.querySelector("span").textContent = engine.label(); e.title = engine.label();
+  const e = $("#engine"); if(e){ e.classList.toggle("on", engine.ready); e.querySelector("span").textContent = engine.label(); e.title = engine.label(); }
   if(engine.mode!=="server" || afterDone) return;
   afterDone = true;
   momentData = momentData || await fetch("api/moments").then(r => r.ok ? r.json() : null).catch(() => null);
@@ -4128,7 +4133,7 @@ function retryEngine(n = 0){
   setTimeout(async () => { if(await engine.check(10000)){ await afterEngine(); toast("Studio connected"); } else retryEngine(n + 1); }, 20000);
 }
 engine.init().then(async () => {
-  const e = $("#engine"); e.classList.toggle("on", engine.ready); e.querySelector("span").textContent = engine.label(); e.title = engine.label();
+  const e = $("#engine"); if(e){ e.classList.toggle("on", engine.ready); e.querySelector("span").textContent = engine.label(); e.title = engine.label(); }
   if(engine.mode==="server") afterDone = true; else if(!window.claude) retryEngine();
   renderPreflight(); if(!$("#vault").hidden) renderVault();
   if(advDone) renderLicense();
@@ -4149,4 +4154,4 @@ window.Castly = { get me(){ return me; }, get mode(){ return engine.mode; }, stu
 <script src="growth.js?v=77a76d6799"></script>
 <script src="drama.js?v=76c854a5f7"></script>
 <script id="showData" type="application/json">[{"id":"sherlock-chai","engine":"h3","who":"sherlock","character":"Sherlock Holmes","brand":"Lumen Chai","product":"No-sugar masala chai premix","category":"Food & beverage","format":"pov","formatLabel":"POV to camera","audience":"Professionals 25–45","cta":"20% off","headline":"He counted your chai","moment":"","seconds":14.9,"video":"show/sherlock-chai.mp4","poster":"show/sherlock-chai.webp","script":[{"caption":"You've had four cups of chai today. I counted.","vo":"You've had four cups of chai today. I counted."},{"caption":"The three o'clock crash? Not the chai. The sugar.","vo":"The three o'clock crash? Not the chai. The sugar."},{"caption":"Lumen. All the masala, none of the sugar. Case closed.","vo":"Lumen. All the masala, none of the sugar. Case closed."}],"shots":[{"action":"leans into the lens in a cosy London study and raises one eyebrow","line":"You've had four cups of chai today. I counted."},{"action":"lifts a steaming glass of masala chai close to the lens and taps it","line":"The three o'clock crash? Not the chai. The sugar."},{"action":"sips the chai, satisfied, then points at the viewer","line":"Lumen. All the masala, none of the sugar. Case closed."}]},{"id":"dracula-spf","engine":"h3","who":"dracula","character":"Count Dracula","brand":"Dune SPF 50","product":"Sunscreen","category":"Beauty","format":"micro-drama","formatLabel":"Micro drama","audience":"Gen Z 16–24","cta":"15% off","headline":"400 years. First beach day.","moment":"","seconds":17.1,"video":"show/dracula-spf.mp4","poster":"show/dracula-spf.webp","script":[{"caption":"Burn? My dear boy, I have not burned in weeks.","vo":"Burn? My dear boy, I have not burned in weeks."},{"caption":"Dune. S P F fifty. No white cast. Not that I can check.","vo":"Dune. S P F fifty. No white cast. Not that I can check."},{"caption":"Four hundred years indoors. Never again. Dune, darling.","vo":"Four hundred years indoors. Never again. Dune, darling."}],"shots":[{"action":"stands alone on a bright sunny beach under a black umbrella and waves off the sunshine with a dismissive flick of his hand","line":"Burn? My dear boy, I have not burned in weeks."},{"action":"still on the sunny beach, pulls a white tube of sunscreen from inside his cape with a dramatic flourish","line":"Dune. S P F fifty. No white cast. Not that I can check."},{"action":"lounges in a striped deckchair on the sunny beach wearing sunglasses, smug and relaxed, the sea behind him","line":"Four hundred years indoors. Never again. Dune, darling."}]},{"id":"wukong-zipp","engine":"h3","who":"wukong","character":"Sun Wukong","brand":"Zipp","product":"10-minute grocery delivery","category":"Quick commerce","format":"street-interview","formatLabel":"Street interview","audience":"Gen Z 16–24","cta":"Order now","headline":"Who's the fastest in the city?","moment":"","seconds":17.1,"video":"show/wukong-zipp.mp4","poster":"show/wukong-zipp.webp","script":[{"caption":"Fastest thing alive? Me. Obviously. Well, until yesterday.","vo":"Fastest thing alive? Me. Obviously. Well, until yesterday."},{"caption":"Groceries in ten minutes? Zipp beat my cloud!","vo":"Groceries in ten minutes? Zipp beat my cloud!"},{"caption":"Zipp. Free delivery on your first three orders.","vo":"Zipp. Free delivery on your first three orders."}],"shots":[{"action":"is stopped on a busy city street for an interview, arms crossed, grinning","line":"Fastest thing alive? Me. Obviously. Well, until yesterday."},{"action":"points in shock at a delivery scooter zooming past with a grocery box","line":"Groceries in ten minutes? Zipp beat my cloud!"},{"action":"holds up a paper grocery bag full of fruit and winks","line":"Zipp. Free delivery on your first three orders."}]},{"id":"eliza-marigold","engine":"h3","who":"eliza","character":"Elizabeth Bennet","brand":"Marigold Invest","product":"Monthly investing app","category":"Fintech","format":"pov","formatLabel":"POV to camera","audience":"Women 25–40","cta":"Start now","headline":"Wrong question, mother.","moment":"","seconds":17.3,"video":"show/eliza-marigold.mp4","poster":"show/eliza-marigold.webp","script":[{"caption":"Everyone keeps asking when I will marry. Wrong question.","vo":"Everyone keeps asking when I will marry. Wrong question."},{"caption":"Marigold. I invest every month, and it takes four minutes.","vo":"Marigold. I invest every month, and it takes four minutes."},{"caption":"A plan, not a husband. Investments carry market risk.","vo":"A plan, not a husband. Investments carry market risk."}],"shots":[{"action":"sits by a sunlit window and raises an amused eyebrow at the viewer","line":"Everyone keeps asking when I will marry. Wrong question."},{"action":"holds up a smartphone showing an investing app, delighted","line":"Marigold. I invest every month, and it takes four minutes."},{"action":"smiles knowingly and folds her hands","line":"A plan, not a husband. Investments carry market risk."}]},{"id":"alice-burrow","engine":"h3","who":"alice","character":"Alice","brand":"Burrow","product":"Read-aloud story app","category":"Kids & edtech","format":"unboxing","formatLabel":"Unboxing","audience":"Parents of kids 6–12","cta":"Try free","headline":"A parcel from the White Rabbit?","moment":"","seconds":17.3,"video":"show/alice-burrow.mp4","poster":"show/alice-burrow.webp","script":[{"caption":"A parcel from the White Rabbit? Curiouser and curiouser.","vo":"A parcel from the White Rabbit? Curiouser and curiouser."},{"caption":"A thousand stories, read aloud. And no ads at all!","vo":"A thousand stories, read aloud. And no ads at all!"},{"caption":"Burrow. Parents, your first month is free.","vo":"Burrow. Parents, your first month is free."}],"shots":[{"action":"holds up a small parcel with a white rabbit sticker, eyes wide","line":"A parcel from the White Rabbit? Curiouser and curiouser."},{"action":"opens it and lifts out a tablet glowing with an open storybook, and gasps","line":"A thousand stories, read aloud. And no ads at all!"},{"action":"hugs the tablet in warm bedtime lamplight","line":"Burrow. Parents, your first month is free."}]},{"id":"quixote-saffron","engine":"h3","who":"quixote","character":"Don Quixote","brand":"Saffron Trails","product":"Small-group tours for over-55s","category":"Travel","format":"micro-drama","formatLabel":"Micro drama","audience":"Adults 55+","cta":"Book now","headline":"Dad. You're 70.","moment":"","seconds":17.1,"video":"show/quixote-saffron.mp4","poster":"show/quixote-saffron.webp","script":[{"caption":"Too old for adventure? I was fifty when I started!","vo":"Too old for adventure? I was fifty when I started!"},{"caption":"Saffron Trails. Small groups. Slow mornings. Nobody rushes me.","vo":"Saffron Trails. Small groups. Slow mornings. Nobody rushes me."},{"caption":"Rajasthan, my dear. Windmills optional. Book by January.","vo":"Rajasthan, my dear. Windmills optional. Book by January."}],"shots":[{"action":"stands at his front door with a suitcase while his worried grown-up daughter blocks the way","line":"Too old for adventure? I was fifty when I started!"},{"action":"sits contentedly at a little tea table overlooking a grand Rajasthan hill fort","line":"Saffron Trails. Small groups. Slow mornings. Nobody rushes me."},{"action":"waves cheerfully from his old horse, a palace on a lake behind him","line":"Rajasthan, my dear. Windmills optional. Book by January."}]},{"id":"tenali-blackfriday","engine":"h3","who":"tenali","character":"Tenali Raman","brand":"Kharcha","product":"Price-tracking app","category":"Fintech","format":"micro-drama","formatLabel":"Micro drama","audience":"Deal hunters 25–45","cta":"Check a price","headline":"He brought the king… an empty sack","moment":"Black Friday, 27 Nov","seconds":15.2,"video":"show/tenali-blackfriday.mp4","poster":"show/tenali-blackfriday.webp","script":[{"caption":"Your Majesty, the best deal is the one you skip.","vo":"Your Majesty, the best deal is the one you skip."},{"caption":"Kharcha shows the real price, before Black Friday does.","vo":"Kharcha shows the real price, before Black Friday does."},{"caption":"Kharcha. Check any price for free. Your treasury thanks me.","vo":"Kharcha. Check any price for free. Your treasury thanks me."}],"shots":[{"action":"bows slyly in a grand stone court hall, holding an empty jute sack, as the king glares from his throne","line":"Your Majesty, the best deal is the one you skip."},{"action":"holds up a smartphone in a busy bazaar, showing it with a grin","line":"Kharcha shows the real price, before Black Friday does."},{"action":"taps his temple and grins at the viewer","line":"Kharcha. Check any price for free. Your treasury thanks me."}]}]</script><script src="/kirdaar2026.js" defer></script>
-</body></html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="c12c20ec-3fbe-4c9e-97cc-466570df8e89" data-app-host="app.netlify.com" data-account-tier="free"></script>
+</body></html>
