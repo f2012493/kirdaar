@@ -40,6 +40,10 @@ plain CASTLY_LEGAL_NAME "Legal name on invoices"
 plain CASTLY_GSTIN "GSTIN"
 plain CASTLY_STATE "State code, e.g. MH"
 plain CASTLY_UPI_ID "UPI id buyers pay to"
+echo "Contact page (shown publicly on /contact)"
+plain CASTLY_CONTACT_EMAIL "Contact email"
+plain CASTLY_CONTACT_PHONE "Contact phone (optional)"
+plain CASTLY_ADDRESS "Business address (optional)"
 read -r -p "Razorpay too? [y/N] " rz
 if [[ "$rz" =~ ^[Yy]$ ]]; then
   secret RAZORPAY_KEY_ID "Razorpay key id"

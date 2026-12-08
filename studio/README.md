@@ -27,12 +27,15 @@ Required:
 
 - `ANTHROPIC_API_KEY`: the script writer. Without it the writer falls back to `LLM_BASE_URL` (any OpenAI-compatible endpoint).
 - `HIGGSFIELD_KEY_ID`, `HIGGSFIELD_KEY_SECRET`: stills and video. Without them renders refuse.
+- Run `bash scripts/railway-keys.sh` after `railway login` and `railway link` to enter these with hidden input.
+- Railway does not auto-deploy on push here: after merging to `main`, run `railway redeploy --from-source`.
 - `ROSTER_ADMIN_TOKEN`: the `x-roster-admin` header for the wallet desk (crediting UPI top-ups, recording the Higgsfield float).
 - `KIRDAAR_ADMIN_TOKEN`: the Python API's `/admin`.
 - `ROSTER_SECRET`: 32+ random characters; encrypts stored secrets (`vault.mjs`). Without it a key file is made in the volume.
 - Email sign-in, one of: `RESEND_API_KEY` + `RESEND_FROM` (a sender on your own domain), or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`.
   With neither, the production image refuses sign-in (`mail_off`); `ROSTER_SHOW_CODES=1` shows codes on screen instead, for a private draft only.
 - Top-ups and invoices: `CASTLY_LEGAL_NAME`, `CASTLY_GSTIN`, `CASTLY_STATE`, `CASTLY_UPI_ID`. Without them top-ups answer `not_configured`.
+- Contact page: `CASTLY_CONTACT_EMAIL` (and optionally `CASTLY_CONTACT_PHONE`, `CASTLY_ADDRESS`); without it /contact shows no details.
 - A volume mounted at `/data`. Without one, wallets and accounts are lost on every deploy (the start script warns).
 
 Optional:
