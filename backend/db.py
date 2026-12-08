@@ -53,6 +53,9 @@ class KirdaarDB:
     def migrate(self) -> None:
         sql = MIGRATION_SQLITE_PATH.read_text(encoding="utf-8")
         self.conn.executescript(sql)
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(holdout_tests)").fetchall()}
+        if "verified" not in cols:  # databases made before reports could be verified
+            self.conn.execute("ALTER TABLE holdout_tests ADD COLUMN verified INTEGER NOT NULL DEFAULT 0")
         self.conn.commit()
 
     def seed_demo_data(self) -> None:
@@ -585,7 +588,9 @@ class KirdaarDB:
 
     # ---------------- Holdouts & Character Index ----------------
 
-    def record_holdout_report(self, payload: Dict[str, Any], explicit_id: Optional[str] = None) -> Dict[str, Any]:
+    def record_holdout_report(self, payload: Dict[str, Any], explicit_id: Optional[str] = None, verified: bool = False) -> Dict[str, Any]:
+        """Store a holdout report. Only reports Kirdaar has checked (verified=True, set by the admin token)
+        count toward Verified Live Spend; anything else is kept and shown as brand-reported."""
         character_id = str(payload.get("character_id") or "").strip()
         if not character_id and payload.get("pair_id"):
             prow = self.conn.execute("SELECT character_id, brand FROM creative_pairs WHERE id = ?", (payload["pair_id"],)).fetchone()
@@ -613,8 +618,8 @@ class KirdaarDB:
              char_spend, char_impressions, char_hook_rate_3s, char_ctr, char_conversions, char_cpa,
              ctrl_spend, ctrl_impressions, ctrl_hook_rate_3s, ctrl_ctr, ctrl_conversions, ctrl_cpa,
              cpa_delta_pct, hook_rate_lift_pct, character_won, qualified, disqualification_reason,
-             is_demo, character_video_url, control_video_url, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+             is_demo, verified, character_video_url, control_video_url, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 report_id,
                 payload.get("pair_id"),
@@ -631,6 +636,7 @@ class KirdaarDB:
                 1 if eval_res["qualified"] else 0,
                 eval_res["disqualification_reason"],
                 1 if is_demo else 0,
+                1 if (verified and not is_demo) else 0,
                 payload.get("character_video_url"),
                 payload.get("control_video_url"),
                 now,
@@ -651,14 +657,28 @@ class KirdaarDB:
         d["character_won"] = bool(d["character_won"])
         d["qualified"] = bool(d["qualified"])
         d["is_demo"] = bool(d["is_demo"])
+        d["verified"] = bool(d.get("verified"))
+        d["verification"] = "sample" if d["is_demo"] else ("verified" if d["verified"] else "brand_reported")
         d["report_url"] = f"{self.base_url}/report/{d['id']}"
         d["og_card_url"] = f"{self.base_url}/og/report/{d['id']}.svg"
         char = get_character(d["character_id"])
         d["character_name"] = char["name"] if char else d["character_id"]
         return d
 
+    def verify_holdout_report(self, report_id: str) -> Optional[Dict[str, Any]]:
+        """Mark a brand-reported holdout as checked by Kirdaar, so it counts toward Verified Live Spend."""
+        cur = self.conn.execute("UPDATE holdout_tests SET verified = 1 WHERE id = ? AND is_demo = 0", (report_id,))
+        self.conn.commit()
+        if cur.rowcount == 0:
+            return None
+        self.recompute_character_index()
+        return self.get_holdout_report(report_id)
+
     def recompute_character_index(self) -> List[Dict[str, Any]]:
-        rows = [dict(r) for r in self.conn.execute("SELECT * FROM holdout_tests WHERE qualified = 1").fetchall()]
+        # Samples stay in their own bucket; live rows count only once Kirdaar has verified them.
+        rows = [dict(r) for r in self.conn.execute(
+            "SELECT * FROM holdout_tests WHERE qualified = 1 AND (is_demo = 1 OR verified = 1)"
+        ).fetchall()]
         aggregated = aggregate_index_rows(rows)
         now = _utc_now_iso()
         self.conn.execute("DELETE FROM character_index_stats")
@@ -710,11 +730,15 @@ class KirdaarDB:
         live_rows = [r for r in rows if not r["is_demo"]]
         sample_rows = [r for r in rows if r["is_demo"]]
         total_live_pilots = self.conn.execute(
-            "SELECT COUNT(*) FROM holdout_tests WHERE is_demo = 0 AND qualified = 1"
+            "SELECT COUNT(*) FROM holdout_tests WHERE is_demo = 0 AND qualified = 1 AND verified = 1"
+        ).fetchone()[0]
+        brand_reported = self.conn.execute(
+            "SELECT COUNT(*) FROM holdout_tests WHERE is_demo = 0 AND verified = 0"
         ).fetchone()[0]
 
         return {
             "live_pilots_logged": total_live_pilots,
+            "brand_reported_unverified": brand_reported,
             "verified_threshold": MIN_LIVE_PILOTS_FOR_VERIFIED_INDEX,
             "verified_index_active": total_live_pilots >= MIN_LIVE_PILOTS_FOR_VERIFIED_INDEX,
             "verified_live": live_rows,

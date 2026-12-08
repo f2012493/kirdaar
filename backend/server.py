@@ -1,6 +1,7 @@
 """HTTP API, MCP Server, Dynamic Lift Reports, Lock Certificates, and Static Host for Kirdaar Studio."""
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import re
@@ -86,6 +87,15 @@ class KirdaarRequestHandler(BaseHTTPRequestHandler):
             if auth.lower().startswith("bearer "):
                 key = auth[7:].strip()
         return self.server.db.verify_api_key(key) if key else None
+
+    def _can_verify(self) -> bool:
+        """Only Kirdaar's own admin token, sent as a header, may mark holdout results as verified.
+        The built-in development token never verifies."""
+        expected = self.server.admin_token or ""
+        provided = self.headers.get("X-Admin-Token") or ""
+        if not expected or expected == "dev-admin-secret" or not provided:
+            return False
+        return hmac.compare_digest(provided.encode(), expected.encode())
 
     def _is_admin(self, qs: Dict[str, Any]) -> bool:
         expected = self.server.admin_token
@@ -333,9 +343,21 @@ class KirdaarRequestHandler(BaseHTTPRequestHandler):
             self._send_json(pair, status=201)
             return
 
+        m_verify = re.match(r"^/api/v1/holdouts/([A-Za-z0-9_-]+)/verify$", path)
+        if m_verify:
+            if not self._can_verify():
+                self._send_json({"error": "Only Kirdaar's admin token (X-Admin-Token header) can verify a report."}, status=403)
+                return
+            rep = db.verify_holdout_report(m_verify.group(1))
+            if not rep:
+                self._send_json({"error": "Report not found (or it is a sample)."}, status=404)
+                return
+            self._send_json({"report": rep}, status=200)
+            return
+
         if path == "/api/v1/holdouts/report":
             try:
-                report = db.record_holdout_report(body)
+                report = db.record_holdout_report(body, verified=self._can_verify())
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, status=400)
                 return

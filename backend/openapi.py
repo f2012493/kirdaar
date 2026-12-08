@@ -112,7 +112,15 @@ def build_openapi_spec(base_url: str = "https://kirdaar-studio.netlify.app") -> 
                 "post": {
                     "operationId": "kirdaarReportHoldout",
                     "summary": "Report Meta/ad-account holdout results for character vs. control arms and update the Character Index",
-                    "responses": {"201": {"description": "Evaluated holdout report, shareable report URL, and 1200x630 OG card URL"}},
+                    "responses": {"201": {"description": "Evaluated holdout report (verification: brand_reported unless sent with Kirdaar's X-Admin-Token), shareable report URL, and 1200x630 OG card URL"}},
+                }
+            },
+            "/api/v1/holdouts/{report_id}/verify": {
+                "post": {
+                    "operationId": "kirdaarVerifyHoldout",
+                    "summary": "Kirdaar only: mark a brand-reported holdout as checked so it counts toward Verified Live Spend (X-Admin-Token header)",
+                    "parameters": [{"name": "report_id", "in": "path", "required": True, "schema": {"type": "string"}}],
+                    "responses": {"200": {"description": "Report now verified"}, "403": {"description": "Missing or wrong admin token"}, "404": {"description": "No such report"}},
                 }
             },
             "/api/v1/index": {

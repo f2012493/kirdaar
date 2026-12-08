@@ -7,6 +7,13 @@ from typing import Any, Dict
 from .characters import format_expiry_human, get_character
 
 
+
+def _status(report: dict) -> str:
+    """sample, verified or brand_reported: only reports Kirdaar has checked may say verified."""
+    if report.get("is_demo"):
+        return "sample"
+    return "verified" if report.get("verified") else "brand_reported"
+
 def _esc(val: Any) -> str:
     return html.escape(str(val if val is not None else ""), quote=True)
 
@@ -39,8 +46,9 @@ def render_report_og_svg(report: Dict[str, Any]) -> str:
     total_spend = float(report.get("char_spend", 0)) + float(report.get("ctrl_spend", 0))
     platform = report.get("platform") or "Meta"
     spend_str = f"{_inr(total_spend)} {platform} Spend"
-    badge = "SAMPLE / SEEDED PILOT" if report.get("is_demo") else "VERIFIED HOLDOUT LIFT"
-    badge_bg = "#8A5A00" if report.get("is_demo") else "#0E7A3D"
+    status = _status(report)
+    badge = {"sample": "SAMPLE / SEEDED PILOT", "verified": "VERIFIED HOLDOUT LIFT", "brand_reported": "BRAND-REPORTED · NOT VERIFIED"}[status]
+    badge_bg = {"sample": "#8A5A00", "verified": "#0E7A3D", "brand_reported": "#55554F"}[status]
     char_cpa = _inr(report.get("char_cpa") or 0)
     ctrl_cpa = _inr(report.get("ctrl_cpa") or 0)
     char_hook = f"{float(report.get('char_hook_rate_3s', 0)) * 100:.1f}%"
@@ -93,7 +101,8 @@ def render_report_page_html(report: Dict[str, Any], base_url: str = "https://kir
     og_title = f"{char_name} vs. Plain Control · {delta_str} on {_inr(total_spend)} {platform} Spend"
     og_desc = (
         f"Matched holdout test for {report.get('brand_name', 'Brand')} in {report.get('category', '')} "
-        f"({report.get('market', 'India')}). 3s Hook lift: {hook_str}. Verified by Kirdaar Character Index."
+        f"({report.get('market', 'India')}). 3s Hook lift: {hook_str}. "
+        + {"sample": "Sample data.", "verified": "Verified by Kirdaar Character Index.", "brand_reported": "Reported by the brand; not verified by Kirdaar."}[_status(report)]
     )
     report_url = f"{base_url.rstrip('/')}/report/{report['id']}"
     og_img = f"{base_url.rstrip('/')}/og/report/{report['id']}.svg"
@@ -103,7 +112,7 @@ def render_report_page_html(report: Dict[str, Any], base_url: str = "https://kir
         f"• 3s Hook Rate: {float(report.get('char_hook_rate_3s', 0))*100:.1f}% vs {float(report.get('ctrl_hook_rate_3s', 0))*100:.1f}% ({hook_str})\n\n"
         f"Full matched holdout report on Kirdaar Character Index: {report_url}"
     )
-    badge = "Sample / Seeded Pilot" if report.get("is_demo") else "Verified Live Spend"
+    badge = {"sample": "Sample / Seeded Pilot", "verified": "Verified Live Spend", "brand_reported": "Brand-reported · not verified"}[_status(report)]
     char_vid = report.get("character_video_url") or ""
     ctrl_vid = report.get("control_video_url") or ""
 
@@ -140,7 +149,7 @@ def render_report_page_html(report: Dict[str, Any], base_url: str = "https://kir
     .wrap{{max-width:1080px;margin:0 auto;padding:28px 20px 64px}}
     header{{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:28px}}
     .logo{{font:400 28px "Gloock",Georgia,serif;color:var(--fg);text-decoration:none}}
-    .badge{{display:inline-block;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:{"var(--warn)" if report.get("is_demo") else "var(--ok)"}}}
+    .badge{{display:inline-block;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:{ {"sample": "var(--warn)", "verified": "var(--ok)", "brand_reported": "var(--mut)"}[_status(report)] }}}
     h1{{font:400 clamp(32px,5vw,56px)/1.05 "Gloock",Georgia,serif;margin:14px 0 8px}}
     .sub{{color:var(--mut);font-size:18px;margin:0 0 24px}}
     .grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:24px 0}}

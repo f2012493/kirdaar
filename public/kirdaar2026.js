@@ -197,8 +197,8 @@
         ).join("") + `</tbody></table></div>`;
       };
       const banner = d.verified_index_active
-        ? `<div class="note ok" style="margin-bottom:14px"><strong>Verified Live Spend Active:</strong> ${d.live_pilots_logged} qualified live holdout pilots logged across brand ad accounts.</div>`
-        : `<div class="note" style="margin-bottom:14px"><strong>Verified Live Spend (${d.live_pilots_logged}/${d.verified_threshold} live pilots logged):</strong> Sample / Seeded rows are separated below until at least ${d.verified_threshold} live pilots complete.</div>`;
+        ? `<div class="note ok" style="margin-bottom:14px"><strong>Verified Live Spend Active:</strong> ${d.live_pilots_logged} qualified live holdout pilots, each checked by Kirdaar.</div>`
+        : `<div class="note" style="margin-bottom:14px"><strong>Verified Live Spend (${d.live_pilots_logged}/${d.verified_threshold} live pilots verified):</strong> only results Kirdaar has checked count here. Sample / Seeded rows are separated below until at least ${d.verified_threshold} verified live pilots complete.</div>`;
       el.innerHTML = banner +
         `<h3 class="disp" style="font-size:24px;margin:14px 0 4px">Verified Live Spend</h3>` +
         renderTable(d.verified_live || [], "Verified Live Spend", "live") +

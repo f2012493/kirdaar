@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS holdout_tests (
     qualified INTEGER NOT NULL DEFAULT 0 CHECK (qualified IN (0, 1)),
     disqualification_reason TEXT,
     is_demo INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1)),
+    verified INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
     character_video_url TEXT,
     control_video_url TEXT,
     created_at TEXT NOT NULL

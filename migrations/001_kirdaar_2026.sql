@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS holdout_tests (
     qualified BOOLEAN NOT NULL DEFAULT FALSE,
     disqualification_reason TEXT,
     is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+    verified BOOLEAN NOT NULL DEFAULT FALSE,
     character_video_url TEXT,
     control_video_url TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

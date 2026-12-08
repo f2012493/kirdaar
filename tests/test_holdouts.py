@@ -48,8 +48,10 @@ class TestHoldoutMathAndIndex(unittest.TestCase):
                 ({"spend": 10000, "impressions": 70000, "hook_rate_3s": 0.28, "ctr": 0.014, "conversions": 20},
                  {"spend": 10000, "impressions": 70000, "hook_rate_3s": 0.30, "ctr": 0.016, "conversions": 25}),  # +25% CPA (loss)
             ]
+            # Brand-reported (unverified) results are kept but never count toward Verified Live Spend.
+            ids = []
             for i, (char_arm, ctrl_arm) in enumerate(pilots, 1):
-                db.record_holdout_report({
+                rep = db.record_holdout_report({
                     "character_id": "birbal",
                     "brand_name": f"LiveBrand {i}",
                     "category": "Food & beverage",
@@ -57,6 +59,18 @@ class TestHoldoutMathAndIndex(unittest.TestCase):
                     "character": char_arm,
                     "control": ctrl_arm,
                 })
+                self.assertEqual(rep["verification"], "brand_reported")
+                ids.append(rep["id"])
+            idx_unverified = db.get_character_index(category="Food & beverage", market="India")
+            self.assertFalse(idx_unverified["verified_index_active"])
+            self.assertEqual(idx_unverified["live_pilots_logged"], 0)
+            self.assertEqual(idx_unverified["brand_reported_unverified"], 3)
+            self.assertEqual(len(idx_unverified["verified_live"]), 0)
+
+            # Kirdaar checks them: now they count.
+            for rid in ids:
+                self.assertEqual(db.verify_holdout_report(rid)["verification"], "verified")
+            self.assertIsNone(db.verify_holdout_report("RPT-NOPE"))
 
             idx = db.get_character_index(category="Food & beverage", market="India")
             self.assertTrue(idx["verified_index_active"])
@@ -68,6 +82,19 @@ class TestHoldoutMathAndIndex(unittest.TestCase):
             self.assertAlmostEqual(row["win_rate"], 0.6667, places=3)
             self.assertAlmostEqual(row["median_cpa_delta"], -20.0, places=2)
             self.assertEqual(row["verified_spend"], 64000.0)
+        finally:
+            db.close()
+
+
+    def test_verified_flag_at_record_time_and_samples_never_verified(self) -> None:
+        db = KirdaarDB(":memory:", seed_demo=False)
+        try:
+            arms = ({"spend": 10000, "impressions": 80000, "hook_rate_3s": 0.42, "ctr": 0.022, "conversions": 50},
+                    {"spend": 10000, "impressions": 80000, "hook_rate_3s": 0.30, "ctr": 0.015, "conversions": 40})
+            base = {"character_id": "birbal", "category": "Food & beverage", "character": arms[0], "control": arms[1]}
+            self.assertEqual(db.record_holdout_report(dict(base), verified=True)["verification"], "verified")
+            self.assertEqual(db.record_holdout_report(dict(base, is_demo=True), verified=True)["verification"], "sample")
+            self.assertEqual(db.get_character_index()["live_pilots_logged"], 1)
         finally:
             db.close()
 

@@ -90,7 +90,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "kirdaar_report_holdout",
         "title": "Report Holdout Lift Metrics",
-        "description": "Record a brand's real ad results (spend, impressions, 3-second hook rate, CTR, conversions) for the character version and the plain control. Checks minimum spend and conversions, saves the report, updates the public Character Index and returns a public report URL. Use only with results the user provides from their own ad account.",
+        "description": "Record a brand's real ad results (spend, impressions, 3-second hook rate, CTR, conversions) for the character version and the plain control. Checks minimum spend and conversions, saves the report and returns a public report URL marked brand-reported. Reports sent here are not verified: they count toward the Character Index only after Kirdaar checks them. Use only with results the user provides from their own ad account.",
         "annotations": {
             "title": "Report Holdout Lift Metrics",
             "readOnlyHint": False,
