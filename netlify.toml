@@ -1,0 +1,38 @@
+[build]
+  publish = "public"
+
+[[redirects]]
+  from = "/api/v1/*"
+  to = "https://kirdaar-production.up.railway.app/api/v1/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/mcp"
+  to = "https://kirdaar-production.up.railway.app/mcp"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lock/*"
+  to = "https://kirdaar-production.up.railway.app/lock/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/report/*"
+  to = "https://kirdaar-production.up.railway.app/report/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/og/*"
+  to = "https://kirdaar-production.up.railway.app/og/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin"
+  to = "https://kirdaar-production.up.railway.app/admin"
+  status = 200
+  force = true
