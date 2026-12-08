@@ -1,7 +1,8 @@
 # One container on Railway: the studio server (Node 22: scripts, stills, reels, wallet, accounts, games API)
 # in front on $PORT, the Kirdaar API (Python: locks, Character Index, keys, /mcp, reports) behind it.
 # Generation is hosted: Claude for text, Higgsfield for images and video; ffmpeg joins clips and draws captions.
-FROM node:22-bookworm-slim
+# Debian trixie for ffmpeg 7 (the clip joins read their filter graph with -/filter_complex, new in ffmpeg 7).
+FROM node:22-trixie-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 ffmpeg fontconfig fonts-liberation2 ca-certificates \
