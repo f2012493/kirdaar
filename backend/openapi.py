@@ -1,0 +1,243 @@
+"""OpenAPI 3.1.0, llms.txt, MCP Registry server.json, and n8n workflow generators for Kirdaar Studio."""
+from __future__ import annotations
+
+from typing import Any, Dict
+
+
+def build_openapi_spec(base_url: str = "https://kirdaar-studio.netlify.app") -> Dict[str, Any]:
+    root = base_url.rstrip("/")
+    return {
+        "openapi": "3.1.0",
+        "info": {
+            "title": "Kirdaar Studio Creative & Holdout API",
+            "version": "2026.1.0",
+            "description": (
+                "Agent-ready creative supply, Category Exclusivity Locks, and verified Legend vs. Control "
+                "holdout attribution for autonomous media-buying platforms (Converge/Hudson, Meta Advantage+) "
+                "and AI performance agencies."
+            ),
+        },
+        "servers": [{"url": root, "description": "Production"}],
+        "paths": {
+            "/api/v1/characters": {
+                "get": {
+                    "operationId": "kirdaarListCharacters",
+                    "summary": "List Kirdaar legends with live lock status and Character Index stats",
+                    "parameters": [
+                        {"name": "category", "in": "query", "schema": {"type": "string"}},
+                        {"name": "market", "in": "query", "schema": {"type": "string"}},
+                        {"name": "language", "in": "query", "schema": {"type": "string", "enum": ["en", "hi", "hinglish"]}},
+                        {"name": "available_only", "in": "query", "schema": {"type": "boolean"}},
+                        {"name": "quarter", "in": "query", "schema": {"type": "string", "default": "Q1 2027"}},
+                    ],
+                    "responses": {"200": {"description": "Filtered list of characters with lock and index stats"}},
+                }
+            },
+            "/api/v1/locks/check": {
+                "post": {
+                    "operationId": "kirdaarCheckLock",
+                    "summary": "Check Category Exclusivity Lock availability for character x category x market x quarter",
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["character_id", "category", "market", "quarter"],
+                                    "properties": {
+                                        "character_id": {"type": "string"},
+                                        "category": {"type": "string"},
+                                        "market": {"type": "string"},
+                                        "quarter": {"type": "string"},
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {"200": {"description": "Real-time availability, price_inr (50000), and reservation URL"}},
+                }
+            },
+            "/api/v1/locks/reserve": {
+                "post": {
+                    "operationId": "kirdaarReserveLock",
+                    "summary": "Reserve a unique Category Exclusivity Lock slot",
+                    "responses": {
+                        "201": {"description": "Lock reserved with verifiable certificate URL"},
+                        "409": {"description": "Slot already reserved or active"},
+                    },
+                }
+            },
+            "/api/v1/creatives/pair": {
+                "post": {
+                    "operationId": "kirdaarGeneratePair",
+                    "summary": "Generate matched Legend Reel + Plain Control Reel with Meta ad payloads, UTMs, render job, and ASCI compliance",
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["product_url", "brand", "character_id"],
+                                    "properties": {
+                                        "product_url": {"type": "string", "format": "uri"},
+                                        "brand": {"type": "string"},
+                                        "offer": {"type": "string"},
+                                        "character_id": {"type": "string"},
+                                        "language": {"type": "string", "enum": ["en", "hi", "hinglish"], "default": "en"},
+                                        "format": {"type": "string", "default": "reel_9x16"},
+                                        "webhook_url": {"type": "string", "format": "uri"},
+                                        "fatigue_context": {"type": "object"},
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {"201": {"description": "Matched creative pair, Meta ad payloads, tracking links, and render job"}},
+                }
+            },
+            "/api/v1/creatives/jobs/{pair_id}": {
+                "get": {
+                    "operationId": "kirdaarGetCreativeJob",
+                    "summary": "Poll render job status, Meta Marketing API payloads, and tracking URLs for a generated pair",
+                    "parameters": [
+                        {"name": "pair_id", "in": "path", "required": True, "schema": {"type": "string"}}
+                    ],
+                    "responses": {
+                        "200": {"description": "Render job state and pair payload"},
+                        "404": {"description": "Creative pair not found"},
+                    },
+                }
+            },
+            "/api/v1/holdouts/report": {
+                "post": {
+                    "operationId": "kirdaarReportHoldout",
+                    "summary": "Report Meta/ad-account holdout results for character vs. control arms and update the Character Index",
+                    "responses": {"201": {"description": "Evaluated holdout report, shareable report URL, and 1200x630 OG card URL"}},
+                }
+            },
+            "/api/v1/index": {
+                "get": {
+                    "operationId": "kirdaarGetCharacterIndex",
+                    "summary": "Fetch server-side aggregated Character Index (separating Verified Live Spend from Sample/Seeded)",
+                    "parameters": [
+                        {"name": "category", "in": "query", "schema": {"type": "string"}},
+                        {"name": "market", "in": "query", "schema": {"type": "string"}},
+                    ],
+                    "responses": {"200": {"description": "Aggregated holdout performance table"}},
+                }
+            },
+            "/mcp": {
+                "post": {
+                    "operationId": "kirdaarMcpJsonRpc",
+                    "summary": "Model Context Protocol (MCP) JSON-RPC 2.0 Streamable HTTP endpoint",
+                    "responses": {"200": {"description": "MCP JSON-RPC response"}},
+                }
+            },
+        },
+    }
+
+
+def build_mcp_registry_manifest(base_url: str = "https://kirdaar-studio.netlify.app") -> Dict[str, Any]:
+    root = base_url.rstrip("/")
+    return {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "app.netlify.kirdaar-studio/kirdaar-mcp",
+        "title": "Kirdaar Studio — Legend Creative & Holdout MCP",
+        "description": (
+            "Autonomous creative-attention supply for media buyers: list 52 cultural legends with live "
+            "Category Exclusivity Lock status, generate Legend + Matched Control ad pairs with ASCI compliance, "
+            "and report holdout lift to the Character Index."
+        ),
+        "version": "1.0.0",
+        "websiteUrl": f"{root}/#agents",
+        "remotes": [{"type": "streamable-http", "url": f"{root}/mcp"}],
+    }
+
+
+def build_llms_txt(base_url: str = "https://kirdaar-studio.netlify.app") -> str:
+    root = base_url.rstrip("/")
+    return (
+        "# Kirdaar Studio — Agent & Growth Platform Specification\n\n"
+        "> Scarce cultural attention + matched-control holdout proof for autonomous media-buying platforms "
+        "(Converge/Hudson, Meta Advantage+, Triple Whale) and AI performance agencies.\n\n"
+        "## Core Endpoints\n"
+        f"- MCP Server (Streamable HTTP JSON-RPC 2.0): {root}/mcp\n"
+        f"- OpenAPI 3.1 Spec: {root}/openapi.json\n"
+        f"- Official MCP Registry Manifest: {root}/server.json\n"
+        f"- Character Catalog & Live Availability: GET {root}/api/v1/characters\n"
+        f"- Category Exclusivity Lock Check: POST {root}/api/v1/locks/check\n"
+        f"- Generate Legend + Matched Control Pair: POST {root}/api/v1/creatives/pair\n"
+        f"- Poll Render Job & Meta Ad Payloads: GET {root}/api/v1/creatives/jobs/{{pair_id}}\n"
+        f"- Report Holdout Results & Generate Lift Card: POST {root}/api/v1/holdouts/report\n"
+        f"- Live Character Index: GET {root}/api/v1/index\n"
+        f"- Converge + Kirdaar n8n Workflow JSON: {root}/workflows/converge-kirdaar-n8n.json\n\n"
+        "## Pricing\n"
+        "- Free Holdout Pilot: INR 0 — 2 legend reels + 1 matched plain control (no card required).\n"
+        "- Self-Serve Studio: INR 500/render (INR 0 for failed shots).\n"
+        "- Category Exclusivity Lock: INR 50,000/quarter per character x category x market.\n"
+    )
+
+
+def build_n8n_workflow(base_url: str = "https://kirdaar-studio.netlify.app") -> Dict[str, Any]:
+    root = base_url.rstrip("/")
+    return {
+        "name": "Converge Fatigue Alert -> Kirdaar Legend + Control Holdout Refresh",
+        "nodes": [
+            {
+                "id": "1",
+                "name": "Fatigue Webhook (Converge / Meta Alert)",
+                "type": "n8n-nodes-base.webhook",
+                "typeVersion": 2,
+                "position": [220, 300],
+                "parameters": {"httpMethod": "POST", "path": "kirdaar-fatigue-trigger", "responseMode": "lastNode"},
+            },
+            {
+                "id": "2",
+                "name": "Kirdaar: List Unlocked Characters",
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.2,
+                "position": [480, 300],
+                "parameters": {
+                    "method": "GET",
+                    "url": f"{root}/api/v1/characters",
+                    "sendQuery": True,
+                    "queryParameters": {
+                        "parameters": [
+                            {"name": "category", "value": "={{$json.body.category || 'Food & beverage'}}"},
+                            {"name": "market", "value": "={{$json.body.market || 'India'}}"},
+                            {"name": "language", "value": "={{$json.body.language || 'en'}}"},
+                            {"name": "available_only", "value": "true"},
+                        ]
+                    },
+                },
+            },
+            {
+                "id": "3",
+                "name": "Kirdaar: Generate Legend + Control Pair",
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.2,
+                "position": [760, 300],
+                "parameters": {
+                    "method": "POST",
+                    "url": f"{root}/api/v1/creatives/pair",
+                    "sendBody": True,
+                    "specifyBody": "json",
+                    "jsonBody": "={{ JSON.stringify({ product_url: $('Fatigue Webhook (Converge / Meta Alert)').item.json.body.product_url, brand: $('Fatigue Webhook (Converge / Meta Alert)').item.json.body.brand, offer: $('Fatigue Webhook (Converge / Meta Alert)').item.json.body.offer || 'Try it today', character_id: $json.characters[0].id, language: $('Fatigue Webhook (Converge / Meta Alert)').item.json.body.language || 'en', format: 'reel_9x16', fatigue_context: $('Fatigue Webhook (Converge / Meta Alert)').item.json.body.fatigue_context || { trigger: 'cpa_spike' } }) }}",
+                },
+            },
+            {
+                "id": "4",
+                "name": "Kirdaar: Poll Render Job & Meta Payloads",
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.2,
+                "position": [1040, 300],
+                "parameters": {"method": "GET", "url": "={{$json.render_job.status_url}}"},
+            },
+        ],
+        "connections": {
+            "Fatigue Webhook (Converge / Meta Alert)": {"main": [[{"node": "Kirdaar: List Unlocked Characters", "type": "main", "index": 0}]]},
+            "Kirdaar: List Unlocked Characters": {"main": [[{"node": "Kirdaar: Generate Legend + Control Pair", "type": "main", "index": 0}]]},
+            "Kirdaar: Generate Legend + Control Pair": {"main": [[{"node": "Kirdaar: Poll Render Job & Meta Payloads", "type": "main", "index": 0}]]},
+        },
+        "settings": {"executionOrder": "v1"},
+    }

@@ -475,6 +475,39 @@ class KirdaarDB:
             },
         }
 
+        meta_ad_payload = {
+            "character_arm": {
+                "name": f"{brand} - {char['name']} ({pair_id})",
+                "aspect_ratio": "9:16",
+                "call_to_action_type": "SHOP_NOW",
+                "primary_text": f"{hook_char} {offer} [Video created using AI]",
+                "headline": f"{brand} · {cta}",
+                "destination_url": tracking["character_arm"]["destination_utm_url"],
+                "url_tags": char_utm,
+                "asci_disclosure": compliance["asci_ai_label"],
+            },
+            "control_arm": {
+                "name": f"{brand} - Plain Control ({pair_id})",
+                "aspect_ratio": "9:16",
+                "call_to_action_type": "SHOP_NOW",
+                "primary_text": f"{hook_ctrl} [Video created using AI]",
+                "headline": f"{brand} · {cta}",
+                "destination_url": tracking["control_arm"]["destination_utm_url"],
+                "url_tags": ctrl_utm,
+                "asci_disclosure": compliance["asci_ai_label"],
+            },
+        }
+        render_job = {
+            "job_id": f"JOB-{pair_id}",
+            "pair_id": pair_id,
+            "status": "queued",
+            "status_url": f"{self.base_url}/api/v1/creatives/jobs/{pair_id}",
+            "webhook_url": payload.get("webhook_url"),
+            "estimated_seconds": 45,
+        }
+        tracking["meta_ad_payload"] = meta_ad_payload
+        tracking["render_job"] = render_job
+
         self.conn.execute(
             """INSERT INTO creative_pairs
             (id, character_id, brand, product_url, offer, language, format, fatigue_context_json,
@@ -506,7 +539,39 @@ class KirdaarDB:
             "character_reel": character_reel,
             "control_reel": control_reel,
             "tracking": tracking,
+            "meta_ad_payload": meta_ad_payload,
+            "render_job": render_job,
             "compliance": compliance,
+            "report_endpoint": f"{self.base_url}/api/v1/holdouts/report",
+        }
+
+    def get_creative_pair(self, pair_id: str) -> Optional[Dict[str, Any]]:
+        row = self.conn.execute("SELECT * FROM creative_pairs WHERE id = ?", (pair_id,)).fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        tracking = json.loads(d["tracking_json"])
+        return {
+            "pair_id": d["id"],
+            "character_id": d["character_id"],
+            "brand": d["brand"],
+            "product_url": d["product_url"],
+            "offer": d["offer"],
+            "language": d["language"],
+            "format": d["format"],
+            "created_at": d["created_at"],
+            "fatigue_context": json.loads(d["fatigue_context_json"]),
+            "character_reel": json.loads(d["character_reel_json"]),
+            "control_reel": json.loads(d["control_reel_json"]),
+            "tracking": tracking,
+            "meta_ad_payload": tracking.get("meta_ad_payload"),
+            "render_job": tracking.get("render_job") or {
+                "job_id": f"JOB-{d['id']}",
+                "pair_id": d["id"],
+                "status": "queued",
+                "status_url": f"{self.base_url}/api/v1/creatives/jobs/{d['id']}",
+            },
+            "compliance": json.loads(d["compliance_json"]),
             "report_endpoint": f"{self.base_url}/api/v1/holdouts/report",
         }
 

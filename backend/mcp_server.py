@@ -12,7 +12,15 @@ MCP_PROTOCOL_VERSION = "2025-03-26"
 MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "kirdaar_list_characters",
+        "title": "List Kirdaar Characters",
         "description": "List Kirdaar legends filterable by category, market, language, and live lock availability. Returns character specs, bestFor categories, live lock status, and Character Index stats.",
+        "annotations": {
+            "title": "List Kirdaar Characters",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -27,7 +35,15 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "kirdaar_check_lock",
+        "title": "Check Category Exclusivity Lock",
         "description": "Check real-time Category Exclusivity Lock availability for a (character_id, category, market, quarter) cell and return pricing + reservation link.",
+        "annotations": {
+            "title": "Check Category Exclusivity Lock",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "required": ["character_id", "category", "market", "quarter"],
@@ -42,7 +58,15 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "kirdaar_generate_pair",
-        "description": "Generate 1 Kirdaar Character Reel + 1 Matched No-Character Control Reel (identical offer, format, CTA, length) with unique first-party tracking/UTM links and ASCI AI-ad compliance metadata.",
+        "title": "Generate Legend & Control Creative Pair",
+        "description": "Generate 1 Kirdaar Character Reel + 1 Matched No-Character Control Reel (identical offer, format, CTA, length) with unique first-party tracking/UTM links, Meta ad-ready payloads, async render job ID, and ASCI AI-ad compliance metadata.",
+        "annotations": {
+            "title": "Generate Legend & Control Creative Pair",
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "required": ["product_url", "brand", "character_id"],
@@ -53,6 +77,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "character_id": {"type": "string"},
                 "language": {"type": "string", "enum": ["en", "hi", "hinglish"], "default": "en"},
                 "format": {"type": "string", "default": "reel_9x16"},
+                "webhook_url": {"type": "string", "format": "uri", "description": "Optional callback URL invoked when 9:16 MP4 renders finish."},
                 "fatigue_context": {
                     "type": "object",
                     "description": "Optional signal from autonomous media buyer (e.g. Converge/Hudson CPA spike or frequency cap).",
@@ -64,7 +89,15 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "kirdaar_report_holdout",
+        "title": "Report Holdout Lift Metrics",
         "description": "Ingest real ad-account metrics for both character and control arms, validate minimum spend/conversion thresholds, update the server-side Character Index, and return a shareable Lift Report URL.",
+        "annotations": {
+            "title": "Report Holdout Lift Metrics",
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "required": ["character_id", "category", "character", "control"],

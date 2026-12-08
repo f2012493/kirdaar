@@ -14,6 +14,7 @@ from .characters import DEFAULT_QUARTER
 from .db import KirdaarDB, LockConflictError
 from .mcp_server import MCP_TOOLS, handle_mcp_request
 from .og_card import render_lock_certificate_html, render_report_og_svg, render_report_page_html
+from .openapi import build_llms_txt, build_mcp_registry_manifest, build_n8n_workflow, build_openapi_spec
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT_DIR / "public"
@@ -161,6 +162,36 @@ class KirdaarRequestHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "Holdout report not found"}, status=404)
                 return
             self._send_json({"report": rep})
+            return
+
+        m_job = re.match(r"^/api/v1/creatives/jobs/([A-Za-z0-9_-]+)$", path)
+        if m_job:
+            pair = db.get_creative_pair(m_job.group(1))
+            if not pair:
+                self._send_json({"error": "Creative job not found"}, status=404)
+                return
+            self._send_json(pair)
+            return
+
+        if path == "/openapi.json":
+            self._send_json(build_openapi_spec(db.base_url))
+            return
+
+        if path in ("/server.json", "/.well-known/mcp/server.json"):
+            self._send_json(build_mcp_registry_manifest(db.base_url))
+            return
+
+        if path == "/llms.txt":
+            body = build_llms_txt(db.base_url).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == "/workflows/converge-kirdaar-n8n.json":
+            self._send_json(build_n8n_workflow(db.base_url))
             return
 
         if path == "/mcp":

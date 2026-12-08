@@ -14,6 +14,11 @@ cat > "$OUT" <<RULES
 /api/v1/*    $R/api/v1/:splat  200!
 /report/*    $R/report/:splat  200!
 /og/*        $R/og/:splat  200!
+/openapi.json $R/openapi.json  200!
+/llms.txt     $R/llms.txt  200!
+/server.json  $R/server.json  200!
+/.well-known/mcp/server.json $R/.well-known/mcp/server.json  200!
+/workflows/*  $R/workflows/:splat  200!
 /api/*       $O/api/:splat  200!
 /reel/*      $O/reel/:splat  200!
 /vid/*       $O/vid/:splat  200!

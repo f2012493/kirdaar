@@ -37,3 +37,33 @@
   to = "https://kirdaar-production.up.railway.app/admin"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/openapi.json"
+  to = "https://kirdaar-production.up.railway.app/openapi.json"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/llms.txt"
+  to = "https://kirdaar-production.up.railway.app/llms.txt"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/server.json"
+  to = "https://kirdaar-production.up.railway.app/server.json"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/.well-known/mcp/server.json"
+  to = "https://kirdaar-production.up.railway.app/.well-known/mcp/server.json"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/workflows/*"
+  to = "https://kirdaar-production.up.railway.app/workflows/:splat"
+  status = 200
+  force = true

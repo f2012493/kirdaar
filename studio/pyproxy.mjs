@@ -3,8 +3,9 @@
 // its own paths passed through untouched, streamed both ways. Without KIRDAAR_API_INTERNAL nothing is proxied.
 import http from "node:http";
 
-const PREFIXES = ["/api/v1/", "/report/", "/og/", "/lock/"];
-const EXACT = new Set(["/", "/index", "/index.html", "/mcp", "/mcp/", "/admin", "/api/v1/health"]);
+const PREFIXES = ["/api/v1/", "/report/", "/og/", "/lock/", "/workflows/"];
+const EXACT = new Set(["/", "/index", "/index.html", "/mcp", "/mcp/", "/admin", "/api/v1/health",
+  "/openapi.json", "/llms.txt", "/server.json", "/.well-known/mcp/server.json"]);
 
 export const isPythonPath = p => EXACT.has(p) || PREFIXES.some(x => p.startsWith(x));
 
