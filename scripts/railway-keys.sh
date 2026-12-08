@@ -1,0 +1,49 @@
+#!/bin/bash
+# Puts the studio's provider keys and business details on the linked Railway service.
+# Keys are typed with hidden input and sent to Railway on stdin: never echoed, never on a command line, never in a file.
+# Leave any answer blank to keep what Railway already has. Run from the repo after `railway login` and `railway link`.
+set -euo pipefail
+command -v railway >/dev/null || { echo "Install the Railway CLI first: npm install -g @railway/cli"; exit 1; }
+railway status >/dev/null 2>&1 || { echo "Run 'railway login' and 'railway link' first."; exit 1; }
+
+have=$(railway variable list --kv 2>/dev/null | cut -d= -f1 || true)
+set_var() {   # name, value on stdin
+  railway variable set "$1" --stdin --skip-deploys >/dev/null && echo "  $1 saved"
+}
+secret() {    # name, prompt
+  local v; [[ " $have " == *" $1 "* ]] && echo "  ($1 is already set; Enter keeps it)"
+  read -r -s -p "$2: " v; echo
+  [ -n "$v" ] && printf '%s' "$v" | set_var "$1"; return 0
+}
+plain() {
+  local v; read -r -p "$2: " v
+  [ -n "$v" ] && printf '%s' "$v" | set_var "$1"; return 0
+}
+
+echo "Text model (console.anthropic.com > API keys)"
+secret ANTHROPIC_API_KEY "Anthropic API key"
+echo "Stills and video (Higgsfield dashboard > API keys)"
+secret HIGGSFIELD_KEY_ID "Higgsfield key id"
+secret HIGGSFIELD_KEY_SECRET "Higgsfield key secret"
+echo "Sign-in email: Resend (a sender on your own domain), or leave blank and fill SMTP below"
+secret RESEND_API_KEY "Resend API key"
+plain RESEND_FROM "Resend sender, e.g. Kirdaar <hello@yourdomain.com>"
+plain SMTP_HOST "SMTP host (blank if using Resend)"
+if railway variable list --kv 2>/dev/null | grep -q '^SMTP_HOST='; then
+  plain SMTP_PORT "SMTP port (587)"
+  plain SMTP_USER "SMTP user"
+  secret SMTP_PASS "SMTP password"
+  plain MAIL_FROM "From address"
+fi
+echo "Top-ups and invoices"
+plain CASTLY_LEGAL_NAME "Legal name on invoices"
+plain CASTLY_GSTIN "GSTIN"
+plain CASTLY_STATE "State code, e.g. MH"
+plain CASTLY_UPI_ID "UPI id buyers pay to"
+read -r -p "Razorpay too? [y/N] " rz
+if [[ "$rz" =~ ^[Yy]$ ]]; then
+  secret RAZORPAY_KEY_ID "Razorpay key id"
+  secret RAZORPAY_KEY_SECRET "Razorpay key secret"
+  secret RAZORPAY_WEBHOOK_SECRET "Razorpay webhook secret"
+fi
+echo "Done. Nothing redeploys until the next deploy. Tell Claude: keys are in."
