@@ -35,6 +35,7 @@ cat > "$OUT" <<RULES
 /delivery     /delivery.html  200
 /contact      /contact.html  200
 /mcp-page     /mcp.html  200
+/connector    /connector.html  200
 /contest      /#contest  302
 /short-drama   /index.html  200
 RULES

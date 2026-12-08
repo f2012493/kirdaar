@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirdaar for Claude · Connector docs</title>
+<meta name="description" content="How to add the Kirdaar connector to Claude, what each of its four tools does, and what data it keeps.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--page:#F6F6F3;--s1:#FFFFFF;--line:#D6D6CF;--ink:#121212;--mut:#55554F;--red:#C8102E;color-scheme:light}
+*{box-sizing:border-box}
+html,body{background:var(--page);color:var(--ink);margin:0}
+body{font:400 16px/1.6 "Hanken Grotesk",system-ui,-apple-system,sans-serif}
+a{color:var(--ink)}
+main{max-width:820px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.top a{text-decoration:none}
+h1{font:400 clamp(34px,5vw,56px)/1.06 Gloock,Georgia,serif;margin:56px 0 16px;letter-spacing:-.01em;text-wrap:balance}
+h2{font:400 26px/1.1 Gloock,Georgia,serif;margin:52px 0 12px}
+h3{font-size:17px;margin:28px 0 6px}
+.lead{font-size:19px;max-width:640px;margin:0 0 24px}
+code{font:500 14px ui-monospace,Menlo,monospace;background:var(--s1);border:1px solid var(--line);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+.url{display:block;background:var(--s1);border:1px solid var(--line);border-radius:4px;padding:13px 14px;font:500 15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.tool{background:var(--s1);border:1px solid var(--line);border-radius:6px;padding:4px 20px 14px;margin:14px 0}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.mut{color:var(--mut)}
+ol,ul{padding-left:22px}
+li{margin:4px 0}
+footer{margin-top:72px;font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="/">Kirdaar</a><a href="/contact">Support</a></div>
+
+<h1>Kirdaar for Claude</h1>
+<p class="lead">Cast a well-loved character in a brand's short-video ad, check whether that character is free in the brand's category, and measure the ad against a plain version without the character. Four tools, no sign-in.</p>
+
+<h2>Add it to Claude</h2>
+<p>Server URL (Streamable HTTP, no authentication):</p>
+<span class="url">https://kirdaar-studio.netlify.app/mcp</span>
+<ol>
+  <li>In Claude, open Settings → Connectors.</li>
+  <li>Add Kirdaar from the directory, or choose <em>Add custom connector</em> and paste the URL above.</li>
+  <li>Start a chat and ask about a brand, a category and a character. Claude calls the tools it needs.</li>
+</ol>
+
+<h2>Tools</h2>
+
+<div class="tool">
+<h3>kirdaar_list_characters <span class="tag">read-only</span></h3>
+<p>Lists Kirdaar's characters, filtered by product category, market, language and whether the character is still free in that category. Each result has the character's look and voice, the categories it suits, categories it may not be used for, its lock status and any results recorded in the Character Index.</p>
+<p class="mut">Inputs: <code>category</code>, <code>market</code>, <code>language</code> (en, hi, hinglish), <code>available_only</code>, <code>quarter</code>. All optional.</p>
+</div>
+
+<div class="tool">
+<h3>kirdaar_check_lock <span class="tag">read-only</span></h3>
+<p>Checks whether one character is free for one category, market and quarter. A Category Exclusivity Lock gives one brand that character in that category, market and quarter. Returns available or taken, the price (₹50,000 a quarter) and a link to reserve it on the site. It does not reserve anything.</p>
+<p class="mut">Inputs: <code>character_id</code>, <code>category</code>, <code>market</code>, <code>quarter</code>. All required.</p>
+</div>
+
+<div class="tool">
+<h3>kirdaar_generate_pair <span class="tag">writes</span></h3>
+<p>Writes two matching ad scripts for a brand: one starring the character, one plain control with the same offer, format, call to action and length. Returns both shot lists, ad text ready to paste into Meta Ads Manager, UTM tracking links for each version and the AI-label text Indian ad rules (ASCI) ask for. It writes scripts only; no image or video is made by this tool. The pair is saved so it can be read back by its <code>pair_id</code>, and its job status is <code>spec_ready</code>: render the reels in the Kirdaar studio at the link it returns.</p>
+<p class="mut">Inputs: <code>product_url</code>, <code>brand</code>, <code>character_id</code> (required); <code>offer</code>, <code>language</code>, <code>format</code>, <code>fatigue_context</code>, <code>webhook_url</code> (optional; stored, not called yet).</p>
+</div>
+
+<div class="tool">
+<h3>kirdaar_report_holdout <span class="tag">writes</span></h3>
+<p>Records a brand's real results for the character version and the plain control: spend, impressions, 3-second hook rate, click-through rate and conversions. It checks there was enough spend and enough conversions for a fair comparison, saves the report, updates the public Character Index and returns a public report page. Use it only with results from your own ad account.</p>
+<p class="mut">Inputs: <code>character_id</code>, <code>category</code>, <code>character</code>, <code>control</code> (required); <code>pair_id</code>, <code>brand_name</code>, <code>market</code> (optional).</p>
+</div>
+
+<h2>Things to ask</h2>
+<ul>
+  <li>"Which Kirdaar characters are still free for a food and beverage brand in India in Q1 2027?"</li>
+  <li>"Is Birbal free for fintech and payments in India for Q1 2027, and what does the lock cost?"</li>
+  <li>"Write a Birbal ad and a plain control for Lumen Chai (lumenchai.example), offer: flat 20% off, in Hinglish."</li>
+</ul>
+
+<h2>Data</h2>
+<p>Lookups (characters, locks) are answered and counted, not stored. Ad pairs and reported results are kept; reported results are public on their report page and in the Character Index. The full policy is on the <a href="/privacy">privacy page</a>. To have a pair or report removed, write to the email on the <a href="/contact">contact page</a>.</p>
+
+<h2>Limits</h2>
+<ul>
+  <li>No sign-in. Anyone with the URL can use the tools.</li>
+  <li>The connector writes scripts; it does not render video, take payments or reserve locks.</li>
+  <li>Results recorded through it count as reported by the brand. Kirdaar does not see the ad account.</li>
+</ul>
+
+<h2>For developers</h2>
+<p>The same features are a REST API: <a href="/openapi.json">OpenAPI spec</a>, <a href="/llms.txt">llms.txt</a>, <a href="/server.json">MCP Registry entry</a> (<code>io.github.f2012493/kirdaar-mcp</code>).</p>
+
+<footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></footer>
+</main>
+</body>
+</html>
