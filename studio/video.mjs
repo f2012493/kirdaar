@@ -135,7 +135,7 @@ export function available(name) {
   if (b === "local") return true;
   if (b === "gemini") return !!env("GEMINI_API_KEY");
   if (b === "fal") return !!env("FAL_KEY");
-  if (b === "higgsfield") return !!(env("HIGGSFIELD_KEY_ID") && env("HIGGSFIELD_KEY_SECRET"));
+  if (b === "higgsfield") return !!hfCreds();
   return false;
 }
 export const isCloud = name => backendOf(name) !== "local";
@@ -165,8 +165,8 @@ export async function fetchRetry(url, opts = {}, { timeoutMs = 60000, retries = 
 // Error text from a provider may echo the request; no key survives into a message or a log.
 function redact(text) {
   for (const k of [env("GEMINI_API_KEY"), env("FAL_KEY")]) if (k && k.length >= 8) text = text.split(k).join("[key]");
-  const hs = env("HIGGSFIELD_KEY_SECRET"); if (hs && hs.length >= 6) text = text.split(hs).join("[key]");
-  const hid = env("HIGGSFIELD_KEY_ID"); if (hid && hid.length >= 8) text = text.split(hid).join("[key]");
+  const hc = hfCreds();
+  for (const k of [hc?.id, hc?.secret]) if (k && k.length >= 6) text = text.split(k).join("[key]");
   text = text.replace(/Key [^\s:"']+:[^\s"']+/g, "Key [key]");
   return text.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]");
 }
@@ -273,7 +273,15 @@ async function fal(o, model) {
 
 // ---- Higgsfield
 const hfBase = () => (env("HIGGSFIELD_BASE") || "https://api.higgsfield.ai").replace(/\/$/, "");
-const hfAuth = () => ({ authorization: `Key ${env("HIGGSFIELD_KEY_ID")}:${env("HIGGSFIELD_KEY_SECRET")}` });
+// Higgsfield's console now hands out one "API key" that is KEY_ID:KEY_SECRET (its SDK splits it at the colon).
+// Accepted as HIGGSFIELD_CREDENTIALS, or pasted whole into HIGGSFIELD_KEY_ID; the older two-variable form still works.
+export function hfCreds() {
+  const one = env("HIGGSFIELD_CREDENTIALS") || (env("HIGGSFIELD_KEY_SECRET") ? "" : env("HIGGSFIELD_KEY_ID"));
+  if (one) { const i = one.indexOf(":"); return i > 0 && i < one.length - 1 ? { id: one.slice(0, i).trim(), secret: one.slice(i + 1).trim() } : null; }
+  const id = env("HIGGSFIELD_KEY_ID"), secret = env("HIGGSFIELD_KEY_SECRET");
+  return id && secret ? { id, secret } : null;
+}
+const hfAuth = () => { const c = hfCreds() || { id: "", secret: "" }; return { authorization: `Key ${c.id}:${c.secret}` }; };
 const sha = buf => crypto.createHash("sha1").update(buf).digest("hex");
 // content hash -> {url, at}. Kept in DATA_DIR/hf-uploads.json so a retry after a restart sends the same URLs
 // (Higgsfield's idempotency check compares them). The docs give no lifetime for uploaded inputs (the upload is tagged

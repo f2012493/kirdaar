@@ -252,3 +252,22 @@ test("fair queue: aheadOf counts what runs first, and a failed clip frees its sl
   assert.equal(run.waiting(), 1);
   while (gates.length) { gates.shift().open(); await tick(); await tick(); }
 });
+
+test("the console's one-piece API key (KEY_ID:KEY_SECRET) works in HIGGSFIELD_KEY_ID or HIGGSFIELD_CREDENTIALS", async () => {
+  const id = process.env.HIGGSFIELD_KEY_ID, sec = process.env.HIGGSFIELD_KEY_SECRET;
+  try {
+    delete process.env.HIGGSFIELD_KEY_SECRET;
+    process.env.HIGGSFIELD_KEY_ID = "kid2:secret456";
+    assert.deepEqual(V.hfCreds(), { id: "kid2", secret: "secret456" });
+    assert.equal(V.available("higgsfield"), true);
+    const calls = stub(happy(["completed"]));
+    await V.generateShot(shot, "higgsfield");
+    const api = calls.filter(c => c.url.startsWith(API));
+    assert.ok(api.length > 0 && api.every(c => c.headers.authorization === "Key kid2:secret456"), JSON.stringify(api.map(c => c.headers.authorization)));
+    process.env.HIGGSFIELD_KEY_ID = "no-colon-here";
+    assert.equal(V.available("higgsfield"), false, "an id with no secret is not a key");
+    delete process.env.HIGGSFIELD_KEY_ID;
+    process.env.HIGGSFIELD_CREDENTIALS = "kid3:secret789";
+    assert.deepEqual(V.hfCreds(), { id: "kid3", secret: "secret789" });
+  } finally { process.env.HIGGSFIELD_KEY_ID = id; process.env.HIGGSFIELD_KEY_SECRET = sec; delete process.env.HIGGSFIELD_CREDENTIALS; }
+});

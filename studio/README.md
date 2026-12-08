@@ -12,7 +12,7 @@ One Docker image (the repo's `Dockerfile`) on Railway:
 | Studio: page, `/api/*`, `/reel/*`, `/img/*`, `/vid/*` | `node server.mjs` on `$PORT` | Node 22, no runtime deps but `@anthropic-ai/sdk` |
 | Kirdaar API: `/api/v1/*`, `/mcp`, `/report/*`, `/og/*`, `/lock/*`, `/admin` | `python3 -m backend.server` on 127.0.0.1:8788 | the studio forwards these paths to it (`pyproxy.mjs`) |
 | Scripts, game recipes, trend reels | Claude (`claude-opus-5-5`) through the official SDK | `ANTHROPIC_API_KEY` |
-| Stills and video clips | Higgsfield | `HIGGSFIELD_KEY_ID`, `HIGGSFIELD_KEY_SECRET` |
+| Stills and video clips | Higgsfield | `HIGGSFIELD_CREDENTIALS` |
 | Joining clips, captions, music | ffmpeg in the image, Montserrat and Liberation fonts | none |
 | Wallets, accounts, renders | files under `DATA_DIR` | a Railway volume at `/data` |
 
@@ -26,7 +26,7 @@ Netlify variable `KIRDAAR_STUDIO_ORIGIN` = this service's Railway URL).
 Required:
 
 - `ANTHROPIC_API_KEY`: the script writer. Without it the writer falls back to `LLM_BASE_URL` (any OpenAI-compatible endpoint).
-- `HIGGSFIELD_KEY_ID`, `HIGGSFIELD_KEY_SECRET`: stills and video. Without them renders refuse.
+- `HIGGSFIELD_CREDENTIALS`: stills and video. The console's "Copy API key" value, which is `KEY_ID:KEY_SECRET` in one piece (pasting it whole into `HIGGSFIELD_KEY_ID` also works; the older separate `HIGGSFIELD_KEY_ID` + `HIGGSFIELD_KEY_SECRET` still work). Without it renders refuse.
 - Run `bash scripts/railway-keys.sh` after `railway login` and `railway link` to enter these with hidden input.
 - Railway does not auto-deploy on push here: after merging to `main`, run `railway redeploy --from-source`.
 - `ROSTER_ADMIN_TOKEN`: the `x-roster-admin` header for the wallet desk (crediting UPI top-ups, recording the Higgsfield float).

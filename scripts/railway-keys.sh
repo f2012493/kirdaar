@@ -26,9 +26,8 @@ plain() {
 
 echo "Text model (console.anthropic.com > API keys)"
 secret ANTHROPIC_API_KEY "Anthropic API key"
-echo "Stills and video (Higgsfield dashboard > API keys)"
-secret HIGGSFIELD_KEY_ID "Higgsfield key id"
-secret HIGGSFIELD_KEY_SECRET "Higgsfield key secret"
+echo "Stills and video (Higgsfield console > API keys > Copy API key: one value, KEY_ID:KEY_SECRET)"
+if isset HIGGSFIELD_KEY_ID; then echo "  HIGGSFIELD_KEY_ID already set"; else secret HIGGSFIELD_CREDENTIALS "Higgsfield API key"; fi
 echo "Sign-in email: Resend (a sender on your own domain), or leave blank and fill SMTP below"
 secret RESEND_API_KEY "Resend API key"
 plain RESEND_FROM "Resend sender, e.g. Kirdaar <hello@yourdomain.com>"
