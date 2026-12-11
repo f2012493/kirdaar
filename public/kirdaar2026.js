@@ -101,7 +101,7 @@
       led.innerHTML = "<thead><tr><th>Certificate</th><th>Character</th><th>Brand</th><th>Category</th><th>Market</th><th>Quarter</th><th>Status</th><th>Fee</th></tr></thead><tbody>" +
         realLocks.concat(demoLocks).map(l =>
           `<tr><td><a href="/lock/${esc(l.id)}">${esc(l.id)}</a></td><td>${esc(l.character_id)}</td><td>${esc(l.brand_name)}</td><td>${esc(l.category)}</td><td>${esc(l.market)}</td><td>${esc(l.quarter)}</td>` +
-          `<td><span class="idx-badge ${l.is_demo ? "sample" : "live"}">${l.is_demo ? "Example / Demo" : esc(l.status)}</span></td><td>${inr(l.price_inr)}</td></tr>`
+          `<td><span class="idx-badge ${l.is_demo ? "sample" : "live"}">${l.is_demo ? "Example" : esc(l.status)}</span></td><td>${inr(l.price_inr)}</td></tr>`
         ).join("") + "</tbody>";
     } catch (_) {}
   }
@@ -110,7 +110,7 @@
   if (clearanceWrap && !$("#k26LockCta")) {
     const cta = document.createElement("div");
     cta.style.cssText = "margin:16px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center";
-    cta.innerHTML = `<button class="btn acc" id="k26LockCta" type="button">Lock a legend for my category (₹50,000/quarter)</button>`;
+    cta.innerHTML = `<button class="btn acc" id="k26LockCta" type="button">Lock a character for my category (₹50,000 a quarter)</button>`;
     const mktSel = $("#clearance label.sel");
     if (mktSel) mktSel.after(cta);
     $("#k26LockCta").addEventListener("click", () => {
@@ -119,15 +119,15 @@
       modal.hidden = false;
       modal.innerHTML = `<div class="box" role="dialog" aria-modal="true">
         <button class="x" id="lkClose" type="button">Close</button>
-        <h3 class="disp">Lock a legend for your category</h3>
+        <h3 class="disp">Lock a character for your category</h3>
         <form id="lkForm" class="stack">
           <label class="f">Character<select id="lkChar"><option value="birbal">Birbal</option><option value="tenali">Tenali Raman</option><option value="sherlock">Sherlock Holmes</option><option value="alice">Alice</option><option value="dracula">Count Dracula</option></select></label>
-          <label class="f">Brand Name<input id="lkBrand" required placeholder="e.g. Lumen Chai"></label>
+          <label class="f">Brand name<input id="lkBrand" required placeholder="e.g. Lumen Chai"></label>
           <label class="f">Category<select id="lkCat"><option>Food &amp; beverage</option><option>Fintech &amp; payments</option><option>Edtech</option><option>Apparel &amp; beauty</option><option>Travel</option></select></label>
           <label class="f">Market<select id="lkMkt"><option>India</option><option>United States</option><option>United Kingdom</option><option>Southeast Asia</option></select></label>
           <label class="f">Quarter<select id="lkQtr"><option>Q1 2027</option><option>Q2 2027</option><option>Q3 2027</option></select></label>
-          <label class="f">Checkout Method<select id="lkPay"><option value="invoice">GST Invoice (Net 7)</option><option value="razorpay">Razorpay Instant Checkout</option></select></label>
-          <button class="btn acc" type="submit">Reserve Lock · ₹50,000</button>
+          <label class="f">How you'll pay<select id="lkPay"><option value="invoice">GST invoice, pay within 7 days</option><option value="razorpay">Pay now with Razorpay</option></select></label>
+          <button class="btn acc" type="submit">Reserve it · ₹50,000</button>
         </form>
         <div id="lkRes"></div>
       </div>`;
@@ -135,7 +135,7 @@
       $("#lkForm").addEventListener("submit", async ev => {
         ev.preventDefault();
         const out = $("#lkRes");
-        out.textContent = "Checking server lock ledger…";
+        out.textContent = "Checking it's free…";
         try {
           const resp = await fetch("/api/v1/locks/reserve", {
             method: "POST",
@@ -150,8 +150,8 @@
             })
           });
           const data = await resp.json();
-          if (!resp.ok) throw new Error(data.error || "Slot unavailable");
-          out.innerHTML = `<div class="note ok"><strong>Reserved!</strong> Lock ID <code>${esc(data.lock.id)}</code>. <a href="/lock/${esc(data.lock.id)}" target="_blank">View Verifiable Lock Certificate →</a></div>`;
+          if (!resp.ok) throw new Error(data.error || "That one is taken");
+          out.innerHTML = `<div class="note ok"><strong>Reserved.</strong> Lock ID <code>${esc(data.lock.id)}</code>. <a href="/lock/${esc(data.lock.id)}" target="_blank">See your lock certificate →</a></div>`;
           loadServerLocks();
           hydrateScarcityBadges();
         } catch (err) {
@@ -184,9 +184,9 @@
       if (!r.ok) return;
       const d = await r.json();
       const renderTable = (rows, label, cls) => {
-        if (!rows.length) return `<p class="muted" style="margin:8px 0 18px">No ${label.toLowerCase()} records match this filter yet.</p>`;
+        if (!rows.length) return `<p class="muted" style="margin:8px 0 18px">No ${label.toLowerCase()} results match this filter yet.</p>`;
         return `<div class="tablewrap" style="margin:10px 0 22px"><table class="t"><thead><tr>
-          <th>Character</th><th>Category</th><th>Tests Run (n)</th><th>Win Rate vs. Control</th><th>Median CPA Delta</th><th>Median 3s Hook Rate Lift</th><th>Verified Spend</th>
+          <th>Character</th><th>Category</th><th>Tests</th><th>Beat the plain ad</th><th>Cost per sale (median change)</th><th>Watched past 3s (median change)</th><th>Spend we checked</th>
         </tr></thead><tbody>` + rows.map(row =>
           `<tr><td><strong>${esc(row.character_name)}</strong> <span class="idx-badge ${cls}">${esc(label)}</span></td>` +
           `<td>${esc(row.category)} (${esc(row.market)})</td><td>${row.tests_run}</td>` +
@@ -197,13 +197,13 @@
         ).join("") + `</tbody></table></div>`;
       };
       const banner = d.verified_index_active
-        ? `<div class="note ok" style="margin-bottom:14px"><strong>Verified Live Spend Active:</strong> ${d.live_pilots_logged} qualified live holdout pilots, each checked by Kirdaar.</div>`
-        : `<div class="note" style="margin-bottom:14px"><strong>Verified Live Spend (${d.live_pilots_logged}/${d.verified_threshold} live pilots verified):</strong> only results Kirdaar has checked count here. Sample / Seeded rows are separated below until at least ${d.verified_threshold} verified live pilots complete.</div>`;
+        ? `<div class="note ok" style="margin-bottom:14px"><strong>Real results:</strong> ${d.live_pilots_logged} tests run on real ad spend, each checked by us.</div>`
+        : `<div class="note" style="margin-bottom:14px"><strong>Real results (${d.live_pilots_logged} of ${d.verified_threshold} needed):</strong> only tests we have checked count here. Sample results stay separate below until ${d.verified_threshold} real tests are in.</div>`;
       el.innerHTML = banner +
-        `<h3 class="disp" style="font-size:24px;margin:14px 0 4px">Verified Live Spend</h3>` +
-        renderTable(d.verified_live || [], "Verified Live Spend", "live") +
-        `<h3 class="disp" style="font-size:24px;margin:18px 0 4px">Sample / Seeded Reference</h3>` +
-        renderTable(d.sample_seeded || [], "Sample / Seeded", "sample");
+        `<h3 class="disp" style="font-size:24px;margin:14px 0 4px">Real results</h3>` +
+        renderTable(d.verified_live || [], "Real", "live") +
+        `<h3 class="disp" style="font-size:24px;margin:18px 0 4px">Sample results</h3>` +
+        renderTable(d.sample_seeded || [], "Sample", "sample");
     } catch (_) {}
   }
   $("#idxCat")?.addEventListener("change", loadCharacterIndex);
@@ -212,18 +212,18 @@
   // 5. #agents API Key Generation & Copy Buttons
   $("#copyMcpBtn")?.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("#mcpConfigCode").textContent); } catch (_) {}
-    $("#copyMcpBtn").textContent = "Copied MCP JSON!";
-    setTimeout(() => $("#copyMcpBtn").textContent = "Copy MCP JSON", 2000);
+    $("#copyMcpBtn").textContent = "Copied";
+    setTimeout(() => $("#copyMcpBtn").textContent = "Copy", 2000);
   });
   $("#copyCurlBtn")?.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("#curlPairCode").textContent); } catch (_) {}
-    $("#copyCurlBtn").textContent = "Copied curl!";
+    $("#copyCurlBtn").textContent = "Copied";
     setTimeout(() => $("#copyCurlBtn").textContent = "Copy curl example", 2000);
   });
   $("#apiKeyForm")?.addEventListener("submit", async e => {
     e.preventDefault();
     const out = $("#akOut");
-    out.textContent = "Generating scoped API key…";
+    out.textContent = "Making your key…";
     try {
       const r = await fetch("/api/v1/keys", {
         method: "POST",
@@ -231,8 +231,8 @@
         body: JSON.stringify({ org_name: $("#akOrg").value, email: $("#akEmail").value })
       });
       const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Key creation failed");
-      out.innerHTML = `<div class="note ok"><strong>API Key Created (copy now, shown once):</strong><br><code style="word-break:break-all">${esc(d.api_key)}</code></div>`;
+      if (!r.ok) throw new Error(d.error || "Couldn't make a key. Try again.");
+      out.innerHTML = `<div class="note ok"><strong>Your API key. Copy it now, it is only shown once:</strong><br><code style="word-break:break-all">${esc(d.api_key)}</code></div>`;
     } catch (err) {
       out.innerHTML = `<div class="note bad">${esc(err.message)}</div>`;
     }

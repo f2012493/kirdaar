@@ -42,12 +42,12 @@ def render_report_og_svg(report: Dict[str, Any]) -> str:
     delta = report.get("cpa_delta_pct")
     delta_str = f"{delta:+.0f}% CPA" if delta is not None else "Pending"
     hook_lift = report.get("hook_rate_lift_pct")
-    hook_str = f"{hook_lift:+.0f}% 3s Hook" if hook_lift is not None else "—"
+    hook_str = f"{hook_lift:+.0f}% 3s Hook" if hook_lift is not None else "n/a"
     total_spend = float(report.get("char_spend", 0)) + float(report.get("ctrl_spend", 0))
     platform = report.get("platform") or "Meta"
     spend_str = f"{_inr(total_spend)} {platform} Spend"
     status = _status(report)
-    badge = {"sample": "SAMPLE / SEEDED PILOT", "verified": "VERIFIED HOLDOUT LIFT", "brand_reported": "BRAND-REPORTED · NOT VERIFIED"}[status]
+    badge = {"sample": "SAMPLE DATA", "verified": "CHECKED BY KIRDAAR", "brand_reported": "REPORTED BY THE BRAND · NOT CHECKED YET"}[status]
     badge_bg = {"sample": "#8A5A00", "verified": "#0E7A3D", "brand_reported": "#55554F"}[status]
     char_cpa = _inr(report.get("char_cpa") or 0)
     ctrl_cpa = _inr(report.get("ctrl_cpa") or 0)
@@ -71,20 +71,20 @@ def render_report_og_svg(report: Dict[str, Any]) -> str:
   <rect x="48" y="246" width="532" height="270" rx="12" fill="#FFFFFF" stroke="#D6D6CF" stroke-width="2"/>
   <text x="78" y="290" font-family="system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="1" fill="#55554F">PLAIN CONTROL AD · {_esc(brand.upper())}</text>
   <text x="78" y="366" font-family="Georgia, serif" font-size="64" fill="#121212">{_esc(ctrl_cpa)}</text>
-  <text x="78" y="398" font-family="system-ui, sans-serif" font-size="18" fill="#55554F">Cost per Acquisition (CPA)</text>
+  <text x="78" y="398" font-family="system-ui, sans-serif" font-size="18" fill="#55554F">Cost per sale</text>
   <text x="78" y="456" font-family="system-ui, sans-serif" font-size="22" font-weight="600" fill="#121212">3s Hook Rate: {_esc(ctrl_hook)}</text>
   <text x="78" y="490" font-family="system-ui, sans-serif" font-size="18" fill="#55554F">Conversions: {int(report.get('ctrl_conversions', 0))} · Spend: {_esc(_inr(report.get('ctrl_spend', 0)))}</text>
 
   <!-- Right Arm: Kirdaar Legend -->
   <rect x="620" y="246" width="532" height="270" rx="12" fill="#FFFFFF" stroke="#0E7A3D" stroke-width="3"/>
-  <text x="650" y="290" font-family="system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="1" fill="#0E7A3D">KIRDAAR LEGEND AD · {_esc(char_name.upper())}</text>
+  <text x="650" y="290" font-family="system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="1" fill="#0E7A3D">THE CHARACTER AD · {_esc(char_name.upper())}</text>
   <text x="650" y="366" font-family="Georgia, serif" font-size="64" fill="#0E7A3D">{_esc(char_cpa)}</text>
   <text x="650" y="398" font-family="system-ui, sans-serif" font-size="18" fill="#55554F">CPA ({_esc(delta_str)} vs. control)</text>
   <text x="650" y="456" font-family="system-ui, sans-serif" font-size="22" font-weight="600" fill="#121212">3s Hook Rate: {_esc(char_hook)} ({_esc(hook_str)})</text>
   <text x="650" y="490" font-family="system-ui, sans-serif" font-size="18" fill="#55554F">Conversions: {int(report.get('char_conversions', 0))} · Spend: {_esc(_inr(report.get('char_spend', 0)))}</text>
 
   <text x="48" y="580" font-family="system-ui, sans-serif" font-size="18" fill="#55554F">Character Index · Matched Holdout Proof · kirdaar-studio.netlify.app/report/{_esc(report['id'])}</text>
-  <text x="1152" y="580" text-anchor="end" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#C8102E">ASCI AI-Labelled · First-Party UTMs</text>
+  <text x="1152" y="580" text-anchor="end" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#C8102E">Labelled as AI · Tracked with our own links</text>
 </svg>"""
 
 
@@ -95,24 +95,24 @@ def render_report_page_html(report: Dict[str, Any], base_url: str = "https://kir
     delta = report.get("cpa_delta_pct")
     delta_str = f"{delta:+.0f}% CPA" if delta is not None else "In progress"
     hook_lift = report.get("hook_rate_lift_pct")
-    hook_str = f"{hook_lift:+.0f}%" if hook_lift is not None else "—"
+    hook_str = f"{hook_lift:+.0f}%" if hook_lift is not None else "n/a"
     total_spend = float(report.get("char_spend", 0)) + float(report.get("ctrl_spend", 0))
     platform = report.get("platform") or "Meta"
-    og_title = f"{char_name} vs. Plain Control · {delta_str} on {_inr(total_spend)} {platform} Spend"
+    og_title = f"{char_name} vs. a plain ad · {delta_str} on {_inr(total_spend)} of {platform} spend"
     og_desc = (
-        f"Matched holdout test for {report.get('brand_name', 'Brand')} in {report.get('category', '')} "
-        f"({report.get('market', 'India')}). 3s Hook lift: {hook_str}. "
-        + {"sample": "Sample data.", "verified": "Verified by Kirdaar Character Index.", "brand_reported": "Reported by the brand; not verified by Kirdaar."}[_status(report)]
+        f"A character ad tested against a plain one for {report.get('brand_name', 'Brand')} in {report.get('category', '')} "
+        f"({report.get('market', 'India')}). Change in people watching past 3 seconds: {hook_str}. "
+        + {"sample": "Sample data.", "verified": "Checked by Kirdaar.", "brand_reported": "Reported by the brand, not checked by Kirdaar yet."}[_status(report)]
     )
     report_url = f"{base_url.rstrip('/')}/report/{report['id']}"
     og_img = f"{base_url.rstrip('/')}/og/report/{report['id']}.svg"
     x_post_text = (
-        f"{char_name} vs. Plain Control on {_inr(total_spend)} {platform} spend:\n"
-        f"• CPA: {_inr(report.get('char_cpa') or 0)} vs {_inr(report.get('ctrl_cpa') or 0)} ({delta_str})\n"
-        f"• 3s Hook Rate: {float(report.get('char_hook_rate_3s', 0))*100:.1f}% vs {float(report.get('ctrl_hook_rate_3s', 0))*100:.1f}% ({hook_str})\n\n"
-        f"Full matched holdout report on Kirdaar Character Index: {report_url}"
+        f"{char_name} vs. a plain ad, on {_inr(total_spend)} of {platform} spend:\n"
+        f"• Cost per sale: {_inr(report.get('char_cpa') or 0)} vs {_inr(report.get('ctrl_cpa') or 0)} ({delta_str})\n"
+        f"• Watched past 3s: {float(report.get('char_hook_rate_3s', 0))*100:.1f}% vs {float(report.get('ctrl_hook_rate_3s', 0))*100:.1f}% ({hook_str})\n\n"
+        f"Full report on Kirdaar: {report_url}"
     )
-    badge = {"sample": "Sample / Seeded Pilot", "verified": "Verified Live Spend", "brand_reported": "Brand-reported · not verified"}[_status(report)]
+    badge = {"sample": "Sample data", "verified": "Real spend, checked by Kirdaar", "brand_reported": "Reported by the brand, not checked yet"}[_status(report)]
     char_vid = report.get("character_video_url") or ""
     ctrl_vid = report.get("control_video_url") or ""
 
@@ -121,7 +121,7 @@ def render_report_page_html(report: Dict[str, Any], base_url: str = "https://kir
             return f'<video controls playsinline preload="metadata" poster="{_esc(fallback_poster)}" src="{_esc(url)}"></video>'
         return (
             f'<div class="vid-ph"><span>{_esc(label)}</span>'
-            f'<small>9:16 Reel · Matched offer, length &amp; CTA · ASCI AI-labelled</small></div>'
+            f'<small>Vertical reel · Same offer, length and button · Labelled as AI</small></div>'
         )
 
     return f"""<!doctype html>
@@ -173,46 +173,46 @@ def render_report_page_html(report: Dict[str, Any], base_url: str = "https://kir
   <div class="wrap">
     <header>
       <a class="logo" href="/">Kirdaar</a>
-      <a class="btn ghost" href="/#proof">← Back to Character Index</a>
+      <a class="btn ghost" href="/#proof">← Character Index</a>
     </header>
     <span class="badge">{_esc(badge)}</span>
     <h1>{_esc(og_title)}</h1>
     <p class="sub">{_esc(report.get('brand_name', ''))} · {_esc(report.get('category', ''))} · {_esc(report.get('market', 'India'))} · Report ID <code>{_esc(report['id'])}</code></p>
 
     <div class="actions">
-      <button class="btn acc" id="copyX" type="button">Copy X Post + Split Card</button>
-      <a class="btn ghost" href="/og/report/{_esc(report['id'])}.svg" target="_blank" rel="noopener">Open 1200×630 Split Card</a>
+      <button class="btn acc" id="copyX" type="button">Copy a post for X</button>
+      <a class="btn ghost" href="/og/report/{_esc(report['id'])}.svg" target="_blank" rel="noopener">Open the share image</a>
       <a class="btn ghost" href="/#make/{_esc(report['character_id'])}">Test {_esc(char_name)} on your product →</a>
     </div>
 
     <div class="grid">
       <div class="card">
-        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut)">PLAIN CONTROL AD</div>
-        <div class="cpa">{_esc(_inr(report.get('ctrl_cpa') or 0))} <small style="font:500 14px sans-serif;color:var(--mut)">CPA</small></div>
-        {video_block(ctrl_vid, "Plain Control Ad (No Character)", "")}
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut)">THE PLAIN AD</div>
+        <div class="cpa">{_esc(_inr(report.get('ctrl_cpa') or 0))} <small style="font:500 14px sans-serif;color:var(--mut)">per sale</small></div>
+        {video_block(ctrl_vid, "The plain ad, no character", "")}
         <div class="metrics">
-          <div>3s Hook Rate<b>{float(report.get('ctrl_hook_rate_3s', 0))*100:.1f}%</b></div>
-          <div>CTR<b>{float(report.get('ctrl_ctr', 0))*100:.2f}%</b></div>
-          <div>Conversions<b>{int(report.get('ctrl_conversions', 0))}</b></div>
+          <div>Watched past 3s<b>{float(report.get('ctrl_hook_rate_3s', 0))*100:.1f}%</b></div>
+          <div>Click rate<b>{float(report.get('ctrl_ctr', 0))*100:.2f}%</b></div>
+          <div>Sales<b>{int(report.get('ctrl_conversions', 0))}</b></div>
           <div>Spend<b>{_esc(_inr(report.get('ctrl_spend', 0)))}</b></div>
         </div>
       </div>
 
       <div class="card {'win' if report.get('character_won') else ''}">
-        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ok)">KIRDAAR LEGEND AD · {_esc(char_name.upper())}</div>
-        <div class="cpa">{_esc(_inr(report.get('char_cpa') or 0))} <small style="font:500 14px sans-serif;color:var(--mut)">CPA ({_esc(delta_str)})</small></div>
-        {video_block(char_vid, f"{char_name} Legend Ad", "")}
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ok)">THE CHARACTER AD · {_esc(char_name.upper())}</div>
+        <div class="cpa">{_esc(_inr(report.get('char_cpa') or 0))} <small style="font:500 14px sans-serif;color:var(--mut)">per sale ({_esc(delta_str)})</small></div>
+        {video_block(char_vid, f"The {char_name} ad", "")}
         <div class="metrics">
-          <div>3s Hook Rate<b>{float(report.get('char_hook_rate_3s', 0))*100:.1f}% ({_esc(hook_str)})</b></div>
-          <div>CTR<b>{float(report.get('char_ctr', 0))*100:.2f}%</b></div>
-          <div>Conversions<b>{int(report.get('char_conversions', 0))}</b></div>
+          <div>Watched past 3s<b>{float(report.get('char_hook_rate_3s', 0))*100:.1f}% ({_esc(hook_str)})</b></div>
+          <div>Click rate<b>{float(report.get('char_ctr', 0))*100:.2f}%</b></div>
+          <div>Sales<b>{int(report.get('char_conversions', 0))}</b></div>
           <div>Spend<b>{_esc(_inr(report.get('char_spend', 0)))}</b></div>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut)">1200×630 OPENGRAPH / X SHARE CARD</div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut)">THE IMAGE PEOPLE SEE WHEN YOU SHARE THE LINK</div>
       <img class="og-preview" src="/og/report/{_esc(report['id'])}.svg" alt="{_esc(og_title)}" width="1200" height="630">
     </div>
   </div>
@@ -221,8 +221,8 @@ def render_report_page_html(report: Dict[str, Any], base_url: str = "https://kir
     document.getElementById("copyX").addEventListener("click", async () => {{
       try {{ await navigator.clipboard.writeText(xText); }} catch (e) {{}}
       const btn = document.getElementById("copyX");
-      btn.textContent = "Copied X post + split card link!";
-      setTimeout(() => btn.textContent = "Copy X Post + Split Card", 2400);
+      btn.textContent = "Copied";
+      setTimeout(() => btn.textContent = "Copy a post for X", 2400);
     }});
   </script>
 </body>
@@ -265,17 +265,17 @@ def render_lock_certificate_html(lock: Dict[str, Any]) -> str:
       </div>
       <div style="font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--acc);text-transform:uppercase">Category Exclusivity Lock Certificate</div>
       <h1>{_esc(char_name)} × {_esc(lock['brand_name'])}</h1>
-      <p style="color:var(--mut);margin:0">Server-verified exclusivity commitment recorded in Kirdaar's production lock ledger.</p>
+      <p style="color:var(--mut);margin:0">Kirdaar's promise that this character is yours in this category, market and quarter.</p>
       <dl>
         <dt>Certificate ID</dt><dd><code>{_esc(lock['id'])}</code></dd>
         <dt>Character</dt><dd>{_esc(char_name)} (<code>{_esc(lock['character_id'])}</code>)</dd>
-        <dt>Brand Holder</dt><dd>{_esc(lock['brand_name'])}</dd>
+        <dt>Held by</dt><dd>{_esc(lock['brand_name'])}</dd>
         <dt>Category</dt><dd>{_esc(lock['category'])}</dd>
         <dt>Market</dt><dd>{_esc(lock['market'])}</dd>
-        <dt>Quarter</dt><dd>{_esc(lock['quarter'])} (Valid until {_esc(expires)})</dd>
+        <dt>Quarter</dt><dd>{_esc(lock['quarter'])} (until {_esc(expires)})</dd>
         <dt>Fee</dt><dd>{_esc(_inr(lock.get('price_inr', 50000)))} / quarter ({_esc(lock.get('payment_method', 'invoice'))})</dd>
       </dl>
-      <p class="foot">Kirdaar commits not to license, generate, or serve its rendition of {_esc(char_name)} to any competing brand in {_esc(lock['category'])} ({_esc(lock['market'])}) for {_esc(lock['quarter'])}. <a href="/#clearance">View live lock matrix →</a></p>
+      <p class="foot">Kirdaar will not license, make or show its {_esc(char_name)} for any competing brand in {_esc(lock['category'])} ({_esc(lock['market'])}) for {_esc(lock['quarter'])}. <a href="/#clearance">See which characters are still free →</a></p>
     </div>
   </div>
 </body>

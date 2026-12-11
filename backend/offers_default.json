@@ -4,10 +4,10 @@
   "gst_note": "Prices are before GST.",
   "offers": {
     "pilot": {
-      "label": "Free holdout pilot",
+      "label": "Free test",
       "price": "₹0",
       "unit": "no card",
-      "includes": ["2 reels starring the character, English or Hindi, 9:16", "1 matched plain reel with the same offer, to test against", "A shareable lift report"]
+      "includes": ["2 vertical reels starring the character, in English or Hindi", "1 plain reel with the same offer, to test against", "A report you can share"]
     },
     "render": {
       "label": "Make more in the studio",

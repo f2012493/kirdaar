@@ -150,7 +150,7 @@ def build_mcp_registry_manifest(base_url: str = "https://kirdaar-studio.netlify.
     return {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "io.github.f2012493/kirdaar-mcp",
-        "title": "Kirdaar Studio — Legend Creative & Holdout MCP",
+        "title": "Kirdaar Studio: character ads, tested against plain ones",
         "description": "Cast loved characters in ad reels, check category locks, and prove lift against a plain control.",
         "repository": {"url": "https://github.com/f2012493/kirdaar", "source": "github"},
         "version": "1.0.1",
@@ -193,8 +193,8 @@ def build_llms_txt(base_url: str = "https://kirdaar-studio.netlify.app") -> str:
         f"- Live Character Index: GET {root}/api/v1/index\n"
         f"- Converge + Kirdaar n8n Workflow JSON: {root}/workflows/converge-kirdaar-n8n.json\n\n"
         "## Pricing\n"
-        "- Free Holdout Pilot: INR 0 — 2 legend reels + 1 matched plain control (no card required).\n"
-        "- Self-Serve Studio: INR 500/render (INR 0 for failed shots).\n"
+        "- Free test: INR 0. 2 character reels and 1 plain reel to test against (no card needed).\n"
+        "- The studio: INR 500 a render (nothing for a failed shot).\n"
         "- Category Exclusivity Lock: INR 50,000/quarter per character x category x market.\n"
     )
 

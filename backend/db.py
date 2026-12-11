@@ -410,13 +410,13 @@ class KirdaarDB:
 
         # Matched 3-shot structure: identical duration, offer, format, and CTA across both arms
         if language == "hi":
-            hook_char = f"{char['name']}: रुकिए—{brand} का यह राज़ देखा?"
+            hook_char = f"{char['name']}: रुकिए, {brand} का यह राज़ देखा?"
             hook_ctrl = f"{brand}: {offer}"
-            cta_line = f"{brand} आज़माएँ — {offer}"
+            cta_line = f"{brand} आज़माएँ। {offer}"
         else:
-            hook_char = f"{char['name']}: Stop scrolling—{brand} solved what your old ads couldn't."
+            hook_char = f"{char['name']}: Stop scrolling. {brand} solved what your old ads couldn't."
             hook_ctrl = f"{brand}: {offer}"
-            cta_line = f"Get {brand} — {offer}"
+            cta_line = f"Get {brand}. {offer}"
 
         character_reel = {
             "arm": "character",
