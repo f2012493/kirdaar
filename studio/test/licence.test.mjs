@@ -62,7 +62,7 @@ test("never-offered figures are refused with the real reason, not just 'not on t
 
 test("ordinary briefs pass, and words inside other words don't trip the bans", () => {
   assert.equal(v({ character: "Birbal", category: "Edtech", text: "Exam season series for our tuition app" }).verdict, "allowed");
-  assert.equal(v({ character: "Rapunzel", category: "Apparel & beauty", text: "Our wine-red lipstick and a better, beginner-friendly hair oil" }).verdict, "allowed");
+  assert.equal(v({ character: "Rapunzel", category: "Apparel & beauty", text: "Our wine-red lipstick and a better, beginner-friendly hair oil", use: "idea" }).verdict, "allowed");
   assert.equal(v({ character: "Goldilocks", category: "Kids' products", aimedAtChildren: true }).verdict, "allowed");
   assert.equal(v({ character: "Santa", category: "Food & beverage", start: "2026-12-20", end: "2026-12-26", use: "idea" }).verdict, "allowed");
 });

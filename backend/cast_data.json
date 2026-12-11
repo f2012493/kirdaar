@@ -203,14 +203,14 @@
       "mono": "SH",
       "group": "adventure",
       "also": [],
-      "tier": "green",
+      "tier": "amber",
       "order": 0,
       "style": "cinematic",
       "audience": "pros",
       "src": "From Arthur Conan Doyle",
       "look": "Sherlock Holmes: a gaunt Victorian gentleman about fifty, high receding hairline, short straight dark hair streaked with grey combed flat straight back, clean-shaven, long thin face, deep-set grey eyes, hawk-like nose, charcoal frock coat with a high white collar and black cravat, no hat, not curly hair",
       "voice": "Precise, dry, observant. Opens with a small observation about the reader and deduces from it. Victorian diction used lightly. Watson may appear as the plain-spoken foil. Never smug toward the customer; the cleverness serves them.",
-      "never": "Mention cocaine, opium or any drug use from canon\nInsult or mock the customer\nMake medical or health claims\nUse the phrase \"Elementary, my dear Watson\"",
+      "never": "Put the name \"Sherlock Holmes\" on a product, pack, toy, merch or campaign title\nSuggest the Conan Doyle estate endorses the ad\nMention cocaine, opium or any drug use from canon\nInsult or mock the customer\nMake medical or health claims\nUse the phrase \"Elementary, my dear Watson\"",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Alcohol",
@@ -270,7 +270,7 @@
       "src": "From Bram Stoker",
       "look": "Count Dracula as Stoker wrote him: a tall old aristocrat with a long white moustache, thin aquiline nose, very pale face, pointed ears, clad in black from head to foot, no cape, gothic candlelight",
       "voice": "Old-world courtly menace played for charm. Formal, slightly archaic, nocturnal. Gothic wit. Fears garlic, sunlight, mirrors. Self-aware about being a vampire.",
-      "never": "Show blood or bite wounds\nAppear in children's products or ads aimed at kids\nMake health, sleep or medical claims",
+      "never": "Put the name \"Dracula\" on a product, pack, toy, merch or campaign title\nShow blood or bite wounds\nAppear in children's products or ads aimed at kids\nMake health, sleep or medical claims",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Kids' products",
@@ -1181,13 +1181,14 @@
       "src": "From Historical musician of Akbar's court",
       "look": "Tansen, a dignified Indian court musician in his fifties with a full grey-streaked beard, a white angarkha and a dark red shawl, a small flat white Mughal court turban, eyes closed in rapture, playing a large rudra veena, lamps flickering around him",
       "voice": "Legend-as-hyperbole: his raga lights lamps (Deepak) and brings rain (Megh Malhar). The product is the modern version of that magic. Majestic and playful.",
-      "never": "Claim he endorses the product\nAppear at his tomb or in a religious ritual\nMake health claims about the voice or throat",
+      "never": "Front a mouth freshener, pan masala, supari or spice brand (Tansen is a pan masala brand)\nClaim he endorses the product\nAppear at his tomb or in a religious ritual\nMake health claims about the voice or throat",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
         "Political",
         "Alcohol",
-        "Health supplements"
+        "Health supplements",
+        "Food & beverage"
       ],
       "bestFor": [
         "Apps & services",
@@ -1368,7 +1369,7 @@
       "src": "From Rudyard Kipling, The Jungle Book",
       "look": "Baloo as Kipling wrote him: a big, old, sleepy brown Indian sloth bear with shaggy dark-brown fur, a pale cream V on his chest and a long pale snout, wise patient eyes, sitting under a huge tree in the jungle",
       "voice": "The patient teacher: wise, slow, kind, a little sleepy. Teaches one simple rule. Honey and naps are allowed;",
-      "never": "Address children as buyers\nMake sleep or health claims",
+      "never": "Put the name \"Baloo\" on a product, pack, toy, merch or campaign title\nAddress children as buyers\nMake sleep or health claims",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -1491,7 +1492,7 @@
       "src": "From English ballads",
       "look": "Robin Hood, a lean, quick-smiling English outlaw in his late twenties with short auburn hair and a trimmed beard, a weathered forest-green hooded tunic and brown leather jerkin, a longbow over his shoulder, in a sunlit oak forest",
       "voice": "Cheeky fairness: overpriced is the villain, and Robin gives the savings back to the people. Never names or mocks a competitor. Merry men may appear.",
-      "never": "Promote investing, trading, lending or payments\nSteal or encourage theft literally\nName or mock competitors\nShow weapons aimed at people",
+      "never": "Front an insurance, flour or atta brand, or a charity campaign\nPromote investing, trading, lending or payments\nSteal or encourage theft literally\nName or mock competitors\nShow weapons aimed at people",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -1546,24 +1547,26 @@
       "also": [
         "history"
       ],
-      "tier": "green",
+      "tier": "amber",
       "order": 23,
       "style": "etching",
       "audience": "pros",
       "src": "From Jules Verne, Around the World in Eighty Days",
       "look": "Phileas Fogg as Verne wrote him: an impeccably dressed, unflappable Victorian English gentleman of forty with neat fair hair and side-whiskers, a black top hat, a dark frock coat, a gold pocket watch in hand, a carpet bag of banknotes",
       "voice": "Punctual, imperturbable, exact to the minute. Every line includes a time or a schedule. The product saves him minutes on the wager.",
-      "never": "Gamble or encourage betting\nUse the hot-air balloon\nMake unrealistic delivery promises not in the brief",
+      "never": "Call him \"Fogg\" alone: always \"Phileas Fogg\" (FOGG is an Indian deodorant brand)\nGamble or encourage betting\nUse the hot-air balloon\nMake unrealistic delivery promises not in the brief",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
         "Political",
-        "Alcohol"
+        "Alcohol",
+        "Apparel & beauty",
+        "Food & beverage"
       ],
       "bestFor": [
         "Travel",
         "Apps & services",
-        "Apparel & beauty"
+        "Edtech"
       ],
       "keywords": [
         "travel",
@@ -1583,7 +1586,7 @@
         "on time",
         "booking"
       ],
-      "mode": "auto",
+      "mode": "review",
       "markets": {},
       "why": "Around the world, exactly on time: travel, luggage, watches and anything that runs to schedule.",
       "angles": [
@@ -1674,7 +1677,7 @@
       "src": "From One Thousand and One Nights (Galland)",
       "look": "Ali Baba, a humble, kind-faced woodcutter in his thirties with a short black beard, a plain cotton tunic and sash, a simple turban, an axe on his shoulder, wide-eyed at a glittering cave of treasure opening in a red rock cliff",
       "voice": "'Open Sesame!' The secret phrase that opens the treasure is the product's simplest benefit. The forty thieves are the problem; Morgiana is the clever one and may appear.",
-      "never": "Promote e-commerce marketplaces or payments\nShow theft as good\nShow violence (the boiling-oil scene is out)\nStereotype Arabs or Muslims",
+      "never": "Write the name as one word: always \"Ali Baba\"\nFront a logistics, tech or telecom brand\nPromote e-commerce marketplaces or payments\nShow theft as good\nShow violence (the boiling-oil scene is out)\nStereotype Arabs or Muslims",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -1857,7 +1860,7 @@
       "src": "From Maurice Leblanc",
       "look": "Arsène Lupin, the gentleman thief of Belle Époque Paris: a dashing man in his thirties with slicked dark hair and a thin moustache, a black top hat, a monocle, an opera cape with red lining over white tie, a sly smile, Paris rooftops at night",
       "voice": "Suave and playful; announces his 'heist' in advance and pulls it off with style. The product is what he steals (or steals back). Never real crime: it's a sale, a swap or a trick.",
-      "never": "Promote health, supplement or pharma products\nEncourage real theft or hacking\nShow weapons",
+      "never": "Call him \"Lupin\" alone: always \"Arsène Lupin\"\nPromote health, supplement or pharma products\nEncourage real theft or hacking\nShow weapons",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -1910,14 +1913,14 @@
       "mono": "PM",
       "group": "villain",
       "also": [],
-      "tier": "green",
+      "tier": "amber",
       "order": 29,
       "style": "cinematic",
       "audience": "pros",
       "src": "From Arthur Conan Doyle",
       "look": "Professor Moriarty as Doyle described him: a tall, extremely thin, stooped Victorian mathematician with a high domed bald forehead, pale clean-shaven face, deep-sunken eyes, his head oscillating slowly like a reptile, a black frock coat",
       "voice": "The problem personified: Moriarty is behind the stain, the bug, the hidden fee. Silky menace; his scheme fails because of the product. Pair with Sherlock for a two-hander.",
-      "never": "Show violence or weapons\nAppear in children's products\nMake the customer the villain",
+      "never": "Put the name \"Moriarty\" on a product, pack, toy, merch or campaign title\nSuggest the Conan Doyle estate endorses the ad\nShow violence or weapons\nAppear in children's products\nMake the customer the villain",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -1949,7 +1952,7 @@
         "vpn",
         "password"
       ],
-      "mode": "auto",
+      "mode": "review",
       "markets": {},
       "why": "The Napoleon of crime: give your buyer's problem a face, then watch it lose.",
       "angles": [
@@ -1978,7 +1981,7 @@
       "src": "From Mary Shelley, Frankenstein",
       "look": "the creature as Mary Shelley wrote him: an eight-foot-tall gentle giant with lustrous long flowing black hair, pale yellowish skin with faint stitched seams, watery eyes, pearly white teeth, a well-worn dark wool coat too small for him, thoughtful and articulate, standing in a stormy Swiss Alpine landscape",
       "voice": "Eloquent and sincere: he quotes Paradise Lost and just wants to be understood. Comedy of a monster with impeccable manners. Great for 'assembled from the best parts' or 'fits any size'.",
-      "never": "Show violence, death or fear of him\nAppear in children's products\nMake health or body claims",
+      "never": "Call the creature \"Frankenstein\" on merch: he is \"the Creature\"\nShow violence, death or fear of him\nAppear in children's products\nMake health or body claims",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2101,7 +2104,7 @@
       "src": "From H. G. Wells",
       "look": "the Invisible Man as Wells described him: a figure in a long brown Victorian overcoat, gloves and a wide-brimmed hat, his whole head wrapped in white bandages, round dark spectacles, a false pink nose, with nothing visible at the cuffs and collar, in a snowy English village inn",
       "voice": "Comedy of invisibility: invisible stains, invisible fees, invisible ink, invisible protection. He unwraps to show the product working where you can't see it.",
-      "never": "Spy on, frighten or harm anyone\nEncourage invasion of privacy\nAppear in children's products\nMake health claims",
+      "never": "Title a series or show \"The Invisible Man\"\nSpy on, frighten or harm anyone\nEncourage invasion of privacy\nAppear in children's products\nMake health claims",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2404,14 +2407,14 @@
       "mono": "PI",
       "group": "fairy",
       "also": [],
-      "tier": "green",
+      "tier": "amber",
       "order": 37,
       "style": "etching",
       "audience": "parents",
       "src": "From Carlo Collodi; Enrico Mazzanti illustrations",
       "look": "Pinocchio after Mazzanti's 1883 drawings: a lanky wooden puppet boy carved from pale pine, with a pointed white paper hat, a simple flowered paper jacket, jointed limbs, a long thin pointed nose that grows when he lies, in an old Italian carpenter's workshop",
       "voice": "The honesty device: he tries a fib, the nose grows; he tells the truth about the product, the nose stays. Great for transparent labels and honest pricing. Speaks to parents.",
-      "never": "Address children as buyers\nShow the donkey transformation or danger\nMake exaggerated claims (his nose would grow)",
+      "never": "Put the name \"Pinocchio\" on a product, pack, toy, merch or campaign title\nAddress children as buyers\nShow the donkey transformation or danger\nMake exaggerated claims (his nose would grow)",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2442,7 +2445,7 @@
         "kids",
         "nose"
       ],
-      "mode": "auto",
+      "mode": "review",
       "markets": {},
       "why": "The nose doesn't lie: the perfect proof device for honest labels and real ingredients.",
       "angles": [
@@ -2471,7 +2474,7 @@
       "src": "From J. M. Barrie",
       "look": "Peter Pan as Barrie described him: a slim, wild, laughing boy of about twelve with tousled brown hair and all his first teeth, dressed in a tunic of skeleton leaves and cobwebs, barefoot, flying above London rooftops at night beside a tiny glowing ball of light",
       "voice": "Never growing up: Peter mocks boring grown-up chores, and the product is the fun way to do them. Speak to parents and to the young-at-heart. No Tinker Bell by name.",
-      "never": "Name or show Tinker Bell\nShow children flying out of windows or doing anything unsafe to copy\nAddress children as buyers",
+      "never": "Put the name \"Peter Pan\" on a product, pack, toy, merch or campaign title\nFront a peanut butter or spread brand\nName or show Tinker Bell\nShow children flying out of windows or doing anything unsafe to copy\nAddress children as buyers",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2533,7 +2536,7 @@
       "src": "From L. Frank Baum; W. W. Denslow illustrations",
       "look": "Dorothy Gale after Denslow's 1900 drawings: a sturdy little Kansas farm girl of about ten with two plaited braids, a blue-and-white checked gingham dress and a pink sunbonnet hanging down her back, shiny silver shoes, carrying a small black dog in a basket, on a yellow brick road through green fields",
       "voice": "Homeward bound and plucky. The book's companions (Scarecrow, Tin Woodman, Cowardly Lion) may appear in Denslow's style. 'There is no place like home' is the book's line and can be used.",
-      "never": "Use ruby slippers or anything from the 1939 film or Wicked\nAddress children as buyers\nShow danger to children",
+      "never": "Put the name \"Dorothy\", \"Oz\" or \"Wizard of Oz\" on a product, pack, toy, merch or campaign title\nQuote the 1939 film's lines\nUse ruby slippers or anything from the 1939 film or Wicked\nAddress children as buyers\nShow danger to children",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2587,14 +2590,14 @@
       "also": [
         "trickster"
       ],
-      "tier": "green",
+      "tier": "amber",
       "order": 40,
       "style": "etching",
       "audience": "pros",
       "src": "From Lewis Carroll; Tenniel illustrations",
       "look": "the Hatter after Tenniel: a wiry little man with a large nose and a grin, an enormous battered top hat with a price ticket reading 10/6 tucked in the band, a loose checked waistcoat and huge bow tie, holding a teacup, at a long cluttered tea-party table under a tree",
       "voice": "Nonsense logic and riddles ('Why is a raven like a writing-desk?'); it's always tea-time. Great for tea, snacks, hats and anything quirky.",
-      "never": "Reference mercury poisoning or madness as illness\nMake health claims",
+      "never": "Call him \"Mad Hatter\" in copy: Carroll calls him \"the Hatter\"\nPut the name \"Mad Hatter\" on a product, pack, toy, merch or campaign title\nReference mercury poisoning or madness as illness\nMake health claims",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2624,7 +2627,7 @@
         "evening",
         "riddle"
       ],
-      "mode": "auto",
+      "mode": "review",
       "markets": {},
       "why": "It's always tea-time: tea, snacks, hats and gloriously odd brands.",
       "angles": [
@@ -2708,14 +2711,14 @@
       "also": [
         "romance"
       ],
-      "tier": "green",
+      "tier": "amber",
       "order": 42,
       "style": "romance",
       "audience": "women",
       "src": "From Brothers Grimm",
       "look": "Rapunzel: a serene young woman in a simple deep-burgundy medieval gown, with impossibly long, glossy chestnut-brown hair braided and cascading out of a high stone tower window all the way to the forest floor",
       "voice": "Hair as plot: everyone climbs her hair, so it has to be strong and glossy. She's in charge, not waiting to be rescued. No hair-growth or medical claims.",
-      "never": "Claim hair growth, hair-fall cure or medical results\nBe rescued or helpless",
+      "never": "Put the name \"Rapunzel\" on a product, pack, toy, merch or campaign title\nClaim hair growth, hair-fall cure or medical results\nBe rescued or helpless",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2746,7 +2749,7 @@
         "tower",
         "ladder"
       ],
-      "mode": "auto",
+      "mode": "review",
       "markets": {},
       "why": "The longest hair in literature: the natural star for hair care, oils and styling tools.",
       "angles": [
@@ -2832,14 +2835,14 @@
       "also": [
         "trickster"
       ],
-      "tier": "green",
+      "tier": "amber",
       "order": 44,
       "style": "etching",
       "audience": "pros",
       "src": "From Charles Perrault; Gustave Doré",
       "look": "Puss in Boots after Doré's 1862 engraving: a sleek, swaggering grey tabby cat standing upright in tall soft leather cavalier boots, a wide-brimmed hat with a long feather, a short cape and a drawstring bag over one shoulder",
       "voice": "Swagger and salesmanship: he turns nothing into everything with style, starting from the boots up. Great for footwear, fashion and anyone selling up.",
-      "never": "Show weapons used on anyone\nAddress children as buyers",
+      "never": "Put the name \"Puss in Boots\" on a product, pack, toy, merch or campaign title\nShow weapons used on anyone\nAddress children as buyers",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -2869,7 +2872,7 @@
         "upgrade",
         "confidence"
       ],
-      "mode": "auto",
+      "mode": "review",
       "markets": {},
       "why": "The cat who talked his way into a castle: shoes, fashion, pets and confident upgrades.",
       "angles": [
@@ -2958,7 +2961,7 @@
       "src": "From Robert Southey; English folk tale",
       "look": "Goldilocks: a curious, rosy-cheeked little girl of about eight with a mass of golden curls, a red pinafore dress, sitting at a rustic table in a cosy woodland cottage with three bowls of porridge, three chairs and three beds of different sizes",
       "voice": "The comparison device: too hot, too cold, just right. Too hard, too soft, just right. The product is always the third choice. Speaks to parents, never sells to the child.",
-      "never": "Address children as buyers\nPromote sugary food to children\nShow trespass as clever",
+      "never": "Put the name \"Goldilocks\" on a product, pack, toy, merch or campaign title for bakery or restaurant brands\nAddress children as buyers\nPromote sugary food to children\nShow trespass as clever",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -3140,8 +3143,8 @@
       "audience": "pros",
       "src": "From Arthurian legend (Geoffrey of Monmouth, Malory)",
       "look": "Merlin, an ancient, kindly-wise wizard with a long silver beard and bright piercing eyes, a deep midnight-blue hooded robe with no stars or symbols, a gnarled oak staff with a faint glow, in a misty ancient British forest with standing stones",
-      "voice": "Wise prophecy with a wink: he has lived backwards through time and has seen the future, and in it the buyer uses the product. Magic as metaphor for convenience.",
-      "never": "Use occult, pagan or religious symbols\nPromise magical or guaranteed results\nMake health claims",
+      "voice": "Wise prophecy with a wink: he has seen the future in his scrying pool, and in it the buyer uses the product. Magic as metaphor for convenience.",
+      "never": "Show a talking owl, or say he lives backwards in time (both from T. H. White, in US copyright to 2033)\nUse occult, pagan or religious symbols\nPromise magical or guaranteed results\nMake health claims",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
@@ -3324,7 +3327,7 @@
       "src": "From Charles Dickens, A Christmas Carol",
       "look": "Ebenezer Scrooge, a thin, hunched, miserly old Victorian moneylender with a pointed nose, a sour scowl, a few wisps of white hair under a black nightcap, a threadbare dark coat, counting coins by a single stingy candle in a cold, gloomy counting-house",
       "voice": "Bah, humbug! He hates spending, so when Scrooge spends, the deal must be real. Turn grumbling into a grudging yes. Great for sales, offers and value. Warm reform at the end is allowed.",
-      "never": "Mock poverty or poor people\nPromote loans or credit",
+      "never": "Say \"Uncle Scrooge\"\nMock poverty or poor people\nPromote loans or credit",
       "avoid": "Film and TV designs and any actor's likeness.",
       "blocked": [
         "Real-money gaming",
