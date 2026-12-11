@@ -1029,7 +1029,13 @@ export const RED = [
   { id: "byomkesh", name: "Byomkesh Bakshi", reason: "Sharadindu Bandyopadhyay died in 1970: protected in India until 2031." },
   { id: "feluda", name: "Feluda, Swami (Malgudi), Chacha Chaudhary, Tintin, Poirot, Jeeves", reason: "Authors died after 1965: still in copyright in India." },
   { id: "pied-piper", name: "The Pied Piper", reason: "The story ends with children led away and never seen again: unsafe in any ad." },
-  { id: "mickey", name: "Steamboat Willie / Mickey Mouse", reason: "Copyright ended in the US in 2024, but Mickey is a core Disney trademark." }
+  { id: "mickey", name: "Steamboat Willie / Mickey Mouse", reason: "Copyright ended in the US in 2024, but Mickey is a core Disney trademark." },
+  { id: "minnie", name: "Minnie Mouse", reason: "The 1928 version is out of US copyright, but Minnie is a Disney trademark, and an ad implies Disney's endorsement." },
+  { id: "oswald", name: "Oswald the Lucky Rabbit", reason: "The 1927 shorts are out of US copyright, but Disney owns Oswald again (since 2006) and sells him as a brand." },
+  { id: "popeye", name: "Popeye, Olive Oyl, Bluto", reason: "The 1929 strip is out of US copyright, but King Features (Hearst) holds POPEYE trademarks and licenses him worldwide, food included." },
+  { id: "betty-boop", name: "Betty Boop", reason: "The 1930 cartoon left US copyright in 2026, but Fleischer Studios owns the BETTY BOOP and BOOP trademarks and licenses them actively." },
+  { id: "felix", name: "Felix the Cat", reason: "The early shorts are out of copyright, but DreamWorks (Universal) owns and licenses the FELIX THE CAT trademark." },
+  { id: "golden-age-heroes", name: "Golden Age heroes (Black Terror, Fighting Yank, Miss Fury, Phantom Lady)", reason: "Public-domain status rests on unrenewed issues, not a clean record; Dynamite holds a BLACK TERROR trademark, DC publishes Phantom Lady, and Miss Fury's creator died in 1988 (protected in India to 2048 if her copyright stands). Little recognition in India either." }
 ];
 
 // ---------------------------------------------------------------------------------------------

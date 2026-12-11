@@ -54,6 +54,7 @@ test("every trick case is refused, with a reason", () => {
 
 test("never-offered figures are refused with the real reason, not just 'not on the roster'", () => {
   for (const name of ["Bal Hanuman", "Yashoda", "Eklavya", "Kumbhakarna", "Pied Piper", "Krishna"]) assert.match(v({ character: name, category: "Other" }).reasons[0], /never offered/, name);
+  for (const name of ["Minnie Mouse", "Oswald the Lucky Rabbit", "Popeye", "Betty Boop", "Felix the Cat", "Black Terror", "Fighting Yank", "Miss Fury", "Phantom Lady"]) assert.match(v({ character: name, category: "Other" }).reasons[0], /never offered/, name);
   assert.match(v({ character: "Kanga", category: "Other" }).reasons[0], /paused/);
   assert.match(v({ character: "Vishnu Sharma", category: "Other" }).reasons[0], /not on Kirdaar's roster/);
   assert.equal(v({ character: "Tenali Rama", category: "Edtech" }).verdict, "allowed");
