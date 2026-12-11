@@ -1,11 +1,15 @@
 // The cast: one source for every character Kirdaar offers. reels.mjs (CAST), media.mjs (VOICES, MUSIC),
 // art.mjs (JOBS), moments.mjs (ARTICLES) and the page (/api/cast, inlined as #castData) all derive from it.
 //
+// Moods and setting come from moods.mjs.
+//
 // Clearance is researched in docs/cast-clearance.md. Tiers:
 //   green  ship now
 //   amber  ship with the design rules below; flagged for a lawyer's review ("Review" on the card)
 //   red    never offered: listed in RED with the reason, never served
 // India rule: no deity or object of worship of any religion, whatever its copyright status.
+
+import { moodsOf, settingOf } from "./moods.mjs";
 
 export const GROUPS = {
   indian: "Indian legends", adventure: "Detectives & adventurers", villain: "Villains & monsters", fairy: "Fairy tales",
@@ -1039,7 +1043,7 @@ const finish = (c, i) => {
   return {
     order: i, mono: c.mono || mono(c.name), mode: c.tier === "green" ? "auto" : "review", markets: {}, also: [], paused: false,
     statusText: c.paused ? "Paused" : c.tier === "amber" ? "Review" : "Public domain", imgNegative: c.art.neg || "",
-    ...c, art
+    ...c, art, moods: moodsOf(c.id), setting: settingOf(c.id)
   };
 };
 // Written but not shipped yet: no portrait. Remove an id once its art is in public/art.
@@ -1067,7 +1071,7 @@ export function castPublic() {
       style: c.style, audience: c.audience, src: "From " + c.src.author,
       look: c.look, voice: scrub(c.writing), never: c.never.filter(x => !THIRD_PARTY.test(x)).join("\n"), avoid: PUBLIC_AVOID,
       blocked: c.blocked, bestFor: c.bestFor, keywords: c.keywords, mode: c.mode, markets: c.markets || {},
-      why: c.why, angles: c.angles, imgNegative: c.imgNegative || ""
+      why: c.why, angles: c.angles, moods: c.moods, setting: c.setting, imgNegative: c.imgNegative || ""
     }))
   };
 }

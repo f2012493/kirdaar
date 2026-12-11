@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List
 
-from .characters import DEFAULT_QUARTER
+from .characters import DEFAULT_QUARTER, MOOD_LIST
 from .db import KirdaarDB
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
@@ -22,7 +22,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "kirdaar_list_characters",
         "title": "List Kirdaar Characters",
-        "description": "List Kirdaar legends filterable by category, market, language, and live lock availability. Returns character specs, bestFor categories, live lock status, and Character Index stats.",
+        "description": "List Kirdaar legends filterable by category, market, language, mood, and live lock availability. Returns character specs, mood tags, bestFor categories, live lock status, and Character Index stats.",
         "annotations": {
             "title": "List Kirdaar Characters",
             "readOnlyHint": True,
@@ -38,6 +38,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "language": {"type": "string", "enum": ["en", "hi", "hinglish"], "description": "Creative language."},
                 "available_only": {"type": "boolean", "default": False, "description": "Only return characters unlocked in the requested category & market."},
                 "quarter": {"type": "string", "default": DEFAULT_QUARTER, "description": "Quarter window, e.g. 'Q1 2027'."},
+                "mood": {"type": "string", "description": "How the ad should feel: one or more moods, comma-separated, e.g. 'Witty, Nostalgic'. Returns only characters with those moods, best fit first. Moods: " + ", ".join(MOOD_LIST) + "."},
             },
             "additionalProperties": False,
         },
@@ -191,6 +192,7 @@ def handle_mcp_request(db: KirdaarDB, request: Dict[str, Any]) -> Dict[str, Any]
                         language=args.get("language"),
                         available_only=bool(args.get("available_only", False)),
                         quarter=args.get("quarter") or DEFAULT_QUARTER,
+                        mood=args.get("mood"),
                     )
                 }
             elif tool_name == "kirdaar_check_lock":

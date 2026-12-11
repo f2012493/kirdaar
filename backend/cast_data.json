@@ -248,7 +248,14 @@
         "Sherlock × a no-sugar chai: \"Four cups since breakfast. I counted. It's the sugar.\"",
         "Sherlock × a clean-label snack: \"Fourteen ingredients you can't pronounce. This one has five.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Witty",
+        "Mysterious",
+        "Wise",
+        "Confident"
+      ],
+      "setting": "Victorian London"
     },
     {
       "id": "dracula",
@@ -301,7 +308,14 @@
         "Dracula × sunscreen: \"Four hundred years I hid from the sun. You only need SPF 50.\"",
         "Dracula × midnight delivery: \"At last, a shop that keeps my hours.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Spooky fun",
+        "Dramatic",
+        "Absurd",
+        "Regal"
+      ],
+      "setting": "Gothic castle"
     },
     {
       "id": "wukong",
@@ -354,7 +368,14 @@
         "Wukong × 10-minute delivery: \"108,000 li in one somersault. And still your groceries won.\"",
         "Wukong × an energy snack: \"Seventy-two transformations. One snack that keeps up.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Fast",
+        "Confident",
+        "Mischievous",
+        "Epic"
+      ],
+      "setting": "Chinese myth"
     },
     {
       "id": "eliza",
@@ -405,7 +426,14 @@
         "Eliza × an investing app: \"A fortune is a fine thing. One's own is finer.\"",
         "Eliza × a saree label: \"First impressions? This one I'll keep.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Witty",
+        "Romantic",
+        "Confident",
+        "Rebellious"
+      ],
+      "setting": "Regency England"
     },
     {
       "id": "alice",
@@ -457,7 +485,14 @@
         "Alice × a kids' learning app: \"Curiouser and curiouser! It asks me questions back.\"",
         "Alice × a tea brand: \"A tea party where the tea is actually good? How very odd.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Curious",
+        "Whimsical",
+        "Absurd",
+        "Nostalgic"
+      ],
+      "setting": "Wonderland"
     },
     {
       "id": "quixote",
@@ -510,7 +545,14 @@
         "Quixote × a senior travel plan: \"Sixty-eight and still charging at windmills. Now with a window seat.\"",
         "Quixote × knee-friendly shoes: \"A knight's armour, for the knees.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Adventurous",
+        "Heartwarming",
+        "Absurd",
+        "Underdog"
+      ],
+      "setting": "Old Spain"
     },
     {
       "id": "tenali",
@@ -564,7 +606,14 @@
         "Tenali × a cashback app: \"The king paid full price. I paid less. Who's the fool?\"",
         "Tenali × an instant dosa mix: \"The royal cook took hours. I took four minutes.\""
       ],
-      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble"
+      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble",
+      "moods": [
+        "Witty",
+        "Mischievous",
+        "Nostalgic",
+        "Underdog"
+      ],
+      "setting": "Vijayanagara court"
     },
     {
       "id": "birbal",
@@ -619,7 +668,14 @@
         "Birbal × a tax-filing app: \"The emperor asked me to count every crow in Agra. Easier than your old tax form.\"",
         "Birbal × a lunchbox brand: \"Make the child eat greens? Simple. Make them crunchy.\""
       ],
-      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, sikh, dastar, yellow turban, saffron turban, long beard, full beard"
+      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, sikh, dastar, yellow turban, saffron turban, long beard, full beard",
+      "moods": [
+        "Witty",
+        "Wise",
+        "Nostalgic",
+        "Wholesome"
+      ],
+      "setting": "Mughal court"
     },
     {
       "id": "sheikhchilli",
@@ -673,7 +729,14 @@
         "Sheikh Chilli × a ₹100 SIP: \"First the hundred rupees, then the buffalo, then the palace… okay, first the hundred rupees.\"",
         "Sheikh Chilli × a farm-fresh egg brand: \"This time I'm not dropping the basket.\""
       ],
-      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble"
+      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble",
+      "moods": [
+        "Absurd",
+        "Underdog",
+        "Nostalgic",
+        "Whimsical"
+      ],
+      "setting": "Indian village"
     },
     {
       "id": "nasruddin",
@@ -726,7 +789,14 @@
         "Nasruddin × a lost-item tracker: \"I searched under the lamp because the light was better. Now my keys beep.\"",
         "Nasruddin × a cab app: \"Why ride backwards? To see where I've been. Now I see where I'm going too.\""
       ],
-      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, duplicate, twins, two old men"
+      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, duplicate, twins, two old men",
+      "moods": [
+        "Witty",
+        "Absurd",
+        "Wise",
+        "Nostalgic"
+      ],
+      "setting": "Old bazaar"
     },
     {
       "id": "kabuliwala",
@@ -780,7 +850,14 @@
         "Kabuliwala × a dry-fruit hamper: \"I walked from Kabul with these almonds. You only have to open the door.\"",
         "Kabuliwala × a kids' trail mix: \"For Mini, always the best raisins. Now for your little one too.\""
       ],
-      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, duplicate, twins, two bearded men"
+      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, duplicate, twins, two bearded men",
+      "moods": [
+        "Heartwarming",
+        "Nostalgic",
+        "Tender",
+        "Festive"
+      ],
+      "setting": "Old Calcutta"
     },
     {
       "id": "devdas",
@@ -834,7 +911,14 @@
         "Devdas × a chocolate brand: \"Paro left. The chocolate stayed. I know who truly loves me.\"",
         "Devdas × a dating app: \"Heartbroken since 1917. Finally swiped right.\""
       ],
-      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, bottle, glass, alcohol, shirtless, bare chest, open robe"
+      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, bottle, glass, alcohol, shirtless, bare chest, open robe",
+      "moods": [
+        "Dramatic",
+        "Romantic",
+        "Absurd",
+        "Nostalgic"
+      ],
+      "setting": "Old Bengal"
     },
     {
       "id": "hamid",
@@ -889,7 +973,14 @@
         "Hamid × a cast-iron cookware brand: \"The others bought toys. I bought Dadi something that lasts.\"",
         "Hamid × an Eid gifting box: \"Sweets finish by evening. This, she'll use every day.\""
       ],
-      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble"
+      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble",
+      "moods": [
+        "Heartwarming",
+        "Tender",
+        "Underdog",
+        "Festive"
+      ],
+      "setting": "Village fair at Eid"
     },
     {
       "id": "heerranjha",
@@ -943,7 +1034,14 @@
         "Heer × a phulkari label: \"Ranjha brought a flute. I brought the dupatta. Guess who got noticed.\"",
         "Ranjha × a farm ghee: \"Twelve years I herded her father's buffaloes. Taste the reason.\""
       ],
-      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble"
+      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble",
+      "moods": [
+        "Romantic",
+        "Rebellious",
+        "Poetic",
+        "Dramatic"
+      ],
+      "setting": "Punjab"
     },
     {
       "id": "lailamajnu",
@@ -997,7 +1095,14 @@
         "Majnu × a personalised-gift brand: \"I wrote her name in the desert. You can just engrave it.\"",
         "Laila × a kajal: \"He wrote poems about my eyes. I only told him the brand.\""
       ],
-      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, cleavage, sheer fabric, bare shoulders"
+      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, cleavage, sheer fabric, bare shoulders",
+      "moods": [
+        "Romantic",
+        "Dramatic",
+        "Poetic",
+        "Absurd"
+      ],
+      "setting": "Desert romance"
     },
     {
       "id": "shakuntala",
@@ -1052,7 +1157,14 @@
         "Shakuntala × a jewellery brand: \"He forgot me. Then he saw the ring. Choose wisely.\"",
         "Shakuntala × a reminders app: \"Kings forget anniversaries too. Fix that.\""
       ],
-      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, cleavage, low neckline, bare shoulders"
+      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, cleavage, low neckline, bare shoulders",
+      "moods": [
+        "Romantic",
+        "Tender",
+        "Poetic",
+        "Regal"
+      ],
+      "setting": "Forest hermitage"
     },
     {
       "id": "tansen",
@@ -1107,7 +1219,14 @@
         "Tansen × wireless earbuds: \"My raga lit the lamps. Your earbuds just need to cancel the traffic.\"",
         "Tansen × Diwali LED lights: \"Raag Deepak, the shortcut.\""
       ],
-      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, sikh, dastar, red turban, saffron turban"
+      "imgNegative": "tilak, bindi, forehead mark, forehead paint, red dot on forehead, vibhuti, religious mark, deity, idol, temple gopuram, speech bubble, sikh, dastar, red turban, saffron turban",
+      "moods": [
+        "Poetic",
+        "Regal",
+        "Epic",
+        "Calm"
+      ],
+      "setting": "Mughal court"
     },
     {
       "id": "ghalib",
@@ -1162,7 +1281,14 @@
         "Ghalib × a mango box: \"Mangoes should be two things: sweet, and plenty.\"",
         "Ghalib × a fountain pen: \"A thousand desires, each worth writing down.\""
       ],
-      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, wine, glass, bottle"
+      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, wine, glass, bottle",
+      "moods": [
+        "Poetic",
+        "Witty",
+        "Romantic",
+        "Nostalgic"
+      ],
+      "setting": "Old Delhi"
     },
     {
       "id": "mowgli",
@@ -1218,7 +1344,14 @@
         "Mowgli × a kids' mosquito patch: \"The jungle has one law. Don't get bitten.\"",
         "Mowgli × a safari stay: \"Raised by wolves. Recommends the breakfast.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Adventurous",
+        "Nostalgic",
+        "Wholesome",
+        "Fast"
+      ],
+      "setting": "Indian jungle"
     },
     {
       "id": "baloo",
@@ -1273,7 +1406,14 @@
         "Baloo × a kids' phonics app: \"I taught the man-cub the Law of the Jungle. Letters are easier.\"",
         "Baloo × a forest honey: \"Bees are a small price to pay.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Calm",
+        "Wise",
+        "Wholesome",
+        "Nostalgic"
+      ],
+      "setting": "Indian jungle"
     },
     {
       "id": "sherekhan",
@@ -1329,7 +1469,14 @@
         "Shere Khan × a spam-call blocker: \"I used to call the village every night. They blocked me.\"",
         "Shere Khan × a stain-proof shirt: \"Stripes are mine. Stains are yours.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Dramatic",
+        "Regal",
+        "Spooky fun",
+        "Confident"
+      ],
+      "setting": "Indian jungle"
     },
     {
       "id": "robinhood",
@@ -1382,7 +1529,14 @@
         "Robin Hood × a direct-to-consumer mattress: \"The middleman took forty percent. I took it back.\"",
         "Robin Hood × an end-of-season sale: \"Sherwood's open. Prices are fair game.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Rebellious",
+        "Adventurous",
+        "Thrifty",
+        "Underdog"
+      ],
+      "setting": "Sherwood Forest"
     },
     {
       "id": "fogg",
@@ -1436,7 +1590,14 @@
         "Fogg × a visa app: \"Eighty days, twenty countries. Not one queue.\"",
         "Fogg × a cabin trolley: \"A gentleman travels with one bag. This one.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Adventurous",
+        "Fast",
+        "Confident",
+        "Regal"
+      ],
+      "setting": "Around the world, 1872"
     },
     {
       "id": "gulliver",
@@ -1489,7 +1650,14 @@
         "Gulliver × a pocket power bank: \"The Lilliputians tied me down. This weighs less than one of them.\"",
         "Gulliver × a family-size pack: \"In Brobdingnag this was a snack. Here it feeds six.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Whimsical",
+        "Adventurous",
+        "Absurd",
+        "Curious"
+      ],
+      "setting": "Lilliput"
     },
     {
       "id": "alibaba",
@@ -1545,7 +1713,14 @@
         "Ali Baba × a sesame-chikki brand: \"Open Sesame! …No, really. Open it.\"",
         "Ali Baba × airtight jars: \"Forty thieves couldn't get in. Neither can moisture.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Mysterious",
+        "Adventurous",
+        "Underdog",
+        "Festive"
+      ],
+      "setting": "Arabian Nights"
     },
     {
       "id": "sinbad",
@@ -1597,7 +1772,14 @@
         "Sinbad × a waterproof phone case: \"Shipwrecked seven times. Photos survived every one.\"",
         "Sinbad × travel insurance: \"The roc took my ship. The claim took two days.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Adventurous",
+        "Epic",
+        "Absurd",
+        "Confident"
+      ],
+      "setting": "Arabian seas"
     },
     {
       "id": "aladdin",
@@ -1651,7 +1833,14 @@
         "Aladdin × a brass polish: \"Rubbed it for a jinn. Got a shine.\"",
         "Aladdin × a gifting app: \"Three wishes? I sent them all as gift cards.\""
       ],
-      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, blue genie, fez, purple vest, monkey"
+      "imgNegative": "mosque, minaret, dome, prayer, quran, arabic calligraphy, religious symbol, crescent, temple, idol, deity, cross, speech bubble, blue genie, fez, purple vest, monkey",
+      "moods": [
+        "Adventurous",
+        "Underdog",
+        "Whimsical",
+        "Festive"
+      ],
+      "setting": "Arabian Nights"
     },
     {
       "id": "lupin",
@@ -1706,7 +1895,14 @@
         "Lupin × a flash sale: \"I announced the heist at noon. By one, the prices were gone.\"",
         "Lupin × a smart lock: \"I've opened every safe in Paris. Not this door.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Mischievous",
+        "Confident",
+        "Mysterious",
+        "Thrifty"
+      ],
+      "setting": "Belle Époque Paris"
     },
     {
       "id": "moriarty",
@@ -1760,7 +1956,14 @@
         "Moriarty × a no-hidden-fees card: \"Twelve years I built the perfect hidden fee. They made a card without one.\"",
         "Moriarty × a stain remover: \"My finest stain. Gone in one wash. Unacceptable.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Mysterious",
+        "Dramatic",
+        "Spooky fun",
+        "Witty"
+      ],
+      "setting": "Victorian London"
     },
     {
       "id": "frankenstein",
@@ -1814,7 +2017,14 @@
         "Creature × a plus-size label: \"Eight feet tall. First shirt that ever fit.\"",
         "Creature × a power bank: \"I was brought to life by lightning. You only need 20 watts.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Spooky fun",
+        "Tender",
+        "Absurd",
+        "Underdog"
+      ],
+      "setting": "Gothic lab"
     },
     {
       "id": "jekyll",
@@ -1867,7 +2077,14 @@
         "Jekyll × a protein snack: \"At four o'clock, I become someone else. Now I keep a bar in my coat.\"",
         "Jekyll × a reversible jacket: \"One side for the gentleman. One for the other fellow.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Dramatic",
+        "Spooky fun",
+        "Absurd",
+        "Mysterious"
+      ],
+      "setting": "Victorian London"
     },
     {
       "id": "invisible",
@@ -1923,7 +2140,14 @@
         "Invisible Man × a no-white-cast sunscreen: \"Finally, a sunscreen as invisible as I am.\"",
         "Invisible Man × a tempered-glass guard: \"You can't see it. That's rather the point.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Mysterious",
+        "Absurd",
+        "Spooky fun",
+        "Curious"
+      ],
+      "setting": "Victorian England"
     },
     {
       "id": "bigbadwolf",
@@ -1978,7 +2202,14 @@
         "Wolf × a waterproof paint: \"I huffed. I puffed. The wall stayed pink.\"",
         "Wolf × a smart door lock: \"I tried the chimney. They had an app for that too.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Absurd",
+        "Spooky fun",
+        "Mischievous",
+        "Nostalgic"
+      ],
+      "setting": "Fairy tale"
     },
     {
       "id": "queenhearts",
@@ -2033,7 +2264,14 @@
         "Queen × a rose-scented body wash: \"Off with their h— no. Leave this one.\"",
         "Queen × a bakery's jam tarts: \"Someone stole my tarts. I'll forgive them if they bring more.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Dramatic",
+        "Absurd",
+        "Regal",
+        "Whimsical"
+      ],
+      "setting": "Wonderland"
     },
     {
       "id": "hook",
@@ -2088,7 +2326,14 @@
         "Hook × an easy-open jar: \"One hand. No crew. Open in a second.\"",
         "Hook × a silent alarm clock: \"Anything but ticking. Thank you.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Dramatic",
+        "Absurd",
+        "Regal",
+        "Adventurous"
+      ],
+      "setting": "Neverland"
     },
     {
       "id": "witches",
@@ -2144,7 +2389,14 @@
         "Witches × a pressure cooker: \"Double, double, toil and trouble? Not anymore. Three whistles.\"",
         "Witches × a masala blend: \"Eye of newt is out. Kashmiri chilli is in.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Spooky fun",
+        "Mysterious",
+        "Absurd",
+        "Festive"
+      ],
+      "setting": "Scottish heath"
     },
     {
       "id": "pinocchio",
@@ -2197,7 +2449,14 @@
         "Pinocchio × a clean-label ketchup: \"No preservatives. See? Nose didn't move.\"",
         "Pinocchio × wooden toys: \"I'm wooden too. And I don't come with batteries.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Wholesome",
+        "Whimsical",
+        "Nostalgic",
+        "Curious"
+      ],
+      "setting": "Fairy tale"
     },
     {
       "id": "peterpan",
@@ -2250,7 +2509,14 @@
         "Peter Pan × a weekend-getaway app: \"Second star to the right, and straight on till Monday.\"",
         "Peter Pan × a no-chores meal kit: \"Grown-ups cook for an hour. I fly.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Whimsical",
+        "Adventurous",
+        "Rebellious",
+        "Nostalgic"
+      ],
+      "setting": "Neverland"
     },
     {
       "id": "dorothy",
@@ -2304,7 +2570,14 @@
         "Dorothy × a bus-ticket app: \"No tornado needed. Home by Diwali.\"",
         "Dorothy × comfortable flats: \"Silver shoes, a yellow brick road, and not one blister.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Adventurous",
+        "Heartwarming",
+        "Whimsical",
+        "Nostalgic"
+      ],
+      "setting": "Oz"
     },
     {
       "id": "madhatter",
@@ -2358,7 +2631,14 @@
         "Hatter × a masala chai: \"It's always six o'clock here. Lucky, given the chai.\"",
         "Hatter × a cap brand: \"Ten shillings and sixpence? This one's cheaper and fits.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Absurd",
+        "Whimsical",
+        "Festive",
+        "Witty"
+      ],
+      "setting": "Wonderland"
     },
     {
       "id": "humpty",
@@ -2411,7 +2691,14 @@
         "Humpty × a drop-proof phone case: \"I had a great fall. The phone didn't.\"",
         "Humpty × a careful egg-delivery brand: \"Every egg arrives whole. I checked personally.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Absurd",
+        "Wholesome",
+        "Tender",
+        "Nostalgic"
+      ],
+      "setting": "Nursery rhyme"
     },
     {
       "id": "rapunzel",
@@ -2466,7 +2753,14 @@
         "Rapunzel × a hair oil: \"A prince climbs this every evening. It needs to be strong.\"",
         "Rapunzel × a detangling brush: \"Seventy feet of hair. Zero tangles. Your turn.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Confident",
+        "Romantic",
+        "Whimsical",
+        "Regal"
+      ],
+      "setting": "Fairy-tale tower"
     },
     {
       "id": "tortoisehare",
@@ -2521,7 +2815,14 @@
         "Tortoise × a ₹500 SIP: \"The hare bought the hot stock. I'm still here.\"",
         "Hare × 10-minute delivery: \"Fine. This time, I didn't nap.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Wise",
+        "Underdog",
+        "Calm",
+        "Wholesome"
+      ],
+      "setting": "Fable"
     },
     {
       "id": "puss",
@@ -2575,7 +2876,14 @@
         "Puss × a leather boot brand: \"Give me boots and a bag. I'll get you a castle.\"",
         "Puss × premium cat food: \"An ogre for dinner? I'll have the salmon.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Confident",
+        "Mischievous",
+        "Witty",
+        "Regal"
+      ],
+      "setting": "Fairy tale"
     },
     {
       "id": "godmother",
@@ -2628,7 +2936,14 @@
         "Godmother × same-day outfit rental: \"A gown by eight, back by midnight. No pumpkin required.\"",
         "Godmother × an instant gift app: \"Forgot her birthday? Bibbidi… no. Just tap.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Whimsical",
+        "Festive",
+        "Fast",
+        "Heartwarming"
+      ],
+      "setting": "Fairy tale"
     },
     {
       "id": "goldilocks",
@@ -2681,7 +2996,14 @@
         "Goldilocks × a mattress: \"Too hard. Too soft. This one. Goodnight.\"",
         "Goldilocks × millet porridge: \"Too sweet, too bland… just right. Papa Bear can have his.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Curious",
+        "Wholesome",
+        "Whimsical",
+        "Nostalgic"
+      ],
+      "setting": "Fairy tale"
     },
     {
       "id": "antgrasshopper",
@@ -2736,7 +3058,14 @@
         "Ant × a recurring-deposit app: \"Twenty rupees a day. Grasshopper's asking for tips now.\"",
         "Ant × a monthly grocery subscription: \"Stocked for winter. Didn't lift a grain.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Wise",
+        "Thrifty",
+        "Calm",
+        "Wholesome"
+      ],
+      "setting": "Fable"
     },
     {
       "id": "santa",
@@ -2790,7 +3119,14 @@
         "Father Christmas × a gifting app: \"Two billion gifts. One night. I don't do queues.\"",
         "Father Christmas × a plum-cake bakery: \"Leave milk if you must. I'm here for the cake.\""
       ],
-      "imgNegative": "church, cross, nativity, bishop, mitre, religious symbol, text, logo"
+      "imgNegative": "church, cross, nativity, bishop, mitre, religious symbol, text, logo",
+      "moods": [
+        "Festive",
+        "Heartwarming",
+        "Wholesome",
+        "Fast"
+      ],
+      "setting": "North Pole"
     },
     {
       "id": "merlin",
@@ -2843,7 +3179,14 @@
         "Merlin × an AI bookkeeping app: \"I've seen your future. Your invoices are already done.\"",
         "Merlin × a language app: \"I spoke dragon in a week. You'll manage Spanish.\""
       ],
-      "imgNegative": "pentagram, occult symbol, star pattern, cross, text, logo, pointed hat"
+      "imgNegative": "pentagram, occult symbol, star pattern, cross, text, logo, pointed hat",
+      "moods": [
+        "Wise",
+        "Whimsical",
+        "Epic",
+        "Mysterious"
+      ],
+      "setting": "Camelot"
     },
     {
       "id": "midas",
@@ -2896,7 +3239,14 @@
         "Midas × a homestyle tiffin service: \"Turned my lunch to gold. Couldn't eat it. This, I can.\"",
         "Midas × a gold-plated jewellery brand: \"All the gold. None of my problems.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Regal",
+        "Dramatic",
+        "Wise",
+        "Absurd"
+      ],
+      "setting": "Greek myth"
     },
     {
       "id": "icarus",
@@ -2950,7 +3300,14 @@
         "Icarus × an SPF 50: \"Last time, the wax melted. This time, the sunscreen didn't.\"",
         "Icarus × a cheap-flights app: \"Wings were a lot of work. Window seat, please.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Epic",
+        "Adventurous",
+        "Dramatic",
+        "Rebellious"
+      ],
+      "setting": "Greek myth"
     },
     {
       "id": "scrooge",
@@ -3005,7 +3362,41 @@
         "Scrooge × a sale: \"Spend? Me? …Fine. It's forty percent off.\"",
         "Scrooge × a cashback card: \"It pays me to spend. Bah. Humbug. Wonderful.\""
       ],
-      "imgNegative": ""
+      "imgNegative": "",
+      "moods": [
+        "Thrifty",
+        "Absurd",
+        "Festive",
+        "Heartwarming"
+      ],
+      "setting": "Victorian London"
     }
+  ],
+  "moodList": [
+    "Witty",
+    "Mischievous",
+    "Wholesome",
+    "Heartwarming",
+    "Nostalgic",
+    "Romantic",
+    "Dramatic",
+    "Spooky fun",
+    "Adventurous",
+    "Wise",
+    "Calm",
+    "Regal",
+    "Underdog",
+    "Rebellious",
+    "Whimsical",
+    "Epic",
+    "Festive",
+    "Curious",
+    "Confident",
+    "Thrifty",
+    "Fast",
+    "Tender",
+    "Poetic",
+    "Absurd",
+    "Mysterious"
   ]
 }

@@ -8,6 +8,7 @@
 import { castPublic } from "./characters.mjs";
 import { check, findCharacter, kidsBanned, ALL_CATEGORIES, USES, VERSION as LICENCE_VERSION } from "./licence.mjs";
 import { GUIDE, VIBES, vibesOf, MISMATCHES } from "./mcp-taste.mjs";
+import { MOOD_LIST, moodsIn, moodScore } from "./moods.mjs";
 import { validate as validateBrief, saveBrief, emailLimited, GOALS, BUDGETS, TIMELINES } from "./dfy.mjs";
 import { count } from "./growth.mjs";
 import { ranked as rankedTrends } from "./trends.mjs";
@@ -23,7 +24,7 @@ const FORMATS = { strip: "Branded comic strip (from ₹25,000)", episode: "Brand
 const cast = () => castPublic().cast.filter(c => c.id !== "hamid");
 const pub = id => cast().find(c => c.id === id);
 const art = id => `${SITE()}/art/${id}-480.webp`;
-const short = c => ({ id: c.id, name: c.name, from: c.src, known_for: c.why, vibes: vibesOf(c.id), suits: c.bestFor, audience: c.audience });
+const short = c => ({ id: c.id, name: c.name, from: c.src, known_for: c.why, moods: c.moods, setting: c.setting, vibes: vibesOf(c.id), suits: c.bestFor, audience: c.audience });
 
 // ---- tools -------------------------------------------------------------------------------------------------
 const brandProps = {
@@ -43,6 +44,7 @@ export const TOOLS = [
       properties: {
         ideal_customer: { type: "string", description: "The ideal customer in plain words: who, age, city or town, language, what they watch, joke about and share, and who they share with." },
         brand: { type: "string" }, brief: brandProps.brief, category: brandProps.category, aimed_at_children: brandProps.aimed_at_children,
+        mood: { type: "array", items: { type: "string", enum: MOOD_LIST }, maxItems: 4, description: "How the content should feel, from Kirdaar's mood list. Optional: if left out, moods are read from the ideal customer and brief." },
         platform: { type: "string", enum: PLATFORMS }, horizon_days: { type: "integer", minimum: 7, maximum: 130, description: "How far ahead to look for moments. Default 60." }
       }
     },
@@ -115,7 +117,7 @@ function findCharacters(a) {
 function profile(id) {
   const c = pub(id);
   if (!c) return null;
-  return { id: c.id, name: c.name, from: c.src, group: c.group, known_for: c.why, vibes: vibesOf(c.id), suits: c.bestFor, audience: c.audience,
+  return { id: c.id, name: c.name, from: c.src, group: c.group, known_for: c.why, moods: c.moods, setting: c.setting, vibes: vibesOf(c.id), suits: c.bestFor, audience: c.audience,
     look: c.look, avoid_looks: c.avoid, how_to_write: c.voice, story_angles: c.angles, never: c.never.split("\n").filter(Boolean),
     not_for: c.blocked, away_from_children: kidsBanned({ blocked: c.blocked, never: c.never.split("\n") }), portrait_preview: art(c.id),
     rights: c.tier === "amber" ? "Free to pitch; published use needs Kirdaar's review." : "Free to pitch; cleared for published use in India with a booking.",
@@ -182,6 +184,8 @@ async function planTrends(a) {
   const banned = pre.reasons.find(r => /never appear in this category/.test(r));
   if (banned) throw bad(banned);
   const usable = cast().filter(c => ok(c.id));
+  const asked = (Array.isArray(a.mood) ? a.mood : []).filter(m => MOOD_LIST.includes(m)).slice(0, 4);
+  const wanted = asked.length ? asked : moodsIn(text).slice(0, 4);
   const horizon = Number.isInteger(a.horizon_days) ? Math.min(130, Math.max(7, a.horizon_days)) : 60;
   const offline = process.env.MCP_OFFLINE === "1";
   const [m, d] = await Promise.all([offline ? { calendar: [], trending: [] } : within(moments(), 2500, { calendar: [], trending: [] }), offline ? { characters: {} } : within(demand(), 2500, { characters: {} })]);
@@ -203,8 +207,10 @@ async function planTrends(a) {
     searching_now_in_india: (m.trending || []).slice(0, 10).map(x => ({ topic: x.topic, searches: x.traffic })),
     searching_now_note: m.trending?.length ? "Google Trends India, today. News, politics, crime, health and tragedy filtered out." : "Live searches unavailable right now.",
     most_looked_up_worldwide: looked.length ? { period: `${d.from} to ${d.to}`, source: d.source, note: "English Wikipedia page views from all countries, not India only. A sign of how widely loved a character is, not of trending in India.", characters: looked } : undefined,
-    characters_this_brand_may_use: usable.map(c => ({ id: c.id, name: c.name, known_for: c.why })),
-    next: "Propose 2-3 concepts (trend x moment x character) for this customer. Call get_character for the voice, then check_licence with the dates."
+    moods_wanted: wanted.length ? { moods: wanted, from: asked.length ? "mood argument" : "read from the ideal customer and brief" } : { moods: [], note: "No mood asked for or found. Pass mood to rank characters by feel.", mood_list: MOOD_LIST },
+    characters_this_brand_may_use: usable.map(c => ({ id: c.id, name: c.name, known_for: c.why, moods: c.moods, setting: c.setting, mood_match: wanted.length ? moodScore(c.id, wanted) : undefined }))
+      .sort((x, y) => (y.mood_match || 0) - (x.mood_match || 0)),
+    next: "Propose 2-3 concepts (trend x moment x character) for this customer, leading with characters whose moods match. Call get_character for the voice, then check_licence with the dates."
   };
 }
 

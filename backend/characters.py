@@ -29,6 +29,10 @@ def load_cast_data() -> Dict[str, Any]:
     return _CACHE
 
 
+def _moods() -> List[str]:
+    return list(load_cast_data().get("moodList", []))
+
+
 def list_all_characters() -> List[Dict[str, Any]]:
     data = load_cast_data()
     chars = []
@@ -99,3 +103,7 @@ def rank_cast(product_text: str, category: str = "", audience: str = "") -> List
             scored.append((score, c.get("order", 999), c))
     scored.sort(key=lambda t: (-t[0], t[1]))
     return [t[2] for t in scored]
+
+
+# The controlled mood vocabulary (from studio/moods.mjs via scripts/sync-moods.mjs).
+MOOD_LIST: List[str] = _moods()

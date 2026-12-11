@@ -14,6 +14,7 @@ import { cloudSummary } from "./plans.mjs";
 import * as playmetrics from "./playmetrics.mjs";
 
 export const STEPS = [
+  "castpage_view", "castpage_click",
   "visit", "showreel_play", "sample_play", "make_click", "instant_start", "brand_read", "script_start", "script_done", "render_click", "signin_code", "signin_done",
   "render_start", "render_done", "share_created", "share_view", "launch_open", "campaign_created", "pay_click",
   "pilot_open", "pilot_sent", "trend_pick", "roster_filter", "roster_open", "roster_book", "owners_view", "owner_apply",
@@ -57,9 +58,21 @@ export function count(step, by = 1) {
   return true;
 }
 
+// Character pages (/cast/<id>/) test button wordings from the offers config: views and clicks per wording, per day.
+export function countCta(variant, step) {
+  const f = (store.get().stats.__castcta ||= {});
+  const day = (f[istDate()] ||= {});
+  if (!(variant in day) && Object.keys(day).length >= 20) return false;
+  const v = (day[variant] ||= {});
+  v[step] = (v[step] || 0) + 1;
+  store.saveStats();
+  return true;
+}
+
 function event({ req, res, body }) {
   // Bots and link previews do not count; neither does anything but a known step.
   // A trend pick also counts against that trend, for the Trending tab's ranking.
+  if (!isBot(req) && /^castpage_(view|click)$/.test(String(body.e)) && /^[a-z0-9_-]{1,24}$/.test(String(body.v || ""))) countCta(body.v, body.e.slice(9));
   if (!isBot(req) && count(String(body.e || "")) && body.e === "trend_pick") countTrend(String(body.trend || ""), "trend_pick");
   // Kirdaar Play games also count per game (play/kit.js sends {e: "game_*", g: "<game id>"}).
   if (!isBot(req) && /^game_/.test(String(body.e)) && STEP.has(body.e) && /^[a-z0-9-]{2,24}$/.test(String(body.g || ""))) { countGame(body.g, body.e); if (/^[a-z0-9]{6,16}$/.test(String(body.r || ""))) countRecipe(body.r, body.e); if (playmetrics.record(store.get().stats, { d: body.d, g: /^[a-z0-9]{1,10}-[a-z]$/.test(String(body.x || "")) ? body.g + "-" + body.x : body.g, step: body.e.slice(5), u: body.u === 1, src: body.src === "share" ? "share" : "", t: body.t }, istDate())) store.saveStats(); }

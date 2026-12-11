@@ -1,0 +1,36 @@
+{
+  "version": "2026-12-11",
+  "note": "Default offers, copied from the prices already public on the home page. The live copy is edited with POST /api/v1/offers (admin token) and saved next to the database; this file is only the fallback.",
+  "gst_note": "Prices are before GST.",
+  "offers": {
+    "pilot": {
+      "label": "Free holdout pilot",
+      "price": "₹0",
+      "unit": "no card",
+      "includes": ["2 reels starring the character, English or Hindi, 9:16", "1 matched plain reel with the same offer, to test against", "A shareable lift report"]
+    },
+    "render": {
+      "label": "Make more in the studio",
+      "price": "₹500",
+      "unit": "a render",
+      "includes": ["Top up from ₹500", "See the price of every shot before you render", "Nothing charged for a shot that fails"]
+    },
+    "comic": {
+      "label": "Branded comic",
+      "price": "₹25,000",
+      "unit": "from",
+      "includes": ["8 to 10 panels, English and Hindi", "Web page and Instagram carousels", "You approve the script first"]
+    },
+    "microdrama": { "label": "Microdrama series", "price": "Quoted per brief", "unit": "", "includes": ["One-minute vertical episodes with your brand in the story"] },
+    "licensing": { "label": "Licensing", "price": "Quoted per brief", "unit": "", "includes": ["The character on your pack, merch or a whole campaign"] }
+  },
+  "character_page": {
+    "lead": "pilot",
+    "also": ["render", "comic"],
+    "cta_url": "/#make/{id}",
+    "cta": [
+      { "id": "free2", "text": "Make 2 free reels with {name}", "weight": 1 },
+      { "id": "ad", "text": "Get a free {name} ad", "weight": 1 }
+    ]
+  }
+}

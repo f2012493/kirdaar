@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlparse
 from .characters import DEFAULT_QUARTER
 from .db import KirdaarDB, LockConflictError
 from .mcp_server import MCP_TOOLS, handle_mcp_request
+from .offers import load_offers, save_offers
 from .og_card import render_lock_certificate_html, render_report_og_svg, render_report_page_html
 from .openapi import build_llms_txt, build_mcp_registry_manifest, build_n8n_workflow, build_openapi_spec
 
@@ -123,6 +124,10 @@ class KirdaarRequestHandler(BaseHTTPRequestHandler):
 
         if path == "/api/health" or path == "/api/v1/health":
             self._send_json({"ok": True, "service": "kirdaar-studio", "version": "2026.1"})
+            return
+
+        if path == "/api/v1/offers":
+            self._send_json(load_offers())
             return
 
         if path == "/api/v1/characters":
@@ -280,6 +285,18 @@ class KirdaarRequestHandler(BaseHTTPRequestHandler):
             body = self._read_json()
         except ValueError as exc:
             self._send_json({"error": str(exc)}, status=400)
+            return
+
+        if path == "/api/v1/offers":
+            if not self._can_verify():
+                self._send_json({"error": "Only Kirdaar's admin token (X-Admin-Token header) can change offers."}, status=403)
+                return
+            try:
+                doc = save_offers(body)
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, status=400)
+                return
+            self._send_json(doc, status=200)
             return
 
         if path == "/mcp":

@@ -272,8 +272,16 @@ class KirdaarDB:
         language: Optional[str] = None,
         available_only: bool = False,
         quarter: str = DEFAULT_QUARTER,
+        mood: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         chars = list_all_characters()
+        wanted = [m.strip().lower() for m in str(mood or "").split(",") if m.strip()]
+        if wanted:
+            # Characters carrying any wanted mood, strongest fit first (earlier tags on a character count more).
+            def _fit(c: Dict[str, Any]) -> int:
+                mine = [m.lower() for m in c.get("moods", [])]
+                return sum(4 - min(mine.index(w), 3) for w in wanted if w in mine)
+            chars = sorted([c for c in chars if _fit(c) > 0], key=lambda c: -_fit(c))
         active_locks = self.list_locks(include_demo=False, quarter=quarter)
         locks_by_char: Dict[str, List[Dict[str, Any]]] = {}
         for lk in active_locks:
@@ -362,6 +370,9 @@ class KirdaarDB:
                     "blocked": c.get("blocked", []),
                     "why": c.get("why", ""),
                     "angles": c.get("angles", []),
+                    "moods": c.get("moods", []),
+                    "setting": c.get("setting", ""),
+                    "page_url": f"https://kirdaar-studio.netlify.app/cast/{c['id']}/",
                     "lock_status": {
                         "quarter": quarter,
                         "available": not slot_locked,
