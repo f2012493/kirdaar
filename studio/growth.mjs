@@ -22,6 +22,7 @@ export const STEPS = [
   "play_start", "play_done", "play_share", "remix_make", "remix_play", "remix_done", "remix_share",
   "run_start", "run_win", "run_lose", "run_share",
   "game_start", "game_over", "game_level", "game_share", "game_break", "game_load", "game_retry", "game_time", "game_arrive", "game_daily", "game_quit",
+  "today_view", "today_reveal", "today_share", "today_play",
   "mcp_init", "mcp_trends", "mcp_find", "mcp_get", "mcp_check", "mcp_book"
 ];
 const STEP = new Set(STEPS);
@@ -58,6 +59,19 @@ export function count(step, by = 1) {
   return true;
 }
 
+// Today on Kirdaar (/today/): each device sends one today_view a day with a = days since its first visit.
+// Views by that age, per day, give the return rate: day-7 returners over day-0 starters a week earlier.
+export function countToday(age) {
+  const a = Number(age);
+  if (!Number.isInteger(a) || a < 0 || a > 3650) return false;
+  const key = a > 30 ? "31+" : String(a);
+  const f = (store.get().stats.__today ||= {});
+  const day = (f[istDate()] ||= {});
+  day[key] = (day[key] || 0) + 1;
+  store.saveStats();
+  return true;
+}
+
 // Character pages (/cast/<id>/) test button wordings from the offers config: views and clicks per wording, per day.
 export function countCta(variant, step) {
   const f = (store.get().stats.__castcta ||= {});
@@ -73,6 +87,7 @@ function event({ req, res, body }) {
   // Bots and link previews do not count; neither does anything but a known step.
   // A trend pick also counts against that trend, for the Trending tab's ranking.
   if (!isBot(req) && /^castpage_(view|click)$/.test(String(body.e)) && /^[a-z0-9_-]{1,24}$/.test(String(body.v || ""))) countCta(body.v, body.e.slice(9));
+  if (!isBot(req) && body.e === "today_view") countToday(body.a);
   if (!isBot(req) && count(String(body.e || "")) && body.e === "trend_pick") countTrend(String(body.trend || ""), "trend_pick");
   // Kirdaar Play games also count per game (play/kit.js sends {e: "game_*", g: "<game id>"}).
   if (!isBot(req) && /^game_/.test(String(body.e)) && STEP.has(body.e) && /^[a-z0-9-]{2,24}$/.test(String(body.g || ""))) { countGame(body.g, body.e); if (/^[a-z0-9]{6,16}$/.test(String(body.r || ""))) countRecipe(body.r, body.e); if (playmetrics.record(store.get().stats, { d: body.d, g: /^[a-z0-9]{1,10}-[a-z]$/.test(String(body.x || "")) ? body.g + "-" + body.x : body.g, step: body.e.slice(5), u: body.u === 1, src: body.src === "share" ? "share" : "", t: body.t }, istDate())) store.saveStats(); }
@@ -134,7 +149,13 @@ function traction({ req, res }) {
   const north = weeks.map(w => ({ week: w,
     reels: jobsView().filter(r => r.status === "done" && weekOf(r.createdAt) === w).length,
     ranAsAds: Object.values(db.campaigns || {}).filter(c => ran(c) && weekOf(c.createdAt) === w).length }));
-  return send(res, 200, { north, days: byDay, total, users, leads, reels: jobsView(), campaigns, revenue, cloud: cloudSummary(), orgs: [...new Set(users.map(u => u.org))].length });
+  // Today page: starters (age 0) and how many came back on day 1, day 7 and day 30, by start day.
+  const td = db.stats.__today || {};
+  const today = days.map(d => ({ day: d, starters: td[d]?.["0"] || 0,
+    d1: td[istDate(Date.parse(d) + 1 * 86400e3)]?.["1"] || 0,
+    d7: td[istDate(Date.parse(d) + 7 * 86400e3)]?.["7"] || 0,
+    views: Object.values(td[d] || {}).reduce((n, v) => n + v, 0) }));
+  return send(res, 200, { north, today, days: byDay, total, users, leads, reels: jobsView(), campaigns, revenue, cloud: cloudSummary(), orgs: [...new Set(users.map(u => u.org))].length });
 }
 function leadStatus({ req, res, params, body }) {
   admin(req);

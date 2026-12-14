@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today on Kirdaar: one character, one riddle, every day</title>
+<meta name="description" content="A new legend drops by every day with one riddle. Birbal, Sherlock, Tenali Raman and more. Takes a minute. Keep your streak going.">
+<link rel="canonical" href="https://kirdaar-studio.netlify.app/today/">
+<meta property="og:type" content="website"><meta property="og:title" content="Today on Kirdaar: one character, one riddle"><meta property="og:description" content="A new legend every day with one riddle. Takes a minute."><meta property="og:url" content="https://kirdaar-studio.netlify.app/today/"><meta property="og:image" content="https://kirdaar-studio.netlify.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#F6F6F3;--s1:#fff;--line:#D6D6CF;--fg:#121212;--mut:#55554F;--acc:#C8102E;--display:"Gloock",Georgia,serif;--body:"Hanken Grotesk",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body)}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:0 auto;padding:18px 20px}
+.brand{font:700 20px var(--display);text-decoration:none}
+.streak{font-size:14px;font-weight:600;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+main{max-width:620px;margin:0 auto;padding:0 20px 60px}
+.date{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:6px 0 14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;background:#e9e9e3}
+.body{padding:22px 22px 26px}
+h1{font:400 clamp(32px,7vw,44px)/1.05 var(--display);margin:0 0 10px}
+.line{font-size:18px;margin:0 0 20px;color:var(--mut)}
+.q{font:400 24px/1.25 var(--display);margin:0 0 18px}
+.btn{display:inline-block;font:600 16px var(--body);border-radius:999px;padding:13px 22px;cursor:pointer;border:0;text-decoration:none;text-align:center}
+.btn.acc{background:var(--acc);color:#fff}.btn.ghost{background:var(--s1);color:var(--fg);border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.ans{font-size:20px;font-weight:600;margin:0 0 4px}
+.after{margin-top:22px;display:grid;gap:10px}
+.after .btn{width:100%}
+.wa{background:#1F8A4C;color:#fff}
+.next{margin:26px 0 0;font-size:15px;color:var(--mut);text-align:center}
+.next b{color:var(--fg)}
+.met{margin:18px 0 0;font-size:14px;color:var(--mut);text-align:center}
+footer{max-width:620px;margin:0 auto;padding:0 20px 30px;font-size:13px;color:var(--mut)}footer a{margin-right:14px}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<header class="top"><a class="brand" href="/">Kirdaar</a><span class="streak" id="streak" hidden></span></header>
+<main>
+  <p class="date" id="date">Today</p>
+  <article class="card" id="card" aria-live="polite">
+    <img id="art" src="/art/birbal-480.webp" alt="" width="480" height="480">
+    <div class="body">
+      <h1 id="name">Loading today's legend</h1>
+      <p class="line" id="line"></p>
+      <p class="q" id="q"></p>
+      <button class="btn acc" id="reveal" type="button" hidden>Show the answer</button>
+      <div id="answered" hidden>
+        <p class="ans" id="a"></p>
+        <div class="after">
+          <a class="btn wa" id="share" href="#" target="_blank" rel="noopener">Send this riddle on WhatsApp</a>
+          <a class="btn ghost" id="play" href="#" hidden></a>
+        </div>
+      </div>
+    </div>
+  </article>
+  <p class="next" id="next"></p>
+  <p class="met" id="met"></p>
+</main>
+<footer><a href="/cast/">All characters</a><a href="/play/">Games</a><a href="/privacy">Privacy</a></footer>
+<script src="/today/today.js" defer></script>
+</body></html>

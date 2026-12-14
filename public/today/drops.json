@@ -1,0 +1,320 @@
+{
+ "start": "2026-12-14",
+ "note": "One drop per IST day from start. After the last one the list repeats. Edit freely: id must be a cast id with /art/<id>-480.webp; game is a /play/ page or null.",
+ "drops": [
+  {
+   "id": "lupin",
+   "name": "Arsène Lupin",
+   "line": "I left my calling card on your screen. Don't worry, I only take what is overpriced.",
+   "q": "What belongs to you, but other people use it far more than you do?",
+   "a": "Your name. I have borrowed several.",
+   "game": null
+  },
+  {
+   "id": "birbal",
+   "name": "Birbal",
+   "line": "Akbar asked me this one at breakfast. He is still thinking.",
+   "q": "What can you hold in your right hand but never in your left?",
+   "a": "Your left hand.",
+   "game": {
+    "title": "Birbal's Khichdi Tower",
+    "href": "/play/tower.html"
+   }
+  },
+  {
+   "id": "sherlock",
+   "name": "Sherlock Holmes",
+   "line": "You have mud on your left shoe. You walked here. Now, a small test.",
+   "q": "The more of them you take, the more you leave behind. What are they?",
+   "a": "Footsteps. Elementary.",
+   "game": {
+    "title": "Sherlock's Chase",
+    "href": "/play/chase.html"
+   }
+  },
+  {
+   "id": "tenali",
+   "name": "Tenali Raman",
+   "line": "The king's pandit failed this one. Let us see about you.",
+   "q": "What has a neck but no head?",
+   "a": "A bottle. The pandit said a giraffe. He was wrong twice.",
+   "game": {
+    "title": "Tenali's Royal Merge",
+    "href": "/play/merge.html"
+   }
+  },
+  {
+   "id": "dracula",
+   "name": "Count Dracula",
+   "line": "Good evening. I have been up all day. Well, all night. You know what I mean.",
+   "q": "What gets wetter the more it dries?",
+   "a": "A towel. I own forty. Black, naturally.",
+   "game": {
+    "title": "Count Dracula's Bat Swarm",
+    "href": "/play/swarm.html"
+   }
+  },
+  {
+   "id": "alice",
+   "name": "Alice",
+   "line": "The Hatter asked me this at tea, and nobody ever answered it.",
+   "q": "Why is a raven like a writing desk?",
+   "a": "Nobody knows. Lewis Carroll said it had no answer. Ask it at dinner tonight anyway.",
+   "game": {
+    "title": "Alice's Potion Match",
+    "href": "/play/potion.html"
+   }
+  },
+  {
+   "id": "alibaba",
+   "name": "Ali Baba",
+   "line": "Two words open my cave. This one needs no words at all.",
+   "q": "What has keys but opens no locks?",
+   "a": "A piano. Unlike my cave, which very much has a lock.",
+   "game": {
+    "title": "Ali Baba's Sesame Heist",
+    "href": "/play/heist.html"
+   }
+  },
+  {
+   "id": "merlin",
+   "name": "Merlin",
+   "line": "Tonight is the longest night of the year. I have seen tomorrow, and it is brighter.",
+   "q": "After tonight, what grows a little shorter every single day?",
+   "a": "The night. From tomorrow, the light wins a minute at a time.",
+   "game": {
+    "title": "Merlin's Castle Defence",
+    "href": "/play/defence.html"
+   }
+  },
+  {
+   "id": "nasruddin",
+   "name": "Mulla Nasruddin",
+   "line": "I lost my key inside the house, so I am searching for it out here, under the street lamp.",
+   "q": "Why would anyone search out here?",
+   "a": "Because there is more light out here, of course.",
+   "game": null
+  },
+  {
+   "id": "kabuliwala",
+   "name": "Kabuliwala",
+   "line": "Almonds, raisins, and one riddle for my little friend. Free today.",
+   "q": "What has to be broken before you can use it?",
+   "a": "An egg. Or one of my walnuts.",
+   "game": {
+    "title": "Kabuliwala's Carrom",
+    "href": "/play/carrom.html"
+   }
+  },
+  {
+   "id": "scrooge",
+   "name": "Ebenezer Scrooge",
+   "line": "Christmas Eve. Everybody wants a gift. Here is one that costs nothing. I checked.",
+   "q": "What can you give away and still keep?",
+   "a": "Your word. Very economical.",
+   "game": {
+    "title": "Scrooge's Corner Shop",
+    "href": "/play/shop.html"
+   }
+  },
+  {
+   "id": "santa",
+   "name": "Father Christmas",
+   "line": "Merry Christmas! The sleigh is parked. Here is one from the workshop.",
+   "q": "What goes up a chimney when it is down, but cannot come down a chimney when it is up?",
+   "a": "An umbrella.",
+   "game": null
+  },
+  {
+   "id": "humpty",
+   "name": "Humpty Dumpty",
+   "line": "Still in one piece. Mostly. Here is one about breaking.",
+   "q": "What can be broken without anyone touching it?",
+   "a": "A promise. Please don't break mine.",
+   "game": {
+    "title": "Humpty's Great Wall",
+    "href": "/play/blocks.html"
+   }
+  },
+  {
+   "id": "ghalib",
+   "name": "Mirza Ghalib",
+   "line": "Today is my birthday. Poets are owed a riddle, so I brought my own.",
+   "q": "What can fill a whole room and take up no space?",
+   "a": "Light. Or a good couplet.",
+   "game": null
+  },
+  {
+   "id": "robinhood",
+   "name": "Robin Hood",
+   "line": "Sherwood is quiet today. Good day for target practice.",
+   "q": "What has an eye but cannot see?",
+   "a": "A needle. Also the target, if you aim like me.",
+   "game": {
+    "title": "Robin Hood's Longbow Duel",
+    "href": "/play/archer.html"
+   }
+  },
+  {
+   "id": "fogg",
+   "name": "Phileas Fogg",
+   "line": "Eighty days around the world, to the minute. I travel light. So does this.",
+   "q": "What goes all around the world but stays in one corner?",
+   "a": "A postage stamp.",
+   "game": {
+    "title": "Phileas Fogg's World Rally",
+    "href": "/play/rally.html"
+   }
+  },
+  {
+   "id": "gulliver",
+   "name": "Gulliver",
+   "line": "I have been a giant and I have been tiny. Size is funny. Try this.",
+   "q": "What gets bigger the more you take away from it?",
+   "a": "A hole.",
+   "game": {
+    "title": "Gulliver's Giant Penalties",
+    "href": "/play/penalty.html"
+   }
+  },
+  {
+   "id": "witches",
+   "name": "The Three Witches",
+   "line": "We foretell it: by midnight, a whole new year. Hail!",
+   "q": "What comes once in a year, twice in a week, and never in a day?",
+   "a": "The letter E.",
+   "game": null
+  },
+  {
+   "id": "icarus",
+   "name": "Icarus",
+   "line": "Happy new year. This time I packed sunscreen.",
+   "q": "What goes up and never comes down?",
+   "a": "Your age. Happy new year anyway.",
+   "game": {
+    "title": "Icarus' Sky Obby",
+    "href": "/play/obby.html"
+   }
+  },
+  {
+   "id": "goldilocks",
+   "name": "Goldilocks",
+   "line": "Too hot, too cold, just right. I test everything. Test this.",
+   "q": "What has one head, one foot and four legs?",
+   "a": "A bed. I tried three.",
+   "game": {
+    "title": "Goldilocks' Porridge Café",
+    "href": "/play/porridge.html"
+   }
+  },
+  {
+   "id": "pinocchio",
+   "name": "Pinocchio",
+   "line": "I am only telling the truth today. My nose insists.",
+   "q": "What can you catch but never throw?",
+   "a": "A cold. That is the truth.",
+   "game": {
+    "title": "Pinocchio's Long Nose",
+    "href": "/play/nose.html"
+   }
+  },
+  {
+   "id": "tortoisehare",
+   "name": "The Tortoise & the Hare",
+   "line": "The hare says he will answer first. The tortoise says take your time.",
+   "q": "What runs all day but never walks?",
+   "a": "A river. Slow and steady also counts.",
+   "game": null
+  },
+  {
+   "id": "sinbad",
+   "name": "Sinbad the Sailor",
+   "line": "Seven voyages. Seven shipwrecks. I still carry this.",
+   "q": "I have seas with no water, mountains with no stone, and cities with no people. What am I?",
+   "a": "A map.",
+   "game": {
+    "title": "Sinbad's Bridge Race",
+    "href": "/play/bridge.html"
+   }
+  },
+  {
+   "id": "puss",
+   "name": "Puss in Boots",
+   "line": "A good pair of boots and a better story. That is all I needed. Now, a question.",
+   "q": "What has hands but cannot clap?",
+   "a": "A clock. I, on the other hand, applaud myself.",
+   "game": {
+    "title": "Puss in Boots Bubble Pop",
+    "href": "/play/bubble.html"
+   }
+  },
+  {
+   "id": "queenhearts",
+   "name": "The Queen of Hearts",
+   "line": "Answer quickly or it is off with your head! Well, quick-ish.",
+   "q": "Forward I am heavy, backward I am not. What am I?",
+   "a": "A ton. Read it backwards.",
+   "game": {
+    "title": "The Queen's Croquet",
+    "href": "/play/croquet.html"
+   }
+  },
+  {
+   "id": "aladdin",
+   "name": "Aladdin",
+   "line": "Three wishes, and I am still thinking about the first. Shh.",
+   "q": "What is so fragile that saying its name breaks it?",
+   "a": "Silence.",
+   "game": {
+    "title": "Aladdin's Lamp Vortex",
+    "href": "/play/lamp.html"
+   }
+  },
+  {
+   "id": "madhatter",
+   "name": "The Mad Hatter",
+   "line": "It is always six o'clock here, so it is always tea time. Clean cup, move down!",
+   "q": "What has many teeth but never bites?",
+   "a": "A comb. Unlike the Dormouse.",
+   "game": {
+    "title": "The Mad Hatter's Tea Spill",
+    "href": "/play/fill.html"
+   }
+  },
+  {
+   "id": "midas",
+   "name": "King Midas",
+   "line": "I learned the hard way what is worth more than gold. Here is one thing.",
+   "q": "What gets sharper the more you use it?",
+   "a": "Your mind. Gold just gets heavier.",
+   "game": {
+    "title": "Midas' Golden Tycoon",
+    "href": "/play/tycoon.html"
+   }
+  },
+  {
+   "id": "sheikhchilli",
+   "name": "Sheikh Chilli",
+   "line": "I was building a castle in the air, and I dropped a brick. Here, catch a riddle instead.",
+   "q": "What is always in front of you but can never be seen?",
+   "a": "The future. Mine has a castle in it.",
+   "game": null
+  },
+  {
+   "id": "quixote",
+   "name": "Don Quixote",
+   "line": "Onward, to adventure! After one small question, squire.",
+   "q": "What has a head and a tail but no body?",
+   "a": "A coin. Sancho has none, sadly.",
+   "game": null
+  },
+  {
+   "id": "heerranjha",
+   "name": "Heer & Ranjha",
+   "line": "Lohri tonight. Bonfire, rewri, and Ranjha's flute. Happy Lohri!",
+   "q": "What dances all night but has no feet?",
+   "a": "A flame.",
+   "game": null
+  }
+ ]
+}
