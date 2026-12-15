@@ -80,7 +80,7 @@ test("the float-low and render-blocked emails open with the wallet desk link", (
     w.acceptTerms(u, w.TERMS_VERSION);
     w.credit(w.requestTopup(u, { amountInr: 2000, state: "MH" }).ref);
     assert.equal(w.hold(u.org, "b1", 330, []).code, "float");
-    const [blocked] = toAdmin(/waiting on the Higgsfield float/);
+    const [blocked] = toAdmin(/waiting on the MaxFusion float/);
     assert.ok(blocked);
     assert.match(blocked.text.split("\n")[0], /^Record it on the wallet desk: https:\/\/kirdaar-studio\.netlify\.app\/#wallet$/);
     w.hfTopup(4);                                    // under $5 spare once the hold is in: the float-low email goes out
@@ -111,7 +111,7 @@ test("GET /api/admin/wallet gives the desk its open holds, with age, and the pro
   assert.equal((await call("GET", "/api/admin/wallet")).status, 403);
   const r = await call("GET", "/api/admin/wallet", {}, ADMIN);
   assert.equal(r.status, 200);
-  assert.equal(r.body.provider, "Higgsfield");
+  assert.equal(r.body.provider, "MaxFusion");
   assert.equal(r.body.holds.length, 1);
   const [h] = r.body.holds;
   assert.equal(h.jobId, "Rnew"); assert.equal(h.org, "acme.in"); assert.equal(h.heldInr, 330);
@@ -152,7 +152,7 @@ function deskVm(answer) {
   const click = (data, disabled = false) => el("wdBody").onclick({ target: { closest: () => ({ dataset: data, disabled }) } });
   return { ctx, calls, stored, el, click, tick: ms => { now += ms; } };
 }
-const DESK = { provider: "Higgsfield", floatUsd: 20, openHoldsInr: 330, openHoldsShareUsd: 2.29, credited: [],
+const DESK = { provider: "MaxFusion", floatUsd: 20, openHoldsInr: 330, openHoldsShareUsd: 2.29, credited: [],
   pending: [{ ref: "CS-AAA111", email: "a@<x>.in", org: "x.in", amountInr: 500, gstInr: 90, payInr: 590, paidAt: null, suggestedHfTopupUsd: 5 }],
   holds: [{ jobId: "Rold", org: "x.in", heldInr: 330, at: "2026-12-04T00:00:00.000Z", ageMin: 95 }, { jobId: "Rnew", org: "x.in", heldInr: 50, at: "2026-12-04T01:30:00.000Z", ageMin: 5 }] };
 

@@ -1,5 +1,5 @@
-// node --test: in studio mode reels are paid from the wallet and render on Higgsfield (plans.mjs, studio.mjs).
-// Higgsfield is a stubbed globalThis.fetch; nothing here reaches the network, the GPU or a paid API.
+// node --test: in studio mode reels are paid from the wallet and render on MaxFusion (plans.mjs, studio.mjs).
+// MaxFusion is a stubbed globalThis.fetch; nothing here reaches the network, the GPU or a paid API.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -13,9 +13,9 @@ process.env.ROSTER_USD_INR = "90";
 process.env.ROSTER_VIDEO_POLL_MS = "1";
 process.env.ROSTER_VIDEO_BACKOFF_MS = "1";
 process.env.LEADS_TO = "admin@castly.test";
-process.env.HIGGSFIELD_KEY_ID = "kid-test";
-process.env.HIGGSFIELD_KEY_SECRET = "ksecret-test";
-for (const k of ["ROSTER_TIERS", "ROSTER_CLOUD_BUDGET_INR", "ROSTER_HF_VIDEO_MODEL", "ROSTER_HF_VIDEO_USD_PER_SEC", "ROSTER_CLOUD_CONCURRENCY"]) delete process.env[k];
+process.env.MAXFUSION_API_KEY = "mfsk_test";
+process.env.ROSTER_MF_WAIT_S = "0";
+for (const k of ["ROSTER_TIERS", "ROSTER_CLOUD_BUDGET_INR", "ROSTER_MF_VIDEO_MODEL", "ROSTER_MF_VIDEO_CREDITS_PER_SEC", "ROSTER_CLOUD_CONCURRENCY"]) delete process.env[k];
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "wr-"));
 
 const store = await import("../store.mjs");
@@ -25,38 +25,38 @@ const w = await import("../wallet.mjs");
 const plans = await import("../plans.mjs");
 const studio = await import("../studio.mjs");
 
-const API = "https://api.higgsfield.ai";
-const SEEDANCE = "bytedance/seedance-2.0/reference-to-video";
+const API = "https://api.maxfusion.ai/api/v1";
+const SEEDANCE = "seedance-2.0";
 const BUSINESS = "CASTLY_LEGAL_NAME=Kirdaar Studio Pvt Ltd\nCASTLY_GSTIN=27ABCDE1234F1Z5\nCASTLY_STATE=MH\nCASTLY_UPI_ID=castly@upi\n";
 const ORG = "acme.in", EMAIL = "buyer@acme.in";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
 
-// A stubbed Higgsfield: estimate 0.402 USD a shot; a prompt containing REFUSE ends "nsfw"; every submit is logged.
+// A stubbed MaxFusion: a quote of 0.402 USD a shot (in credits); a prompt containing REFUSE ends "failed"; every submit is logged.
 let hf;
-function stubHiggsfield({ estimateUsd = "0.402", refuseAll = false, hang = false } = {}) {
-  hf = { submits: [], estimates: 0, cancels: [] };
-  const byReq = new Map();
+function stubMaxfusion({ estimateUsd = "0.402", refuseAll = false, hang = false } = {}) {
+  hf = { submits: [], estimates: 0 };
+  const byJob = new Map();
   globalThis.fetch = async (url, init = {}) => {
     url = String(url);
     const h = Object.fromEntries(new Headers(init.headers || {}));
-    if (url.startsWith(`${API}/estimate/`)) { hf.estimates++; return json({ usd: estimateUsd }); }
-    if (url === `${API}/${SEEDANCE}` && init.method === "POST") {
-      const body = JSON.parse(init.body), id = "req-" + h["idempotency-key"];
+    if (url === `${API}/quotes` && init.method === "POST") { hf.estimates++; return json({ credits: Number(estimateUsd) * 72 }); }
+    if (url === `${API}/videos` && init.method === "POST") {
+      const body = JSON.parse(init.body), id = "job-" + h["idempotency-key"];
+      assert.equal(body.video_model, SEEDANCE);
       hf.submits.push({ key: h["idempotency-key"], prompt: body.prompt });
-      byReq.set(id, refuseAll || /REFUSE/.test(body.prompt) ? "nsfw" : "completed");
-      return json({ status: "queued", request_id: id, status_url: `${API}/requests/${id}/status` });
+      byJob.set(id, refuseAll || /REFUSE/.test(body.prompt) ? "failed" : "succeeded");
+      return json({ job_id: id, status: "queued", polling_url: `/api/v1/jobs/${id}` }, 202);
     }
-    if (/^https:\/\/api\.higgsfield\.ai\/requests\/.+\/cancel$/.test(url) && init.method === "POST") { hf.cancels.push(url); return json({}); }
-    const m = /^https:\/\/api\.higgsfield\.ai\/requests\/(.+)\/status$/.exec(url);
-    if (m && hang) return json({ status: "queued" });
-    if (m) { const s = byReq.get(m[1]); return json(s === "completed" ? { status: s, video: { url: "https://cdn.example/" + m[1] + ".mp4" } } : { status: s }); }
+    const m = /^https:\/\/api\.maxfusion\.ai\/api\/v1\/jobs\/([^?]+)/.exec(url);
+    if (m && hang) return json({ job_id: m[1], status: "running" });
+    if (m) { const s = byJob.get(m[1]); return json(s === "succeeded" ? { job_id: m[1], status: s, result: { video: { url: "https://cdn.example/" + m[1] + ".mp4" } } } : { job_id: m[1], status: s, error: { code: "OUTPUT_FLAGGED" } }); }
     if (url.startsWith("https://cdn.example/")) return new Response(Buffer.from("MP4"), { status: 200, headers: { "content-type": "video/mp4" } });
     throw new Error("unexpected fetch in a test: " + url);
   };
 }
 
 let mail = [], dir;
-// A fresh DATA_DIR, wallet, billing and store; Higgsfield stubbed; the float funded so holds don't fail with "float".
+// A fresh DATA_DIR, wallet, billing and store; MaxFusion stubbed; the float funded so holds don't fail with "float".
 function fresh({ float = 100, estimateUsd, refuseAll, hang } = {}) {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "wr-"));
   fs.writeFileSync(path.join(dir, "business.env"), BUSINESS);
@@ -66,7 +66,7 @@ function fresh({ float = 100, estimateUsd, refuseAll, hang } = {}) {
   plans.resetBilling(dir);
   mail = [];
   setMailer({ kind: "test", send: async m => { mail.push(m); } });
-  stubHiggsfield({ estimateUsd, refuseAll, hang });
+  stubMaxfusion({ estimateUsd, refuseAll, hang });
   if (float) w.hfTopup(float, { by: "test" });
   fs.mkdirSync(path.join(dir, "clips"), { recursive: true });
   return dir;
@@ -98,14 +98,14 @@ test.after(() => { delete process.env.ROSTER_SITE_MODE; });
 
 test("no key: rendering_offline, never GPU", async () => {
   fresh();
-  const id = process.env.HIGGSFIELD_KEY_ID; delete process.env.HIGGSFIELD_KEY_ID;
+  const id = process.env.MAXFUSION_API_KEY; delete process.env.MAXFUSION_API_KEY;
   try {
     const r = await plans.choose(ORG, "draft", 5);
     assert.equal(r.ok, false);
     assert.equal(r.status, 503);
     assert.equal(r.code, "rendering_offline");
     assert.ok(!("render" in r), "a refusal carries no render, so it can never be the GPU");
-  } finally { process.env.HIGGSFIELD_KEY_ID = id; }
+  } finally { process.env.MAXFUSION_API_KEY = id; }
   assert.equal(hf.submits.length, 0);
 });
 
@@ -124,11 +124,11 @@ test("over the monthly ceiling: busy, never GPU", async () => {
   } finally { delete process.env.ROSTER_CLOUD_BUDGET_INR; }
 });
 
-test("studio default render is Seedance 2.0 on Higgsfield at 720p, priced from the estimate", async () => {
+test("studio default render is Seedance 2.0 on MaxFusion at 720p, priced from the estimate", async () => {
   fresh();
   const r = await plans.choose(ORG, "draft", 5);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.render, { backend: "higgsfield", model: SEEDANCE, resolution: "720p", seconds: 5 });
+  assert.deepEqual(r.render, { backend: "maxfusion", model: SEEDANCE, resolution: "720p", seconds: 5 });
   assert.equal(r.estimateInr, 5 * 58);
   assert.ok(hf.estimates >= 1);
 });
@@ -354,7 +354,7 @@ test("studio /api/plans sells no plans, only the wallet", async () => {
   assert.equal(out.status, 200);
   assert.deepEqual(out.body.plans, []);
   assert.equal(out.body.wallet, true);
-  assert.deepEqual(out.body.shot, { model: "Seedance 2.0", seconds: 5, estimateInr: 125 });
+  assert.deepEqual(out.body.shot, { model: "Seedance 2.0", seconds: 5, estimateInr: 120 });   // the table: 12 credits/s x 5 s, $1 = 72 credits
   assert.equal(out.body.cloud.draft, true);
   assert.doesNotMatch(JSON.stringify(out.body), /public.domain|out of copyright|copyright.free/i);
 });
@@ -362,7 +362,7 @@ test("studio /api/plans sells no plans, only the wallet", async () => {
 test("outside studio mode the plan rules are unchanged", async () => {
   fresh();
   process.env.ROSTER_SITE_MODE = "full";
-  const saved = [process.env.HIGGSFIELD_KEY_ID, process.env.GEMINI_API_KEY, process.env.FAL_KEY];
+  const saved = [process.env.MAXFUSION_API_KEY, process.env.GEMINI_API_KEY, process.env.FAL_KEY];
   delete process.env.GEMINI_API_KEY; delete process.env.FAL_KEY;
   try {
     // No gemini/fal key: a free draft falls back to the studio GPU and counts against the plan.
@@ -411,18 +411,17 @@ test("outside studio mode a reel still needs its plain version", async () => {
   } finally { process.env.ROSTER_SITE_MODE = "studio"; }
 });
 
-test("a shot Higgsfield never finishes: cancelled, not charged, and recorded as lost for the admin", async () => {
+test("a shot MaxFusion never finishes: not charged, and recorded as lost for the admin", async () => {
   fresh({ hang: true });
   fund(500);
   process.env.ROSTER_VIDEO_TIMEOUT_MS = "1";
   try {
     const { j } = await approve();
-    await assert.rejects(shoot(j, "character", shotsOf(1)), e => e.code === "hf_timeout");
-    assert.equal(hf.cancels.length, 1);
+    await assert.rejects(shoot(j, "character", shotsOf(1)), e => e.code === "provider_timeout");
     assert.equal(charges(j.id).length, 0);
     const lost = ledger().filter(e => e.kind === "lost");
     assert.equal(lost.length, 1);
-    assert.equal(lost[0].job, j.id); assert.equal(lost[0].org, ORG); assert.equal(lost[0].cancelled, true); assert.ok(lost[0].requestId);
+    assert.equal(lost[0].job, j.id); assert.equal(lost[0].org, ORG); assert.equal(lost[0].cancelled, false); assert.ok(lost[0].requestId);
     assert.ok(mail.some(m => m.to === "admin@castly.test" && /given up/i.test(m.subject)));
     plans.settle(j.id, false);
     assert.deepEqual(w.balance(ORG), { balanceInr: 500, heldInr: 0, availableInr: 500 });
@@ -476,7 +475,7 @@ test("a studio reel waiting in the queue shows how many reels are ahead of it", 
   const waiting = [...Array(5)].map(() => block("Y", "RY"));                      // another account's reel waits first
   const id = newJobId();
   // A cloud reel is "rendering" while its clips wait in the queue; nothing of it has finished yet.
-  studio._jobs.set(id, { id, org: ORG, email: EMAIL, createdAt: Date.now(), status: "rendering", progress: { done: 0, total: 5 }, message: "", spec: { brand: "Acme", product: "Tea", format: "pov", who: "sherlock", render: { backend: "higgsfield" }, shots: [{}, {}, {}], holdout: [{}, {}] } });
+  studio._jobs.set(id, { id, org: ORG, email: EMAIL, createdAt: Date.now(), status: "rendering", progress: { done: 0, total: 5 }, message: "", spec: { brand: "Acme", product: "Tea", format: "pov", who: "sherlock", render: { backend: "maxfusion" }, shots: [{}, {}, {}], holdout: [{}, {}] } });
   const mine = [...Array(5)].map(() => block(ORG, id));
   await new Promise(r => setImmediate(r));
   const v = studio.reelOf(id);

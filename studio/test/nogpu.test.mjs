@@ -1,5 +1,5 @@
-// node --test: in studio mode nothing touches the GPU. Stills are paid Higgsfield calls, the music bed is a library
-// track, and every GPU entry point refuses with gpu_off. Higgsfield is a stubbed globalThis.fetch.
+// node --test: in studio mode nothing touches the GPU. Stills are paid MaxFusion calls, the music bed is a library
+// track, and every GPU entry point refuses with gpu_off. MaxFusion is a stubbed globalThis.fetch.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -15,9 +15,9 @@ process.env.ROSTER_USD_INR = "90";
 process.env.ROSTER_VIDEO_POLL_MS = "1";
 process.env.ROSTER_VIDEO_BACKOFF_MS = "1";
 process.env.LEADS_TO = "admin@castly.test";
-process.env.HIGGSFIELD_KEY_ID = "kid-test";
-process.env.HIGGSFIELD_KEY_SECRET = "ksecret-test";
-for (const k of ["ROSTER_TIERS", "ROSTER_CLOUD_BUDGET_INR", "ROSTER_HF_IMAGE_MODEL", "ROSTER_HF_IMAGE_USD"]) delete process.env[k];
+process.env.MAXFUSION_API_KEY = "mfsk_test";
+process.env.ROSTER_MF_WAIT_S = "0";
+for (const k of ["ROSTER_TIERS", "ROSTER_CLOUD_BUDGET_INR", "ROSTER_MF_IMAGE_MODEL", "ROSTER_MF_IMAGE_USD"]) delete process.env[k];
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "ng-"));
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -33,14 +33,14 @@ const ph = await import("../pih3.mjs");
 const fv = await import("../freevideo.mjs");
 const reels = await import("../reels.mjs");
 
-const API = "https://api.higgsfield.ai";
+const API = "https://api.maxfusion.ai/api/v1";
 const { DEFAULT_IMAGE_MODEL: IMAGE_MODEL, DEFAULT_IMAGE_USD: IMAGE_USD } = await import("../video.mjs");
 const BUSINESS = "CASTLY_LEGAL_NAME=Kirdaar Studio Pvt Ltd\nCASTLY_GSTIN=27ABCDE1234F1Z5\nCASTLY_STATE=MH\nCASTLY_UPI_ID=castly@upi\n";
 const ORG = "acme.in", EMAIL = "buyer@acme.in";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
 
 const ff = (args, cwd) => { const r = spawnSync(FFMPEG, ["-y", "-hide_banner", "-loglevel", "error", ...args], { cwd }); assert.equal(r.status, 0, String(r.stderr)); };
-let JPEG;                       // a real 64x64 JPEG, as Higgsfield would return
+let JPEG;                       // a real 64x64 JPEG, as MaxFusion would return
 let calls;                      // every fetch the code under test made
 let dir;
 
@@ -48,8 +48,8 @@ function stubFetch({ refuse = false } = {}) {
   calls = [];
   globalThis.fetch = async (url, init = {}) => {
     url = String(url); calls.push({ url, method: init.method || "GET" });
-    if (url === `${API}/${IMAGE_MODEL}` && init.method === "POST") return json({ status: "queued", request_id: "img-1", status_url: `${API}/requests/img-1/status` });
-    if (url === `${API}/requests/img-1/status`) return json(refuse ? { status: "nsfw" } : { status: "completed", images: [{ url: "https://cdn.example/still.jpg" }] });
+    if (url === `${API}/images` && init.method === "POST") { assert.equal(JSON.parse(init.body).model, IMAGE_MODEL); return json({ job_id: "img-1", status: "queued", polling_url: "/api/v1/jobs/img-1" }, 202); }
+    if (url.startsWith(`${API}/jobs/img-1`)) return json(refuse ? { job_id: "img-1", status: "failed", error: { code: "OUTPUT_FLAGGED", message: "flagged" } } : { job_id: "img-1", status: "succeeded", result: { images: [{ url: "https://cdn.example/still.jpg" }] } });
     if (url === "https://cdn.example/still.jpg") return new Response(JPEG, { status: 200, headers: { "content-type": "image/jpeg" } });
     throw new Error("unexpected fetch in a test: " + url);
   };

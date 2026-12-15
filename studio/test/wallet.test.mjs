@@ -227,7 +227,7 @@ test("invoice numbering", () => {
   assert.equal(w.fyOf(Date.parse("2099-06-01T00:00:00Z")), "2099-00");
 });
 
-test("suggested Higgsfield top-up is the provider share, at least $5", () => {
+test("suggested MaxFusion top-up is the provider share, at least $5", () => {
   fresh();
   const u = user();
   w.acceptTerms(u, w.TERMS_VERSION);
@@ -252,7 +252,7 @@ const call = async (method, p, body = {}, headers = {}) => {
   return out;
 };
 
-test("routes: buyer top-up, admin credit and Higgsfield top-up", async () => {
+test("routes: buyer top-up, admin credit and MaxFusion top-up", async () => {
   fresh();
   assert.equal((await call("GET", "/api/wallet")).status, 401);
   const h = signIn();

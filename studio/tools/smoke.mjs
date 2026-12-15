@@ -1,5 +1,5 @@
 // End-to-end smoke test of a DRAFT Kirdaar container: the Python API behind the studio, a script from the text
-// model, a storyboard still and a two-shot reel from Higgsfield. Point the draft's HIGGSFIELD_BASE at tools/fakehf.mjs
+// model, a storyboard still and a two-shot reel from MaxFusion. Point the draft's MAXFUSION_BASE at tools/fakemf.mjs (…/api/v1)
 // and its ANTHROPIC_BASE_URL (or LLM_BASE_URL) at a stand-in; it records a fake provider float, so it refuses any
 // host but this machine.
 //   ROSTER_ADMIN_TOKEN=... node tools/smoke.mjs http://127.0.0.1:8094
@@ -54,13 +54,13 @@ for (let i = 0; i < 60 && sj.body.id; i++) {
 }
 ok(script && !fallback && script.shots?.length >= 2, "script written by the text model", script ? `"${script.shots[0].line}"` : sj.text.slice(0, 120));
 
-// 4. A storyboard still (Higgsfield image).
+// 4. A storyboard still (MaxFusion image).
 const ask = await call("POST", "/api/image", { prompt: "a detective in a London study, ink drawing", shot: 1 }, me);
 const still = ask.status === 409 ? await call("POST", "/api/image", { prompt: "a detective in a London study, ink drawing", shot: 1, confirmPriceInr: ask.body.priceInr }, me) : ask;
 ok(still.status === 200 && still.body.url, "storyboard still", still.body.url || still.text.slice(0, 160));
 if (still.body.url) { const f = await fetch(base + "/" + still.body.url); ok(f.ok && (f.headers.get("content-type") || "").startsWith("image/"), "still is served", f.headers.get("content-type")); }
 
-// 5. A two-shot reel (Higgsfield video, then ffmpeg assembly with captions and music).
+// 5. A two-shot reel (MaxFusion video, then ffmpeg assembly with captions and music).
 const shots = (script?.shots || []).slice(0, 2);
 const reel = await call("POST", "/api/reels", { ...brief, shots, holdout: [] }, me);
 const id = reel.body.reel?.id;

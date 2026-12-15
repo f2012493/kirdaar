@@ -31,7 +31,7 @@ test("studio refusals map to buyer messages, and the provider is never named", (
     assert.match(m[1], new RegExp("\\b" + code + "\\s*:"), "STUDIO_ERR has " + code);
   }
   assert.match(m[1], /float\s*:\s*"Busy, try again in a few minutes\."/);
-  for (const [name, text] of [["index.html", html], ["growth.js", growth]]) assert.doesNotMatch(text, /higgsfield/i, name + " names the provider");
+  for (const [name, text] of [["index.html", html], ["growth.js", growth]]) assert.doesNotMatch(text, /higgsfield|maxfusion/i, name + " names the provider");
 });
 
 test("every change sits behind the studio flag", () => {
@@ -155,7 +155,7 @@ test("the contest rules say what the spec says, and nothing about luck", () => {
   const copy = contestPanel() + contestJs();
   for (const s of ["judged on skill", "18+", "#ad", "Kirdaar may repost", "credits are not cash", "made on Kirdaar"]) assert.ok(copy.includes(s), s);
   assert.doesNotMatch(copy.replace(/Math\.random|randomUUID/g, ""), /lucky|\bdraw\b|\bspin\b|jackpot|random/i);
-  assert.doesNotMatch(copy, /higgsfield/i);
+  assert.doesNotMatch(copy, /higgsfield|maxfusion/i);
 });
 test("the server sends /contest to the Contest tab", async () => {
   const src = fs.readFileSync(path.join(ROOT, "server.mjs"), "utf8");
@@ -185,7 +185,7 @@ test("the policy pages Razorpay asks for: linked, served and saying what they mu
   assert.match(refunds, /isn't charged/); assert.match(refunds, /goes back to your wallet/);
   assert.match(delivery, /the moment the payment is confirmed/); assert.match(delivery, /within one working day/);
   assert.match(contact, /api\/business\/contact/);
-  assert.doesNotMatch(read("public/privacy.html"), /Higgsfield/);
+  assert.doesNotMatch(read("public/privacy.html"), /Higgsfield|MaxFusion/i);
 });
 
 test("after a checkout succeeds, a failed check keeps Pay now off and says not to pay again", () => {

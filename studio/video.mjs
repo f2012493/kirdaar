@@ -5,9 +5,9 @@
 //   local   ComfyUI + MiniMax FastH3 on the studio GPU (comfy.mjs). Free, ~3-5 min per 5 s shot, one at a time.
 //   gemini  Google's Gemini API (alias "veo"). Default model gemini-omni-1.2-flash; veo-* ids use the Veo request shape.
 //   fal     fal.ai queue API; the model id picks the provider (Gemini Omni Flash, Kling O3 Pro, Seedance 2.0, ...).
-//   higgsfield  Higgsfield's API (video and stills); the model id is its endpoint id. Pays from the Higgsfield balance.
+//   maxfusion  MaxFusion's Public API (video and stills); the model id is its model id (seedance-2.0, ...). Pays from MaxFusion credits.
 // Keys come from the environment or DATA_DIR/video.env (KEY=value lines, kept out of git):
-//   GEMINI_API_KEY, FAL_KEY, HIGGSFIELD_KEY_ID + HIGGSFIELD_KEY_SECRET. A backend without its key reports unavailable and is never called.
+//   GEMINI_API_KEY, FAL_KEY, MAXFUSION_API_KEY. A backend without its key reports unavailable and is never called.
 // Nothing here logs a key, puts one in a URL, or sends one to a host other than the provider's own.
 //
 // Sources (read 2026-11-17; prices in USD per second of output, audio included unless noted):
@@ -25,27 +25,22 @@
 //               https://fal.ai/models/bytedance/seedance-2.0/reference-to-video
 //               https://fal.ai/models/fal-ai/veo3.1/reference-to-video (marked "deprecated on November 17, 2026")
 //
-// Higgsfield (docs read 2026-12-03; public pages only, nothing signed in, no call made):
-//   Auth, "Authorization: Key ID:SECRET":   https://docs.higgsfield.ai/docs/authentication.md
-//   Submit  POST https://api.higgsfield.ai/{endpoint id}  (JSON body; header Idempotency-Key, same key + same body returns
-//           the original request_id, a failed/nsfw/canceled request keeps its identity)  https://docs.higgsfield.ai/docs/concepts/idempotency.md
-//     -> {status:"queued", request_id, status_url, cancel_url}   https://docs.higgsfield.ai/docs/quickstart.md
-//   Status  GET status_url -> status queued | in_progress | completed | failed | nsfw | canceled; completed carries
-//           video.url (video) or images[].url (stills); webhooks nest the same under payload.   https://docs.higgsfield.ai/docs/concepts/requests.md
-//   Poll with a 2 s start and backoff to 10 s: https://docs.higgsfield.ai/docs/concepts/polling.md
-//   Billing: failed and nsfw are not charged; files are deleted 7 days after finishing (expires_at), so the clip is
-//     downloaded at once. Estimate: POST https://api.higgsfield.ai/estimate/{endpoint id} with the same body -> {usd:"0.094"}.
-//     https://docs.higgsfield.ai/docs/concepts/billing-and-retention.md
-//   Inputs are PUBLIC URLs, not bytes: POST /files/generate-upload-url {content_type} -> {upload_url, upload_headers, public_url};
-//     PUT the file to upload_url with those headers and NO Higgsfield credentials.  https://docs.higgsfield.ai/docs/concepts/file-uploads.md
-//   Seedance 2.0 reference-to-video  bytedance/seedance-2.0/reference-to-video : prompt, image_urls (1-9), duration 4-15 (int),
-//     resolution 480p|720p|1080p|4k (default 720p), aspect_ratio incl. 9:16, generate_audio (default true).
-//     https://docs.higgsfield.ai/docs/models/seedance-2/reference-to-video.md
-//   Holdout, Grok Imagine Video 1.5 reference-to-video  xai/grok-imagine-video/v1.5/reference-to-video : prompt, image_urls (0-7),
-//     duration 1-15, resolution 480p|720p with references, aspect_ratio incl. 9:16. Chosen for its reference-image support
-//     and low tier; its price is NOT published in the docs (see the table). https://docs.higgsfield.ai/docs/models/grok-video-1-5/reference-to-video.md
-//   Stills: model ids from https://docs.higgsfield.ai/docs/models/image-generation.md ; Grok Image 2.0 (xai/grok-imagine-image-2.0:
-//     prompt, image_urls 0-10, aspect_ratio, resolution 1k|2k). Seedream is NOT in that catalog (see the table).
+// MaxFusion Public API (docs read 2026-12-16 at https://app.maxfusion.ai/api-docs, signed in; OpenAPI "Maxfusion API" 1.0.0):
+//   Auth "Authorization: Bearer mfsk_..." (Settings > Public API; one key per workspace on the API/MCP plan, a new key replaces it).
+//   Base https://api.maxfusion.ai/api/v1
+//   Uploads: POST /files {filename, content_type, size_bytes, purpose:"image_reference"} -> {file_id, upload:{url, fields, expires_at}, deletes_at};
+//     then a multipart POST to upload.url with upload.fields exactly as given and the file as the last "file" part (no key).
+//     A 4xx from that gateway is final for that upload. Results and uploads are deleted 7 days after they are made.
+//   Video: POST /videos (generateVideo) {video_model, prompt, duration, aspect_ratio "9_16", resolution, sound, ref_image_file_ids,
+//     ref_image_mode "ingredients", title} -> 202 {job_id, status, polling_url, credits_charged, credits_balance}. Default model seedance-2.0.
+//   Still: POST /images (generateImage) {model, prompt, aspect_ratio, references, image_count, title} -> 202 {job_id, ...}.
+//   Poll: GET /jobs/{job_id}?wait=N (N 0-60 long-polls) -> status queued | running | succeeded | failed | cancelled;
+//     result.video.url / result.images[].url are public CDN links (no key). credits_charged is the settled charge once it ends;
+//     failed jobs are refunded in full. There is NO cancel endpoint.
+//   Price: POST /quotes {rows:[{operation_id, arguments}]} -> {credits, ...}, no charge. $1 buys 72 credits.
+//   Idempotency is not documented for v1 (the error table lists it as "v1.1"): an Idempotency-Key header is sent anyway, and a
+//     submit is never retried after a 5xx or a network error, only after a 429 (refused, nothing ran).
+//   A workspace that has never topped up is in demo mode: one generation every 15 minutes, else 429 DEMO_MODE_LIMIT.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -80,41 +75,40 @@ export const MODELS = {
   "fal:google/gemini-omni-flash/v1.2/reference-to-video": { backend: "fal", label: "Gemini Omni 1.2 Flash (fal)", usd: { "360p": 0.0273, "720p": 0.0819, "1080p": 0.1229, "4k": 0.2457 }, refs: 10, durations: [3, 15], defaultRes: "720p", input: "omni" },
   "fal:fal-ai/kling-video/o3/pro/reference-to-video": { backend: "fal", label: "Kling O3 Pro (fal)", usd: { "720p": 0.14, "1080p": 0.14 }, refs: 4, durations: [3, 15], defaultRes: "1080p", input: "kling" },
   "fal:bytedance/seedance-2.0/reference-to-video": { backend: "fal", label: "Seedance 2.0 (fal)", usd: { "720p": 0.3024 }, refs: 9, durations: [4, 15], defaultRes: "720p", input: "seedance" },
-  // Higgsfield. Seedance 2.0 self-serve rates per second without video input, from Higgsfield's estimate endpoint (read 2026-12-04 with the key).
-  // The endpoint returns a text description for this model, not a number, so this table IS the price. $0.0804 is the 480p rate only.
-  "higgsfield:bytedance/seedance-2.0/reference-to-video": { backend: "higgsfield", label: "Seedance 2.0 (Higgsfield)", usd: { "480p": 0.0804, "720p": 0.1735, "1080p": 0.4293, "4k": 0.8907 }, refs: 9, durations: [4, 15], defaultRes: "720p", input: "seedance" },
-  // Holdout: Grok Imagine Video 1.5 (https://docs.higgsfield.ai/docs/models/grok-video-1-5/reference-to-video.md, read 2026-12-03).
-  // Price: Higgsfield's estimate gave $0.410 for 5 s (2026-12-04), so $0.082/s.
-  "higgsfield:xai/grok-imagine-video/v1.5/reference-to-video": { backend: "higgsfield", label: "Grok Imagine Video 1.5 (Higgsfield)", usd: { any: 0.082 }, refs: 7, durations: [1, 15], defaultRes: "720p", input: "grok" },
+  // MaxFusion, priced in credits per output second ($1 = 72 credits). seedance-2.0-mini's rates are from the docs (2026-12-16);
+  // seedance-2.0's are NOT published outside GET /models/videos (needs the key), so its row is a guess near the old Higgsfield price
+  // and only a fallback: holds use POST /quotes and charges use the job's own credits_charged. ROSTER_MF_VIDEO_CREDITS_PER_SEC corrects it.
+  "maxfusion:seedance-2.0": { backend: "maxfusion", label: "Seedance 2.0 (MaxFusion)", credits: { "480p": 6, "720p": 12, "1080p": 30 }, refs: 9, durations: [4, 15], defaultRes: "720p" },
+  "maxfusion:seedance-2.0-mini": { backend: "maxfusion", label: "Seedance 2.0 Mini (MaxFusion)", credits: { "480p": 3, "720p": 5 }, refs: 9, durations: [4, 15], defaultRes: "720p" },
   "fal:fal-ai/veo3.1/reference-to-video": { backend: "fal", label: "Veo 3.1 (fal)", usd: { "720p": 0.40, "1080p": 0.40, "4k": 0.60 }, refs: 3, durations: [8], defaultRes: "720p", input: "veo", deprecated: "2026-11-17" }
 };
-export const DEFAULT_MODEL = { local: "fasth3", gemini: "gemini-omni-1.2-flash", fal: "google/gemini-omni-flash/v1.2/reference-to-video", higgsfield: "bytedance/seedance-2.0/reference-to-video" };
-export const HOLDOUT_MODEL = "xai/grok-imagine-video/v1.5/reference-to-video";
-export const holdoutModel = () => env("ROSTER_HF_HOLDOUT_MODEL") || HOLDOUT_MODEL;
-// Stills: Seedream 5.0 at $0.054 is the design's default; its Higgsfield endpoint id is unconfirmed, so it is configurable.
-// Seedream answers 404 model_not_found on Higgsfield (8 Dec 2026); Grok Image 2.0 at 1k estimates $0.060 a still.
-export const DEFAULT_IMAGE_MODEL = "xai/grok-imagine-image-2.0", DEFAULT_IMAGE_USD = 0.06;
+export const DEFAULT_MODEL = { local: "fasth3", gemini: "gemini-omni-1.2-flash", fal: "google/gemini-omni-flash/v1.2/reference-to-video", maxfusion: "seedance-2.0" };
+// Stills: Nano Banana Pro (the docs' own example model). Its price is not published outside GET /models/images, so
+// DEFAULT_IMAGE_USD (what the buyer is quoted, ROSTER_MF_IMAGE_USD corrects it) is a guess; the float is charged the job's real credits.
+export const DEFAULT_IMAGE_MODEL = "nanobanana-pro", DEFAULT_IMAGE_USD = 0.15;
+export const USD_PER_CREDIT = 1 / 72;
+const creditsUsd = c => +(Number(c) * USD_PER_CREDIT).toFixed(4);
+const usdOf = credits => Object.fromEntries(Object.entries(credits).map(([k, v]) => [k, +(v * USD_PER_CREDIT).toFixed(6)]));
 const ALIAS = { veo: "gemini", google: "gemini" };
 export const backendOf = name => ALIAS[name] || name;
 
 export function modelInfo(backend, model) {
   const b = backendOf(backend), m = model || defaultModel(b);
   const known = MODELS[b + ":" + m];
-  if (known && b === "higgsfield") {
-    // The per-second price of the video / holdout model is correctable from the env, known row or not.
-    const hold = m === holdoutModel() || m === HOLDOUT_MODEL;
-    const p = Number(env(hold ? "ROSTER_HF_HOLDOUT_USD_PER_SEC" : "ROSTER_HF_VIDEO_USD_PER_SEC"));
-    if (p > 0 && (hold || m === defaultModel("higgsfield") || m === DEFAULT_MODEL.higgsfield)) return { ...known, usd: { any: p }, id: m };
+  if (b === "maxfusion") {
+    // The video model's per-second price is correctable from the env (credits), known row or not.
+    const p = Number(env("ROSTER_MF_VIDEO_CREDITS_PER_SEC"));
+    const credits = p > 0 && m === defaultModel("maxfusion") ? { any: p } : known?.credits || { any: p > 0 ? p : 12 };
+    return { ...(known || { backend: b, label: m, refs: 9, durations: [4, 15], defaultRes: "720p" }), credits, usd: usdOf(credits), id: m };
   }
   if (known) return { ...known, id: m };
-  if (b === "higgsfield") return { backend: b, id: m, label: m, usd: { any: Number(env("ROSTER_HF_USD_PER_SEC")) || 0.0804 }, refs: 7, durations: [4, 15], defaultRes: "720p", input: "generic" };
   // An unknown fal model: price from the environment, generic reference-to-video input.
   return { backend: b, id: m, label: m, usd: { any: Number(env("ROSTER_FAL_USD_PER_SEC")) || 0.3 }, refs: 4, durations: [3, 15], defaultRes: "720p", input: "generic" };
 }
 function defaultModel(b) {
   if (b === "gemini") return env("ROSTER_GEMINI_MODEL") || DEFAULT_MODEL.gemini;
   if (b === "fal") return env("ROSTER_FAL_MODEL") || DEFAULT_MODEL.fal;
-  if (b === "higgsfield") return env("ROSTER_HF_VIDEO_MODEL") || DEFAULT_MODEL.higgsfield;
+  if (b === "maxfusion") return env("ROSTER_MF_VIDEO_MODEL") || DEFAULT_MODEL.maxfusion;
   return DEFAULT_MODEL[b];
 }
 export function usdPerSecond(backend, model, resolution) {
@@ -136,7 +130,7 @@ export function available(name) {
   if (b === "local") return true;
   if (b === "gemini") return !!env("GEMINI_API_KEY");
   if (b === "fal") return !!env("FAL_KEY");
-  if (b === "higgsfield") return !!hfCreds();
+  if (b === "maxfusion") return !!mfKey();
   return false;
 }
 export const isCloud = name => backendOf(name) !== "local";
@@ -145,17 +139,20 @@ export const isCloud = name => backendOf(name) !== "local";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const backoff = () => Number(process.env.ROSTER_VIDEO_BACKOFF_MS || 2000);
 const pollMs = () => Number(process.env.ROSTER_VIDEO_POLL_MS || 5000);
-export async function fetchRetry(url, opts = {}, { timeoutMs = 60000, retries = 3, what = "request" } = {}) {
+// retryServer false: only a 429 (refused, nothing ran) is retried, for a submit the provider can't deduplicate.
+export async function fetchRetry(url, opts = {}, { timeoutMs = 60000, retries = 3, what = "request", retryServer = true } = {}) {
   let last;
   for (let attempt = 0; attempt <= retries; attempt++) {
     let r;
     try { r = await fetch(url, { ...opts, headers: { "user-agent": UA, ...(opts.headers || {}) }, redirect: "follow", signal: AbortSignal.timeout(timeoutMs) }); }
-    catch (e) { last = new Error(`${what}: network error (${e.name === "TimeoutError" ? "timed out" : e.code || e.name})`); }
+    catch (e) { last = new Error(`${what}: network error (${e.name === "TimeoutError" ? "timed out" : e.code || e.name})`); if (!retryServer) throw last; }
     if (r) {
       if (r.ok) return r;
       const text = redact(await r.text().catch(() => "")).slice(0, 300);
       last = Object.assign(new Error(`${what}: HTTP ${r.status} ${text}`), { status: r.status });
-      if (r.status !== 429 && r.status < 500) throw last;
+      if (r.status !== 429 && (r.status < 500 || !retryServer)) throw last;
+      // MaxFusion's demo mode allows one generation every 15 minutes: waiting here would only hold the slot.
+      if (/DEMO_MODE_LIMIT/.test(text)) throw Object.assign(last, { code: "provider_demo_limit" });
       const after = Number(r.headers.get("retry-after"));
       if (attempt < retries) { await sleep(after > 0 ? Math.min(after * 1000, 60000) : backoff() * 2 ** attempt); continue; }
     }
@@ -166,18 +163,19 @@ export async function fetchRetry(url, opts = {}, { timeoutMs = 60000, retries = 
 // Error text from a provider may echo the request; no key survives into a message or a log.
 function redact(text) {
   for (const k of [env("GEMINI_API_KEY"), env("FAL_KEY")]) if (k && k.length >= 8) text = text.split(k).join("[key]");
-  const hc = hfCreds();
-  for (const k of [hc?.id, hc?.secret]) if (k && k.length >= 6) text = text.split(k).join("[key]");
-  text = text.replace(/Key [^\s:"']+:[^\s"']+/g, "Key [key]");
+  const mk = mfKey();
+  if (mk && mk.length >= 8) text = text.split(mk).join("[key]");
+  text = text.replace(/mfsk_[0-9A-Za-z_-]+/g, "[key]");
   return text.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]");
 }
 const sameHost = (a, b) => { try { return new URL(a).host === new URL(b).host; } catch { return false; } };
 const mime = name => /\.png$/i.test(name) ? "image/png" : /\.webp$/i.test(name) ? "image/webp" : "image/jpeg";
 
 // The local prompts call the references <Picture 1>, <Picture 2> (MiniMax's syntax); cloud models want their own.
+// MaxFusion names inputs @image1, @video1, @element1 (its docs' syntax).
 export function adaptPrompt(prompt, style) {
   if (style === "minimax") return prompt;
-  return prompt.replace(/<Picture (\d)>/g, (_, n) => style === "at" ? "@Image" + n : `reference image ${n}`);
+  return prompt.replace(/<Picture (\d)>/g, (_, n) => style === "at" ? "@Image" + n : style === "mf" ? "@image" + n : `reference image ${n}`);
 }
 
 // ---- Gemini API
@@ -272,29 +270,22 @@ async function fal(o, model) {
   return { buf: Buffer.from(await r.arrayBuffer()), seconds };
 }
 
-// ---- Higgsfield
-const hfBase = () => (env("HIGGSFIELD_BASE") || "https://api.higgsfield.ai").replace(/\/$/, "");
-// Higgsfield's console now hands out one "API key" that is KEY_ID:KEY_SECRET (its SDK splits it at the colon).
-// Accepted as HIGGSFIELD_CREDENTIALS, or pasted whole into HIGGSFIELD_KEY_ID; the older two-variable form still works.
-export function hfCreds() {
-  const one = env("HIGGSFIELD_CREDENTIALS") || (env("HIGGSFIELD_KEY_SECRET") ? "" : env("HIGGSFIELD_KEY_ID"));
-  if (one) { const i = one.indexOf(":"); return i > 0 && i < one.length - 1 ? { id: one.slice(0, i).trim(), secret: one.slice(i + 1).trim() } : null; }
-  const id = env("HIGGSFIELD_KEY_ID"), secret = env("HIGGSFIELD_KEY_SECRET");
-  return id && secret ? { id, secret } : null;
-}
-const hfAuth = () => { const c = hfCreds() || { id: "", secret: "" }; return { authorization: `Key ${c.id}:${c.secret}` }; };
+// ---- MaxFusion
+const mfBase = () => (env("MAXFUSION_BASE") || "https://api.maxfusion.ai/api/v1").replace(/\/$/, "");
+const mfKey = () => env("MAXFUSION_API_KEY").trim();
+const mfAuth = () => ({ authorization: "Bearer " + mfKey() });
+const mfWait = () => Math.max(0, Math.min(60, Number(process.env.ROSTER_MF_WAIT_S ?? 30)));
 const sha = buf => crypto.createHash("sha1").update(buf).digest("hex");
-// content hash -> {url, at}. Kept in DATA_DIR/hf-uploads.json so a retry after a restart sends the same URLs
-// (Higgsfield's idempotency check compares them). The docs give no lifetime for uploaded inputs (the upload is tagged
-// retention=temporary), so an entry is reused for 24 h.
+// content hash -> {id, at}. Kept in DATA_DIR/mf-uploads.json so the same reference isn't uploaded twice. MaxFusion deletes
+// uploads 7 days after they are made (API/MCP plan), so an entry is reused for 24 h only.
 const UPLOAD_TTL_MS = 24 * 3600e3;
 let uploaded = null;
-const uploadsFile = () => path.join(process.env.DATA_DIR || path.join(ROOT, "data"), "hf-uploads.json");
+const uploadsFile = () => path.join(process.env.DATA_DIR || path.join(ROOT, "data"), "mf-uploads.json");
 export function resetUploadCache() { uploaded = null; }   // tests: forget the in-memory copy, the next call reloads the file
 function loadUploads() {
   if (uploaded) return uploaded;
   uploaded = new Map();
-  try { for (const [h, e] of Object.entries(JSON.parse(fs.readFileSync(uploadsFile(), "utf8")))) if (e?.url && Date.now() - e.at < UPLOAD_TTL_MS) uploaded.set(h, e); } catch {}
+  try { for (const [h, e] of Object.entries(JSON.parse(fs.readFileSync(uploadsFile(), "utf8")))) if (e?.id && Date.now() - e.at < UPLOAD_TTL_MS) uploaded.set(h, e); } catch {}
   return uploaded;
 }
 function saveUploads() {
@@ -304,110 +295,99 @@ function saveUploads() {
     fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(uploaded))); fs.renameSync(tmp, f);
   } catch {}
 }
-async function hfUpload(r) {
+async function mfUpload(r) {
   const h = sha(r.buf), have = loadUploads().get(h);
-  if (have && Date.now() - have.at < UPLOAD_TTL_MS) return have.url;
-  const ct = mime(r.name), base = hfBase();
-  const up = await (await fetchRetry(`${base}/files/generate-upload-url`, { method: "POST", headers: { ...hfAuth(), "content-type": "application/json" }, body: JSON.stringify({ content_type: ct }) }, { what: "higgsfield upload url" })).json();
-  if (!up.upload_url || !up.public_url) throw new Error("higgsfield: no upload url in the reply");
-  // Presigned storage: no Higgsfield credentials go there.
-  // The URL is signed for exactly the headers Higgsfield names (Content-Type, x-amz-tagging): merge them by lowercase name,
-  // or fetch sends "content-type: image/jpeg, image/jpeg" and storage answers 403 SignatureDoesNotMatch.
-  const put = { "content-type": ct };
-  for (const [k, v] of Object.entries(up.upload_headers || {})) put[k.toLowerCase()] = String(v);
-  await fetchRetry(up.upload_url, { method: "PUT", headers: put, body: r.buf }, { what: "higgsfield upload", timeoutMs: 120000 });
-  loadUploads().set(h, { url: up.public_url, at: Date.now() }); saveUploads();
-  return up.public_url;
+  if (have && Date.now() - have.at < UPLOAD_TTL_MS) return have.id;
+  const ct = mime(r.name);
+  const up = await (await fetchRetry(`${mfBase()}/files`, { method: "POST", headers: { ...mfAuth(), "content-type": "application/json" }, body: JSON.stringify({ filename: r.name, content_type: ct, size_bytes: r.buf.length, purpose: "image_reference" }) }, { what: "maxfusion upload url" })).json();
+  if (!up.file_id || !up.upload?.url) throw new Error("maxfusion: no upload target in the reply");
+  // The media gateway takes the form fields as given and the file last; no MaxFusion key goes there.
+  const form = new FormData();
+  for (const [k, v] of Object.entries(up.upload.fields || {})) form.append(k, String(v));
+  form.append("file", new Blob([r.buf], { type: ct }), r.name);
+  await fetchRetry(up.upload.url, { method: "POST", body: form }, { what: "maxfusion upload", timeoutMs: 120000 });
+  loadUploads().set(h, { id: up.file_id, at: Date.now() }); saveUploads();
+  return up.file_id;
 }
-export function higgsfieldInput(info, o, seconds, image_urls) {
-  switch (info.input) {
-    case "seedance": return { prompt: adaptPrompt(o.prompt, "at"), image_urls, aspect_ratio: o.aspect, resolution: o.resolution, duration: seconds, generate_audio: o.audio !== false };
-    case "grok": return { prompt: adaptPrompt(o.prompt, "words"), image_urls, aspect_ratio: o.aspect, resolution: o.resolution === "480p" ? "480p" : "720p", duration: seconds };
-    default: return { prompt: adaptPrompt(o.prompt, "words"), image_urls, aspect_ratio: o.aspect, resolution: o.resolution, duration: seconds, generate_audio: o.audio !== false };
-  }
-}
-// Submit, poll status_url (only on Higgsfield's host), return the finished status body. Not charged unless it completes.
-// A request we stop waiting for (the deadline passed, or its status can't be read even after fetchRetry's retries) may
-// still finish and be billed, so it is cancelled at its cancel_url (best effort, logged) and the error carries
-// code "hf_timeout", requestId and cancelled, for the caller to record.
-async function hfRun(endpoint, body, idemKey, o = {}) {
-  const base = hfBase(), auth = hfAuth();
-  const deadline = Date.now() + Number(process.env.ROSTER_VIDEO_TIMEOUT_MS || 15 * 60e3);
-  const sub = await (await fetchRetry(`${base}/${endpoint}`, { method: "POST", headers: { ...auth, "content-type": "application/json", "idempotency-key": idemKey }, body: JSON.stringify(body) }, { what: "higgsfield submit" })).json();
-  if (!sub.request_id) throw new Error("higgsfield: no request id in the reply");
-  const statusUrl = sub.status_url || `${base}/requests/${sub.request_id}/status`;
-  if (!sameHost(statusUrl, base)) throw new Error("higgsfield: reply pointed at an unexpected host");
-  const giveUp = async why => {
-    const cancelled = await hfCancel(sub.cancel_url || `${base}/requests/${sub.request_id}/cancel`, base, auth, sub.request_id);
-    return Object.assign(new Error(`higgsfield: ${why}; request ${sub.request_id} ${cancelled ? "cancelled" : "could not be cancelled"}`), { code: "hf_timeout", requestId: String(sub.request_id), cancelled });
+export function maxfusionVideoInput(info, o, seconds, fileIds) {
+  return {
+    video_model: info.id, prompt: adaptPrompt(o.prompt, "mf"), duration: seconds, aspect_ratio: String(o.aspect || "9:16").replace(":", "_"),
+    resolution: o.resolution || "", ...(o.audio === false ? { sound: false } : {}),
+    ...(fileIds.length ? { ref_image_file_ids: fileIds, ref_image_mode: "ingredients" } : {}), title: "Kirdaar reel shot"
   };
+}
+// Submit, long-poll the job, return the finished job. A job we stop waiting for (the deadline passed, or its status can't be
+// read even after fetchRetry's retries) may still finish and be charged, and MaxFusion has no cancel: the error carries
+// code "provider_timeout", requestId (the job id) and cancelled false, for the caller to record.
+async function mfRun(route, body, idemKey, o = {}) {
+  const base = mfBase(), auth = mfAuth();
+  const deadline = Date.now() + Number(process.env.ROSTER_VIDEO_TIMEOUT_MS || 15 * 60e3);
+  const sub = await (await fetchRetry(`${base}${route}`, { method: "POST", headers: { ...auth, "content-type": "application/json", ...(idemKey ? { "idempotency-key": idemKey } : {}) }, body: JSON.stringify(body) }, { what: "maxfusion submit", retryServer: false })).json();
+  if (!sub.job_id) throw new Error("maxfusion: no job id in the reply");
+  const jobUrl = `${base}/jobs/${encodeURIComponent(sub.job_id)}`;
+  const giveUp = why => Object.assign(new Error(`maxfusion: ${why}; job ${sub.job_id} may still finish and be charged (MaxFusion has no cancel)`), { code: "provider_timeout", requestId: String(sub.job_id), cancelled: false });
   for (;;) {
+    const wait = Math.max(0, Math.min(mfWait(), Math.floor((deadline - Date.now()) / 1000)));
     let s;
-    try { s = await (await fetchRetry(statusUrl, { headers: auth }, { what: "higgsfield status" })).json(); }
-    catch (e) { throw await giveUp("lost the status (" + redact(String(e.message)).slice(0, 120) + ")"); }
-    if (s.status === "completed") return s;
-    if (s.status === "failed" || s.status === "nsfw" || s.status === "canceled") throw Object.assign(new Error(`higgsfield: request ${s.status}` + (s.error ? ": " + redact(String(s.error)).slice(0, 200) : "")), { code: "provider_failed" });
-    if (s.status !== "queued" && s.status !== "in_progress") throw new Error("higgsfield: unexpected status " + String(s.status).slice(0, 40));
-    if (Date.now() > deadline) throw await giveUp("timed out waiting for the result");
-    await sleep(pollMs()); o.onPoll?.();
+    try { s = await (await fetchRetry(`${jobUrl}?wait=${wait}`, { headers: auth }, { what: "maxfusion status", timeoutMs: (wait + 30) * 1000 })).json(); }
+    catch (e) { throw giveUp("lost the status (" + redact(String(e.message)).slice(0, 120) + ")"); }
+    if (s.status === "succeeded") return s;
+    if (s.status === "failed" || s.status === "cancelled") {
+      const why = s.error ? redact(String(s.error.message || s.error.code || JSON.stringify(s.error))).slice(0, 200) : "";
+      throw Object.assign(new Error(`maxfusion: job ${s.status}` + (why ? ": " + why : "")), { code: "provider_failed" });
+    }
+    if (s.status !== "queued" && s.status !== "running") throw new Error("maxfusion: unexpected status " + String(s.status).slice(0, 40));
+    if (Date.now() > deadline) throw giveUp("timed out waiting for the result");
+    if (!wait) await sleep(pollMs());
+    o.onPoll?.();
   }
 }
-// POST the request's cancel_url (only on Higgsfield's host). Returns true if Higgsfield accepted it; never throws.
-async function hfCancel(url, base, auth, requestId) {
-  if (!sameHost(url, base)) { console.error(`higgsfield: cancel url for ${requestId} is on another host; not sent`); return false; }
-  try {
-    const r = await fetch(url, { method: "POST", headers: { ...auth, "user-agent": UA }, signal: AbortSignal.timeout(15000) });
-    console.error(`higgsfield: cancel of ${requestId} answered HTTP ${r.status}`);
-    return r.ok;
-  } catch (e) { console.error(`higgsfield: cancel of ${requestId} failed: ${e.name === "TimeoutError" ? "timed out" : e.code || e.name}`); return false; }
-}
-const hfOut = s => s.payload ? { ...s, ...s.payload } : s;
-async function hfDownload(url, what) {
-  if (!url) throw Object.assign(new Error("higgsfield: finished without output"), { code: "provider_failed" });
-  // The CDN link expires after 7 days and needs no key.
+async function mfDownload(url, what) {
+  if (!url) throw Object.assign(new Error("maxfusion: finished without output"), { code: "provider_failed" });
+  // A public CDN link: no key is sent.
   const r = await fetchRetry(url, {}, { what, timeoutMs: 120000 });
   return { buf: Buffer.from(await r.arrayBuffer()), type: r.headers.get("content-type") || "" };
 }
-async function higgsfield(o, model) {
-  if (!available("higgsfield")) throw Object.assign(new Error("higgsfield: no key"), { code: "backend_unavailable" });
-  const info = modelInfo("higgsfield", model), seconds = billedSeconds("higgsfield", model, o.seconds);
-  const refs = o.refs.slice(0, info.refs), urls = [];
-  for (const r of refs) urls.push(await hfUpload(r));
+const chargedUsd = (s, fallback) => s.credits_charged != null && Number.isFinite(Number(s.credits_charged)) ? creditsUsd(s.credits_charged) : fallback;
+async function maxfusion(o, model) {
+  if (!available("maxfusion")) throw Object.assign(new Error("maxfusion: no key"), { code: "backend_unavailable" });
+  const info = modelInfo("maxfusion", model), seconds = billedSeconds("maxfusion", model, o.seconds);
+  const refs = o.refs.slice(0, info.refs), ids = [];
+  for (const r of refs) ids.push(await mfUpload(r));
   // opts.idempotencyKey (the caller's job-scoped key) wins: a retry in the same job reuses it, a new approval gets a fresh one.
-  const key = o.idempotencyKey || cloudClipKey({ prompt: o.prompt, refs: refs.map(r => ({ hash: sha(r.buf) })), seed: o.seed, backend: "higgsfield", model: info.id, resolution: o.resolution, seconds });
-  const s = hfOut(await hfRun(info.id, higgsfieldInput(info, o, seconds, urls), key, o));
-  const { buf } = await hfDownload(s.video?.url, "higgsfield download");
-  return { buf, seconds };
+  const key = o.idempotencyKey || cloudClipKey({ prompt: o.prompt, refs: refs.map(r => ({ hash: sha(r.buf) })), seed: o.seed, backend: "maxfusion", model: info.id, resolution: o.resolution, seconds });
+  const s = await mfRun("/videos", maxfusionVideoInput(info, o, seconds, ids), key, o);
+  const { buf } = await mfDownload(s.result?.video?.url, "maxfusion download");
+  return { buf, seconds, costUsd: chargedUsd(s, shotCostUsd("maxfusion", info.id, o.resolution, seconds)) };
 }
-// What a shot will cost, from Higgsfield's own estimate; any failure falls back to the price table.
-export async function estimateUsd(backendName, model, { resolution, seconds = 5, refs = 0 } = {}) {
+// What a shot will cost, from MaxFusion's own quote; any failure falls back to the price table. Reference images don't
+// change the quote (they are free on Seedance), so none are sent.
+export async function estimateUsd(backendName, model, { resolution, seconds = 5 } = {}) {
   const backend = backendOf(backendName), info = modelInfo(backend, model);
   const res = resolution && (info.usd[resolution] != null || info.usd.any != null) ? resolution : info.defaultRes;
   const table = () => shotCostUsd(backend, info.id, res, seconds);
-  if (backend !== "higgsfield" || !available("higgsfield")) return table();
+  if (backend !== "maxfusion" || !available("maxfusion")) return table();
   try {
-    const n = Math.min(Array.isArray(refs) ? refs.length : Number(refs) || 0, info.refs);
-    // Only the NUMBER of refs matters to the price, so placeholder URLs stand in; uploading real ones just to estimate would be wasteful.
-    const o = { prompt: "estimate", aspect: "9:16", audio: true, resolution: res };
-    const body = higgsfieldInput(info, o, billedSeconds(backend, info.id, seconds), Array.from({ length: n }, (_, i) => `https://example.com/ref${i + 1}.jpg`));
-    const j = await (await fetchRetry(`${hfBase()}/estimate/${info.id}`, { method: "POST", headers: { ...hfAuth(), "content-type": "application/json" }, body: JSON.stringify(body) }, { what: "higgsfield estimate", retries: 1 })).json();
-    const v = Number(j.usd);
-    return Number.isFinite(v) && v >= 0 ? +v.toFixed(4) : table();
+    const args = maxfusionVideoInput(info, { prompt: "estimate", aspect: "9:16", audio: true, resolution: res }, billedSeconds(backend, info.id, seconds), []);
+    const j = await (await fetchRetry(`${mfBase()}/quotes`, { method: "POST", headers: { ...mfAuth(), "content-type": "application/json" }, body: JSON.stringify({ rows: [{ operation_id: "generateVideo", arguments: args }] }) }, { what: "maxfusion quote", retries: 1 })).json();
+    const c = Number(j.credits);
+    return Number.isFinite(c) && c > 0 ? creditsUsd(c) : table();
   } catch { return table(); }
 }
-// A still from Higgsfield: generateImage({prompt, refs:[{buf,name}], aspect}, model) -> {buf, ext, costUsd, model}
+// A still from MaxFusion: generateImage({prompt, refs:[{buf,name}], aspect}, model) -> {buf, ext, costUsd, model}
 export async function generateImage({ prompt, refs = [], aspect = "9:16", idempotencyKey } = {}, model) {
-  if (!available("higgsfield")) throw Object.assign(new Error("image backend higgsfield is not available (no key)"), { code: "backend_unavailable" });
-  const id = model || env("ROSTER_HF_IMAGE_MODEL") || DEFAULT_IMAGE_MODEL;
-  const use = refs.slice(0, 10), urls = [];
-  for (const r of use) urls.push(await hfUpload(r));
-  const body = { prompt: adaptPrompt(prompt, "words"), aspect_ratio: aspect, ...(urls.length ? { image_urls: urls } : {}) };
+  if (!available("maxfusion")) throw Object.assign(new Error("image backend maxfusion is not available (no key)"), { code: "backend_unavailable" });
+  const id = model || env("ROSTER_MF_IMAGE_MODEL") || DEFAULT_IMAGE_MODEL;
+  const use = refs.slice(0, 10), ids = [];
+  for (const r of use) ids.push(await mfUpload(r));
+  const body = { model: id, prompt: adaptPrompt(prompt, "words"), aspect_ratio: aspect.replace(":", "_"), image_count: 1, ...(ids.length ? { references: ids } : {}), title: "Kirdaar storyboard still" };
   const key = idempotencyKey || hash({ prompt, refs: use.map(r => sha(r.buf)), aspect, model: id, v: 1 });
-  const s = hfOut(await hfRun(id, body, key));
-  const { buf, type } = await hfDownload(s.images?.[0]?.url, "higgsfield image download");
-  if (!buf.length) throw Object.assign(new Error("higgsfield: empty image"), { code: "provider_failed" });
-  const ext = /png/.test(type) || /\.png(\?|$)/i.test(s.images[0].url) ? "png" : /webp/.test(type) ? "webp" : "jpg";
-  return { buf, ext, costUsd: Number(env("ROSTER_HF_IMAGE_USD")) || DEFAULT_IMAGE_USD, model: id };
+  const s = await mfRun("/images", body, key);
+  const img = s.result?.images?.[0];
+  const { buf, type } = await mfDownload(img?.url, "maxfusion image download");
+  if (!buf.length) throw Object.assign(new Error("maxfusion: empty image"), { code: "provider_failed" });
+  const ext = /png/.test(type) || /\.png(\?|$)/i.test(img.url) ? "png" : /webp/.test(type) ? "webp" : "jpg";
+  return { buf, ext, costUsd: chargedUsd(s, Number(env("ROSTER_MF_IMAGE_USD")) || DEFAULT_IMAGE_USD), model: id };
 }
 
 // ---- local
@@ -424,9 +404,9 @@ export async function generateShot(opts, backendName = "local", { model } = {}) 
   const info = modelInfo(backend, model);
   const o = { aspect: "9:16", audio: true, seconds: 5, refs: [], ...opts };
   o.resolution = o.resolution && (info.usd[o.resolution] != null || info.usd.any != null) ? o.resolution : info.defaultRes;
-  const r = backend === "gemini" ? await gemini(o, info.id) : backend === "fal" ? await fal(o, info.id) : backend === "higgsfield" ? await higgsfield(o, info.id) : await local(o);
-  if (!r.buf?.length) throw Object.assign(new Error(backend + ": empty video"), backend === "higgsfield" ? { code: "provider_failed" } : {});
-  return { buf: r.buf, backend, model: info.id, resolution: o.resolution, seconds: r.seconds, costUsd: backend === "local" ? 0 : shotCostUsd(backend, info.id, o.resolution, r.seconds) };
+  const r = backend === "gemini" ? await gemini(o, info.id) : backend === "fal" ? await fal(o, info.id) : backend === "maxfusion" ? await maxfusion(o, info.id) : await local(o);
+  if (!r.buf?.length) throw Object.assign(new Error(backend + ": empty video"), backend === "maxfusion" ? { code: "provider_failed" } : {});
+  return { buf: r.buf, backend, model: info.id, resolution: o.resolution, seconds: r.seconds, costUsd: backend === "local" ? 0 : r.costUsd ?? shotCostUsd(backend, info.id, o.resolution, r.seconds) };
 }
 
 // ---- many shots at once, bounded across the whole process (provider rate limits)
@@ -491,7 +471,7 @@ export function cloudClipKey({ prompt, refs, seed, backend, model, resolution, s
 // Every shot is waited for before the shoot settles, so no clip is paid for after the caller has moved on. A shot the
 // provider refuses (code "provider_failed", not charged) doesn't stop the others; the shoot then rejects with
 // code "provider_failed" and `shots` (0-based indexes). Any other error wins over a refusal.
-//   onLost({requestId, genId, cancelled, what, shot}) when a shot's provider job was given up on (code "hf_timeout").
+//   onLost({requestId, genId, cancelled, what, shot}) when a shot's provider job was given up on (code "provider_timeout").
 // `slot` ({key, job}) goes to the limiter with each shot: a fairLimiter takes turns by key (plain limiters ignore it).
 export function cloudShooter(render, { onShot = () => {}, limit = cloudLimit, idem, onLost, slot } = {}) {
   const backend = backendOf(render.backend), model = modelInfo(backend, render.model).id;
@@ -507,7 +487,7 @@ export function cloudShooter(render, { onShot = () => {}, limit = cloudLimit, id
         const genId = idem ? idem(k) : undefined;
         let r;
         try { r = await generateShot({ prompt: j.prompt, refs, seed: j.seed, seconds, resolution, ...(genId ? { idempotencyKey: genId } : {}) }, backend, { model }); }
-        catch (e) { if (e?.code === "hf_timeout") onLost?.({ requestId: e.requestId, genId, cancelled: e.cancelled, what: "shot " + (i + 1), shot: i }); throw e; }
+        catch (e) { if (e?.code === "provider_timeout") onLost?.({ requestId: e.requestId, genId, cancelled: e.cancelled, what: "shot " + (i + 1), shot: i }); throw e; }
         // Paid for before it is cached: a crash in between re-runs the shot under the same key (the provider and the
         // wallet both deduplicate it) instead of leaving a cached clip nobody was charged for.
         onShot({ ...r, buf: undefined, shot: i, ...(genId ? { genId, key: k } : {}) });

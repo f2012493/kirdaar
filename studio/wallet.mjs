@@ -12,14 +12,14 @@
 //   A buyer outside India sends {country} (ISO-2) instead of a state: an export of services, zero-rated with
 //   CASTLY_LUT_ARN in business.env, else IGST 18%. If Razorpay says the payment wasn't international, it becomes a
 //   domestic IGST supply (credit = paid / 1.18) and the desk flags it.
-//   GET  /api/admin/wallet     (x-roster-admin): pending top-ups with the suggested Higgsfield top-up, the float, open holds
+//   GET  /api/admin/wallet     (x-roster-admin): pending top-ups with the suggested MaxFusion top-up, the float, open holds
 //                              ({jobId, org, heldInr, at, ageMin}) and the provider's name, for the wallet desk (index.html #wallet)
-//   POST /api/admin/wallet     (x-roster-admin): {ref} credits a top-up and emails the GST invoice; {hfUsd} records a Higgsfield top-up
+//   POST /api/admin/wallet     (x-roster-admin): {ref} credits a top-up and emails the GST invoice; {hfUsd} records a MaxFusion top-up
 //   POST /api/admin/wallet/release (x-roster-admin): {jobId} closes that job's open hold(s) -> {jobId, releasedInr}
 //   POST /api/admin/wallet/comp    (x-roster-admin): {org, amountInr, reason} grants free credit outside any prize pool
-// Rules: hold the estimate before any provider call; charge each step at Higgsfield cost x ROSTER_USD_INR x ROSTER_MARGIN
+// Rules: hold the estimate before any provider call; charge each step at MaxFusion cost x ROSTER_USD_INR x ROSTER_MARGIN
 // rounded up to the rupee; release what wasn't used. The house never fronts money: a hold also needs the "float" (what
-// the owner has added on Higgsfield's side, minus the provider cost of every charge, minus the provider share of open
+// the owner has added on MaxFusion's side, minus the provider cost of every charge, minus the provider share of open
 // holds) to cover the hold's provider share; otherwise it waits as "queued, starts shortly" and the admin is emailed.
 // Money is integer paise inside; the API takes and gives rupees with 2 decimals. Wallet money is never refunded and never
 // expires. Kept in DATA_DIR/wallet.json {ledger, topups, terms, invoices:{seq}}. The ledger is append-only: entries are
@@ -30,11 +30,11 @@
 //     charge  {org, job, hold, paise, usd, label, overPaise, genId?, part?, shot?}  one step actually spent (hold null if
 //             none was open; overPaise = how much of it went past the hold; genId = provider idempotency key)
 //     release {org, job, hold, paise}                           the hold closed; paise is what went back to available
-//     hf      {usd, by}                                         money the owner added on Higgsfield's side
+//     hf      {usd, by}                                         money the owner added on MaxFusion's side
 //     comp    {org, paise, by, reason, round, pool}              free credit from Kirdaar: a contest prize (pool: true, with its
 //             round) or an ad-hoc grant. Spendable like any credit; no invoice, no GST, no top-up, no effect on the float
 //     lost    {org, job, requestId, genId?, cancelled, what}     a provider job given up on (timeout or lost status); it
-//             moves no money, but Higgsfield may still bill the house for it, so the admin is told
+//             moves no money, but MaxFusion may still bill the house for it, so the admin is told
 // Every money write is flushed before the call returns. If the flush fails the change is undone in memory and the call
 // throws 500 wallet_write_failed (release only logs: what it frees is freed again at the next start). A wallet.json
 // that exists but can't be read refuses every call with 500 wallet_unreadable; it is never replaced by an empty one.
@@ -113,7 +113,7 @@ export function balance(org) {
   return { balanceInr: rupees(t.paise), heldInr: rupees(t.held), availableInr: rupees(t.available) };
 }
 
-// ---- the house float on Higgsfield
+// ---- the house float on MaxFusion
 export function floatUsd() {
   let usd = 0;
   for (const e of entries()) { if (e.kind === "hf") usd += e.usd; else if (e.kind === "charge") usd -= e.usd || 0; }
@@ -123,7 +123,7 @@ export function floatUsd() {
 const openShareInr = () => openHolds().reduce((n, h) => n + h.left, 0) / 100 / margin();
 // The admin emails open with a link to the wallet desk, where each step is one click.
 export const deskUrl = () => (process.env.PUBLIC_URL || "https://kirdaar-studio.netlify.app").replace(/\/+$/, "") + "/#wallet";
-// Called after every recorded Higgsfield top-up, so reels waiting on the float can start (studio.mjs).
+// Called after every recorded MaxFusion top-up, so reels waiting on the float can start (studio.mjs).
 const floatListeners = new Set();
 export function onFloat(fn) { floatListeners.add(fn); return () => floatListeners.delete(fn); }
 export function hfTopup(usd, { by = "admin" } = {}) {
@@ -157,8 +157,8 @@ export function history(org) {
 }
 function checkFloatLow() {
   const shareUsd = openShareInr() / usdInr(), f = floatUsd();
-  if (f < shareUsd + FLOAT_LOW_USD) alertOnce("low", "Kirdaar: Higgsfield float low",
-    `Record it on the wallet desk: ${deskUrl()}\n\nThe Higgsfield float is $${f.toFixed(2)}; open holds may still spend $${shareUsd.toFixed(2)} of it.\nAdd at least $${Math.max(FLOAT_LOW_USD, Math.ceil(shareUsd + FLOAT_LOW_USD - f))} on Higgsfield first, then record it on the desk.`);
+  if (f < shareUsd + FLOAT_LOW_USD) alertOnce("low", "Kirdaar: MaxFusion float low",
+    `Record it on the wallet desk: ${deskUrl()}\n\nThe MaxFusion float is $${f.toFixed(2)}; open holds may still spend $${shareUsd.toFixed(2)} of it.\nAdd at least $${Math.max(FLOAT_LOW_USD, Math.ceil(shareUsd + FLOAT_LOW_USD - f))} on MaxFusion first, then record it on the desk.`);
 }
 
 // ---- holds, charges, releases
@@ -177,8 +177,8 @@ export function hold(org, jobId, inr, lines = []) {
   if (t.available < paise) return { ok: false, status: 402, code: "top_up", needInr: rupees(paise - t.available) };
   const room = floatUsd() * usdInr() - openShareInr(), need = paise / 100 / margin();
   if (room + 1e-9 < need) {
-    alertOnce("blocked", "Kirdaar: render waiting on the Higgsfield float",
-      `Record it on the wallet desk: ${deskUrl()}\n\nA ${fmt(paise)} hold for ${org} (job ${jobId}) is waiting: it needs $${(need / usdInr()).toFixed(2)} of Higgsfield balance and $${Math.max(0, room / usdInr()).toFixed(2)} is free.\nAdd money on Higgsfield first, then record it on the desk.`);
+    alertOnce("blocked", "Kirdaar: render waiting on the MaxFusion float",
+      `Record it on the wallet desk: ${deskUrl()}\n\nA ${fmt(paise)} hold for ${org} (job ${jobId}) is waiting: it needs $${(need / usdInr()).toFixed(2)} of MaxFusion balance and $${Math.max(0, room / usdInr()).toFixed(2)} is free.\nAdd money on MaxFusion first, then record it on the desk.`);
     return { ok: false, status: 503, code: "float", message: "queued, starts shortly" };
   }
   const e = transact(() => append({ kind: "hold", org, job: jobId, paise, lines: cleanLines(lines) }));
@@ -245,8 +245,8 @@ export function lost(org, jobId, { requestId = "", genId, cancelled = false, wha
   try {
     transact(() => append({ kind: "lost", org: String(org || ""), job: String(jobId || ""), requestId: String(requestId).slice(0, 120), ...(genId ? { genId: String(genId).slice(0, 200) } : {}), cancelled: !!cancelled, what: String(what).slice(0, 120) }));
   } catch (e) { console.error("wallet: could not record the lost job:", e.message); }
-  alertOnce("lost:" + requestId, "Kirdaar: a Higgsfield job was given up on",
-    `Job ${jobId} (${org}) stopped waiting for Higgsfield request ${requestId} (${what || "timed out"}). ${cancelled ? "A cancel was accepted." : "The cancel did NOT go through: if it finishes, Higgsfield bills the house and the buyer is not charged."}\nCheck it on Higgsfield's side.`);
+  alertOnce("lost:" + requestId, "Kirdaar: a MaxFusion job was given up on",
+    `Job ${jobId} (${org}) stopped waiting for MaxFusion request ${requestId} (${what || "timed out"}). ${cancelled ? "A cancel was accepted." : "The cancel did NOT go through: if it finishes, MaxFusion bills the house and the buyer is not charged."}\nCheck it on MaxFusion's side.`);
 }
 
 // What a job cost, line by line in the order it happened. `estimate` is the held lines, for the before/after view.
@@ -394,7 +394,7 @@ export function markPaid(user, ref) {
   if (!t.paidAt) {
     transact(() => { t.paidAt = new Date().toISOString(); t.paidBy = user.email; });
     if (!t.invoiceNo) tellAdmin(`Kirdaar: top-up ${t.ref} marked paid (${fmt(t.payPaise)})`,
-      `Credit it on the wallet desk: ${deskUrl()}\n\n${t.email} (${t.org}) says they paid ${fmt(t.payPaise)} by UPI with reference ${t.ref}.\nCheck the bank, add the suggested $${suggestedHfTopupUsd(t.ref)} on Higgsfield, then credit it and record the Higgsfield top-up on the desk.`);
+      `Credit it on the wallet desk: ${deskUrl()}\n\n${t.email} (${t.org}) says they paid ${fmt(t.payPaise)} by UPI with reference ${t.ref}.\nCheck the bank, add the suggested $${suggestedHfTopupUsd(t.ref)} on MaxFusion, then credit it and record the MaxFusion top-up on the desk.`);
   }
   return topupView(topupOf(ref));
 }
@@ -474,7 +474,7 @@ export function settlePaid(ref, payment) {
   credit(t.ref, { by: "razorpay" });
   t = topupOf(ref);
   tellAdmin(`Kirdaar: ${fmt(t.payPaise)} top-up paid online (${t.ref})`,
-    `${t.email} (${t.org}) paid ${fmt(t.payPaise)} by Razorpay (${t.payment.method}, ${t.payment.id}); ${fmt(t.amountPaise)} is in their wallet.${t.flag ? "\nFlagged: declared outside India but paid from India, invoiced with IGST." : ""}\nAdd about $${suggestedHfTopupUsd(t.ref)} on Higgsfield, then record it on the desk: ${deskUrl()}`);
+    `${t.email} (${t.org}) paid ${fmt(t.payPaise)} by Razorpay (${t.payment.method}, ${t.payment.id}); ${fmt(t.amountPaise)} is in their wallet.${t.flag ? "\nFlagged: declared outside India but paid from India, invoiced with IGST." : ""}\nAdd about $${suggestedHfTopupUsd(t.ref)} on MaxFusion, then record it on the desk: ${deskUrl()}`);
   return { topup: t };
 }
 
@@ -580,7 +580,7 @@ function adminWallet({ req, res }) {
   admin(req);
   const all = Object.values(db().topups).sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
   return send(res, 200, {
-    provider: "Higgsfield", floatUsd: floatUsd(), openHoldsInr: rupees(openHolds().reduce((n, h) => n + h.left, 0)), openHoldsShareUsd: +(openShareInr() / usdInr()).toFixed(2),
+    provider: "MaxFusion", floatUsd: floatUsd(), openHoldsInr: rupees(openHolds().reduce((n, h) => n + h.left, 0)), openHoldsShareUsd: +(openShareInr() / usdInr()).toFixed(2),
     pending: all.filter(t => !t.invoiceNo && (!t.razorpay || t.paidAt)).map(t => ({ ...topupView(t), org: t.org, suggestedHfTopupUsd: suggestedHfTopupUsd(t.ref) })),
     credited: all.filter(t => t.invoiceNo).slice(-20).reverse().map(t => ({ ...topupView(t), org: t.org })),
     flagged: all.filter(t => t.flag).slice(-20).reverse().map(t => ({ ...topupView(t), org: t.org, flag: t.flag, payment: t.payment })),
@@ -607,7 +607,7 @@ function adminWalletPost({ req, res, body }) {
   admin(req);
   if (body.ref) { const r = credit(body.ref, { by: "admin" }); return send(res, 200, { org: topupOf(body.ref).org, ...r }); }
   if (body.hfUsd !== undefined) return send(res, 200, { floatUsd: hfTopup(body.hfUsd, { by: "admin" }) });
-  throw fail(400, "invalid_request", "Send {ref} to credit a top-up or {hfUsd} to record a Higgsfield top-up.");
+  throw fail(400, "invalid_request", "Send {ref} to credit a top-up or {hfUsd} to record a MaxFusion top-up.");
 }
 
 export const routes = [

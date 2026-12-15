@@ -1,4 +1,4 @@
-// Render load test against a DRAFT Kirdaar server in studio mode whose Higgsfield is tools/fakehf.mjs.
+// Render load test against a DRAFT Kirdaar server in studio mode whose MaxFusion is tools/fakemf.mjs.
 //   ROSTER_ADMIN_TOKEN=... node tools/load/renders.mjs http://127.0.0.1:8094 50 [http://127.0.0.1:8095]
 // N buyers sign in (codes come back in the reply: the draft has no mail.env, so no email is ever sent; sign-in only checks
 // that the domain takes mail, hence gmail.com addresses; in studio mode each address is its own wallet), accept the terms, top up Rs 2,000 each, the
@@ -8,7 +8,7 @@
 // (accounts take turns; first-come-first-served would have finished both clips of the first N/2 buyers instead).
 const [base, nArg = "50", fake = "http://127.0.0.1:8095"] = process.argv.slice(2);
 const N = Number(nArg), ADMIN = process.env.ROSTER_ADMIN_TOKEN;
-if (!base || !ADMIN) { console.error("usage: ROSTER_ADMIN_TOKEN=... node tools/load/renders.mjs <base url> [n] [fake hf url]"); process.exit(2); }
+if (!base || !ADMIN) { console.error("usage: ROSTER_ADMIN_TOKEN=... node tools/load/renders.mjs <base url> [n] [fake maxfusion url]"); process.exit(2); }
 // It records a fake provider float on the server: on the live site that would let reels start with no real money behind them.
 let host = ""; try { host = new URL(base).hostname; } catch {}
 if (!["127.0.0.1", "localhost", "[::1]", "::1"].includes(host)) { console.error(`renders.mjs only runs against a draft on this machine (127.0.0.1 or localhost), not ${host || base}.`); process.exit(2); }

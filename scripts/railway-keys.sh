@@ -26,8 +26,8 @@ plain() {
 
 echo "Text model (console.anthropic.com > API keys)"
 secret ANTHROPIC_API_KEY "Anthropic API key"
-echo "Stills and video (Higgsfield console > API keys > Copy API key: one value, KEY_ID:KEY_SECRET)"
-if isset HIGGSFIELD_KEY_ID; then echo "  HIGGSFIELD_KEY_ID already set"; else secret HIGGSFIELD_CREDENTIALS "Higgsfield API key"; fi
+echo "Stills and video (app.maxfusion.ai > MCP & API > API > Create key: one value starting mfsk_)"
+secret MAXFUSION_API_KEY "MaxFusion API key"
 echo "Sign-in email: Resend (a sender on your own domain), or leave blank and fill SMTP below"
 secret RESEND_API_KEY "Resend API key"
 plain RESEND_FROM "Resend sender, e.g. Kirdaar <hello@yourdomain.com>"

@@ -69,7 +69,7 @@ export function init(dirs, d) {
   }
   // Jobs cut off by a restart start again; finished clips are cached, so they resume where they stopped.
   for (const j of [...jobs.values()].sort((a, b) => a.createdAt - b.createdAt)) if (j.status === "queued" || j.status === "rendering") enqueue(j);
-  // Reels waiting on the float start when the owner records a Higgsfield top-up, or now if it already covers them.
+  // Reels waiting on the float start when the owner records a MaxFusion top-up, or now if it already covers them.
   if (mode() === "studio") { if (!floatHooked) { floatHooked = true; wallet.onFloat(retryWaiting); } retryWaiting(); }
   setJobsView(() => [...jobs.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(j => ({ id: j.id, org: j.org, email: j.email, status: j.status, createdAt: new Date(j.createdAt).toISOString(), brand: j.spec.brand, character: CAST[j.spec.who]?.name, format: FORMATS[j.spec.format]?.label, video: j.result?.video || "", shared: !!j.shared })));
 }
@@ -455,7 +455,7 @@ async function createReel(req, res, user, given) {
       ...(!studio && plans.planOf(user.org).id === "free" && pick.charge !== "reel_credit" ? { madeWith: "Made with Kirdaar · " + siteHost() } : {}),
       ...(pick.render ? { render: pick.render, tier: pick.tier, estimateInr: pick.estimateInr } : {}), ...(pick.quotedInr ? { quotedInr: pick.quotedInr } : {}), ...(given?.upgradeOf ? { upgradeOf: given.upgradeOf } : {}) } };
   // In studio mode this holds the estimate on the wallet; a 402 top_up goes back as it is, and no job is made. Short of
-  // the Higgsfield float (the owner adds it only after buyers pay), the reel waits as a job with nothing held, and
+  // the MaxFusion float (the owner adds it only after buyers pay), the reel waits as a job with nothing held, and
   // starts when the owner records the top-up (retryWaiting).
   const waitingNow = studio ? [...jobs.values()].filter(x => x.org === user.org && x.status === "waiting").length : 0;
   if (waitingNow >= WAIT_CAP()) return deps.send(res, 429, { code: "one_at_a_time", message: `You have ${waitingNow} reels waiting to start. Start the next one when one is under way.` });
@@ -532,7 +532,7 @@ function share(res, user, id) {
   return deps.send(res, 200, { url: shareUrl(j) });
 }
 
-// A storyboard still in studio mode: a paid Higgsfield image, saved as img/<20-hex>.png (what boards.mjs's STILL expects).
+// A storyboard still in studio mode: a paid MaxFusion image, saved as img/<20-hex>.png (what boards.mjs's STILL expects).
 // Each still is its own tiny job: hold the quoted price, generate, charge it (idempotent per cache key), release the rest.
 // The buyer must have seen the price: a request without confirmPriceInr equal to today's per-still price is refused with
 // 409 price_changed and that price, before anything is held. (The studio page offers no stills while edits are off.)
@@ -560,7 +560,7 @@ async function studioImage(req, res, user) {
   const dir = D.img || path.join(path.dirname(D.uploads), "img");
   const file = path.join(dir, k + ".png"), rel = "img/" + k + ".png";
   if (fs.existsSync(file)) return deps.send(res, 200, { url: rel, cached: true });
-  const usd = Number(process.env.ROSTER_HF_IMAGE_USD) || DEFAULT_IMAGE_USD;   // what generateImage will report as its cost
+  const usd = Number(process.env.ROSTER_MF_IMAGE_USD) || DEFAULT_IMAGE_USD;   // what generateImage will report as its cost
   const inr = wallet.priceInr(usd), label = `Storyboard still · shot ${shot}`;
   if (Number(b.confirmPriceInr) !== inr) return deps.send(res, 409, { code: "price_changed", priceInr: inr, message: `A still costs ₹${inr}. Confirm that price to make it.` });
   const jobId = "S" + crypto.randomBytes(8).toString("hex");
@@ -576,7 +576,7 @@ async function studioImage(req, res, user) {
     fs.writeFileSync(file + ".part", png); fs.renameSync(file + ".part", file);
     return deps.send(res, 200, { url: rel });
   } catch (e) {
-    if (e.code === "hf_timeout") wallet.lost(user.org, jobId, { requestId: e.requestId, genId: "still-" + k, cancelled: e.cancelled, what: label });
+    if (e.code === "provider_timeout") wallet.lost(user.org, jobId, { requestId: e.requestId, genId: "still-" + k, cancelled: e.cancelled, what: label });
     if (e.code === "wallet_write_failed") return deps.send(res, 500, { code: e.code, message: "The still couldn't be saved to your wallet. It wasn't charged." });
     return deps.send(res, e.code === "backend_unavailable" ? 503 : 502, { code: e.code === "backend_unavailable" ? "rendering_offline" : "upstream_error", message: "The still couldn't be made. Your wallet wasn't charged." });
   } finally { wallet.release(jobId); }
@@ -634,7 +634,7 @@ export async function handleStudio(req, res, url) {
 
 // For tests.
 export const _jobs = jobs;
-// ---- reels waiting on the Higgsfield float
+// ---- reels waiting on the MaxFusion float
 const WAITING = "Starting shortly. Your wallet hasn't been charged.";
 const WAIT_CAP = () => Number(process.env.ROSTER_STUDIO_ACTIVE || 2);
 let floatHooked = false;

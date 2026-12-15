@@ -17,7 +17,7 @@
 // setPlan(). Until then the team marks a plan paid with POST /api/admin/plan after an invoice.
 //
 // Studio mode (ROSTER_SITE_MODE=studio, design section 8): no plans or quotas; every reel is paid from the company's
-// wallet (wallet.mjs) and renders on Higgsfield, never on the studio GPU. choose() prices each shot from Higgsfield's
+// wallet (wallet.mjs) and renders on MaxFusion, never on the studio GPU. choose() prices each shot from MaxFusion's
 // estimate (priceInr), commit() holds the total on the wallet, each fresh clip is charged once as it lands (keyed by
 // the provider idempotency key), and settle() releases what wasn't spent. Up to ROSTER_STUDIO_ACTIVE (2) reels per
 // company render at once, ROSTER_CLOUD_CONCURRENCY (3) clips across the site, and the monthly ceiling
@@ -85,13 +85,13 @@ const DEFAULT_TIERS = {
   hd:    [{ backend: "gemini", model: "gemini-omni-1.2-flash", resolution: "1080p" },
           { backend: "fal", model: "fal-ai/kling-video/o3/pro/reference-to-video", resolution: "1080p" }]
 };
-// Studio mode renders on Higgsfield only: Seedance 2.0 (or ROSTER_HF_VIDEO_MODEL) at 720p, unless ROSTER_TIERS says otherwise.
+// Studio mode renders on MaxFusion only: Seedance 2.0 (or ROSTER_MF_VIDEO_MODEL) at 720p, unless ROSTER_TIERS says otherwise.
 const studio = () => mode() === "studio";
 // The plain version (holdout) renders on this same model: it is the control, so it may differ from the character version only by the character.
-const studioTiers = () => ({ draft: [{ backend: "higgsfield", model: modelInfo("higgsfield").id, resolution: "720p" }] });
+const studioTiers = () => ({ draft: [{ backend: "maxfusion", model: modelInfo("maxfusion").id, resolution: "720p" }] });
 export function tiers() { return { ...(studio() ? studioTiers() : DEFAULT_TIERS), ...(jsonEnv("ROSTER_TIERS") || {}) }; }
 export function tierRender(tier) {
-  const r = (tiers()[tier] || []).find(c => (!studio() || backendOf(c.backend) === "higgsfield") && available(c.backend));
+  const r = (tiers()[tier] || []).find(c => (!studio() || backendOf(c.backend) === "maxfusion") && available(c.backend));
   return r ? { backend: backendOf(r.backend), model: modelInfo(r.backend, r.model).id, resolution: r.resolution, seconds: r.seconds || SHOT_SECONDS } : null;
 }
 // The render a tier would use if every key were present (for margins and the pricing page).
@@ -222,7 +222,7 @@ function shotLines(render, eachInr, { name = "", shots = 0, holdout = 0 } = {}) 
     ...Array.from({ length: holdout }, (_, i) => ({ label: `Plain version · shot ${i + 1} of ${holdout}`, inr: eachInr }))
   ];
 }
-// What a studio reel of `shots` character shots and `holdout` plain shots costs, priced from Higgsfield's estimate.
+// What a studio reel of `shots` character shots and `holdout` plain shots costs, priced from MaxFusion's estimate.
 const studioRender = quality => { const tier = quality === "hd" && tierRender("hd") ? "hd" : "draft"; return { tier, render: tierRender(tier) }; };
 async function studioEstimate(quality, meta) {
   const { tier, render } = studioRender(quality);
@@ -243,7 +243,7 @@ function mailBusy(spentInr, estimateInr) {
   const m = mailer(), to = process.env.LEADS_TO || process.env.SMTP_USER;
   const subject = "Kirdaar: renders paused at the monthly cloud ceiling";
   if (!m || !to) { console.log(`plans: ${subject} (no mailer configured)`); return; }
-  const text = `This month's Higgsfield spend is ₹${spentInr.toFixed(2)} (with renders in progress); a new reel needing about ₹${estimateInr.toFixed(2)} would pass ROSTER_CLOUD_BUDGET_INR (₹${budgetInr()}).\nNew renders answer "busy" until the ceiling is raised or the month turns. Nothing falls back to the studio GPU.`;
+  const text = `This month's MaxFusion spend is ₹${spentInr.toFixed(2)} (with renders in progress); a new reel needing about ₹${estimateInr.toFixed(2)} would pass ROSTER_CLOUD_BUDGET_INR (₹${budgetInr()}).\nNew renders answer "busy" until the ceiling is raised or the month turns. Nothing falls back to the studio GPU.`;
   const oops = e => console.error("plans: busy mail failed:", e?.message || e);
   try { Promise.resolve(m.send({ to, subject, text })).catch(oops); } catch (e) { oops(e); }
 }
@@ -365,7 +365,7 @@ export function shooterFor(j, part) {
 }
 // Studio mode: each fresh clip is charged to the wallet once, at the price quoted for that shot (j.spec.quotedInr);
 // the provider's costUsd still comes off the float. A job without a quote (made before quotes were kept) pays priceInr(costUsd). The provider idempotency key is hash(clip key, job id):
-// the same shot retried in the same job (after a restart, say) reuses it, so Higgsfield doesn't run it twice and the
+// the same shot retried in the same job (after a restart, say) reuses it, so MaxFusion doesn't run it twice and the
 // wallet, deduplicating by genId, doesn't charge it twice. A clip already on disk is never charged.
 const genIdOf = (clipKey, jobId) => crypto.createHash("sha256").update(clipKey + ":" + jobId).digest("hex").slice(0, 40);
 function studioShooter(j, part) {
@@ -375,7 +375,7 @@ function studioShooter(j, part) {
     limit: cloudLimitStudio(),
     slot: { key: j.org, job: j.id },
     idem: k => genIdOf(k, j.id),
-    // A shot whose Higgsfield job was given up on may still be billed to the house: recorded for the admin.
+    // A shot whose MaxFusion job was given up on may still be billed to the house: recorded for the admin.
     onLost: x => wallet.lost(j.org, j.id, { ...x, what: `${part} ${x.what}` }),
     onShot: r => {
       wallet.charge(j.org, j.id, { label: labelOf(r.shot), costUsd: r.costUsd, priceInr: j.spec.quotedInr?.[part]?.[r.shot], part, shot: r.shot, genId: r.genId });
