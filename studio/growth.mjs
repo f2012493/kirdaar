@@ -22,7 +22,7 @@ export const STEPS = [
   "play_start", "play_done", "play_share", "remix_make", "remix_play", "remix_done", "remix_share",
   "run_start", "run_win", "run_lose", "run_share",
   "game_start", "game_over", "game_level", "game_share", "game_break", "game_load", "game_retry", "game_time", "game_arrive", "game_daily", "game_quit",
-  "today_view", "today_reveal", "today_share", "today_play",
+  "today_view", "today_reveal", "today_share", "today_play", "today_unlock", "free_view",
   "mcp_init", "mcp_trends", "mcp_find", "mcp_get", "mcp_check", "mcp_book"
 ];
 const STEP = new Set(STEPS);

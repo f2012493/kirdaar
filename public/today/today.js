@@ -51,7 +51,18 @@
 
     var msg = d.name + " asks: " + d.q + "\n\nAnswer here, and a new legend comes tomorrow: " + SITE;
     $("share").href = "https://wa.me/?text=" + encodeURIComponent(msg);
-    $("share").addEventListener("click", function () { send({ e: "today_share" }); });
+    // Sharing unlocks tomorrow's question early (the answer still waits for tomorrow).
+    var unlock = function () {
+      $("hint").hidden = true;
+      $("early").hidden = false;
+      $("eq").textContent = nx.name + " asks: " + nx.q;
+    };
+    $("share").addEventListener("click", function () {
+      send({ e: "today_share" });
+      if (s.unlocked !== today) { s.unlocked = today; save(s); send({ e: "today_unlock" }); }
+      unlock();
+    });
+    if (s.unlocked === today) unlock();
 
     if (d.game) {
       $("play").hidden = false;

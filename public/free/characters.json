@@ -1,0 +1,933 @@
+{
+ "title": "Which classic characters can you use in AI films and ads?",
+ "by": "Kirdaar",
+ "url": "https://kirdaar-studio.netlify.app/free/",
+ "licence": "CC BY 4.0: free to use and share, credit Kirdaar with a link to https://kirdaar-studio.netlify.app/free/",
+ "updated": "2026-12-11",
+ "note": "Research, not legal advice. Copyright and trademark checked for the US and UK; India and EU trademark searches still need a lawyer.",
+ "characters": [
+  {
+   "id": "aladdin",
+   "name": "Aladdin",
+   "from": "One Thousand and One Nights (Galland), 1710",
+   "status": "Use with care",
+   "clearance": "The tale is public domain everywhere. Review: Disney's 1992 and 2019 Aladdin (purple vest, fez, blue Genie, Robin Williams and Will Smith voices) are Disney's, and Disney holds 'Aladdin' trademarks for entertainment goods. Kirdaar's Aladdin is Galland's poor tailor's son with a plain brass lamp; the jinn appears only as golden smoke.",
+   "avoid": "Disney's purple vest, red fez, monkey and blue Genie; Robin Williams or Will Smith likeness or voice; magic carpet chases from the films",
+   "moods": [
+    "Adventurous",
+    "Underdog",
+    "Whimsical",
+    "Festive"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/aladdin/",
+   "art": "https://kirdaar-studio.netlify.app/art/aladdin-480.webp"
+  },
+  {
+   "id": "alibaba",
+   "name": "Ali Baba",
+   "from": "One Thousand and One Nights (Galland), 1710s",
+   "status": "Use with care",
+   "clearance": "Folk tale first printed by Antoine Galland in the 1710s: no copyright anywhere. Review: 'Alibaba' is the trademark of one of the world's largest e-commerce and payments groups, so Ali Baba is never offered to marketplaces, e-commerce platforms or payment brands. Film and cartoon designs are off-limits.",
+   "avoid": "Any film or cartoon design; Disney's Aladdin look; turbans with jewels or religious markers",
+   "moods": [
+    "Mysterious",
+    "Adventurous",
+    "Underdog",
+    "Festive"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/alibaba/",
+   "art": "https://kirdaar-studio.netlify.app/art/alibaba-480.webp"
+  },
+  {
+   "id": "alice",
+   "name": "Alice",
+   "from": "Lewis Carroll; Tenniel illustrations, 1865",
+   "status": "Safe to use",
+   "clearance": "Carroll's text and John Tenniel's illustrations are public domain everywhere. Disney's 1951 design is still Disney's.",
+   "avoid": "Disney 1951 Alice design and blue dress; Tim Burton 2010 film styling",
+   "moods": [
+    "Curious",
+    "Whimsical",
+    "Absurd",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/alice/",
+   "art": "https://kirdaar-studio.netlify.app/art/alice-480.webp"
+  },
+  {
+   "id": "lupin",
+   "name": "Arsène Lupin",
+   "from": "Maurice Leblanc, 1905–1941",
+   "status": "Use with care",
+   "clearance": "Leblanc died in 1941: public domain in India since 2002 and in the EU and UK since 2012; the early stories (1905–1925) are public domain in the US. Review: Lupin is also one of India's largest pharmaceutical companies, so Lupin is never offered to health, supplement or pharma brands. Lupin III (Monkey Punch) and Netflix's Lupin (Omar Sy plays a fan, not Lupin) are off-limits.",
+   "avoid": "Lupin III's red jacket and anime design; Omar Sy likeness; any film actor",
+   "moods": [
+    "Mischievous",
+    "Confident",
+    "Mysterious",
+    "Thrifty"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/lupin/",
+   "art": "https://kirdaar-studio.netlify.app/art/lupin-480.webp"
+  },
+  {
+   "id": "baloo",
+   "name": "Baloo",
+   "from": "Rudyard Kipling, The Jungle Book, 1894",
+   "status": "Use with care",
+   "clearance": "Kipling's text is public domain in India and the US. Review: Kipling's Baloo is a sleepy brown bear who teaches the Law of the Jungle; Disney's jazzy, singing Baloo (1967, TaleSpin) is Disney's, and Disney may hold character-name marks in some classes, so a trademark search is needed before Baloo carries a product name.",
+   "avoid": "Disney's grey jazzy Baloo, his song and TaleSpin's pilot outfit; the 1989 anime design",
+   "moods": [
+    "Calm",
+    "Wise",
+    "Wholesome",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/baloo/",
+   "art": "https://kirdaar-studio.netlify.app/art/baloo-480.webp"
+  },
+  {
+   "id": "birbal",
+   "name": "Birbal",
+   "from": "Folk tales of Akbar's court, 16th c.",
+   "status": "Safe to use",
+   "clearance": "Raja Birbal (d. 1586) is a long-dead historical figure; the Akbar–Birbal tales are oral folk tradition with no author. India: no copyright, no personality right survives. US: same. TV and comic versions have their own designs; use none. He never 'endorses' anything; he plays a role.",
+   "avoid": "Designs from any TV serial (Akbar Birbal, 2000s) or Amar Chitra Katha / Tinkle comics; any actor's likeness",
+   "moods": [
+    "Witty",
+    "Wise",
+    "Nostalgic",
+    "Wholesome"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/birbal/",
+   "art": "https://kirdaar-studio.netlify.app/art/birbal-480.webp"
+  },
+  {
+   "id": "hook",
+   "name": "Captain Hook",
+   "from": "J. M. Barrie, Peter and Wendy, 1904–1911",
+   "status": "Use with care",
+   "clearance": "Barrie died in 1937: public domain in India since 1998; the play (1904) and novel (1911) are public domain in the US. Review: Great Ormond Street Hospital keeps a UK statutory right to royalties for performances and publications of the play, and Disney's 1953 Hook (red coat, curly black moustache, Tick-Tock the crocodile's look) is Disney's. Kirdaar's Hook follows Barrie: an Etonian gentleman pirate with a cadaverous face and long dark curls.",
+   "avoid": "Disney's 1953 red coat and curly moustache; Dustin Hoffman or Jason Isaacs likeness; Once Upon a Time's leather look",
+   "moods": [
+    "Dramatic",
+    "Absurd",
+    "Regal",
+    "Adventurous"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/hook/",
+   "art": "https://kirdaar-studio.netlify.app/art/hook-480.webp"
+  },
+  {
+   "id": "dracula",
+   "name": "Count Dracula",
+   "from": "Bram Stoker, 1897",
+   "status": "Safe to use",
+   "clearance": "Stoker's novel is public domain. Universal's 1931 look is tied to Universal and the Lugosi estate.",
+   "avoid": "Bela Lugosi likeness and Universal 1931 styling; Gary Oldman 1992 film look",
+   "moods": [
+    "Spooky fun",
+    "Dramatic",
+    "Absurd",
+    "Regal"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/dracula/",
+   "art": "https://kirdaar-studio.netlify.app/art/dracula-480.webp"
+  },
+  {
+   "id": "devdas",
+   "name": "Devdas",
+   "from": "Sarat Chandra Chattopadhyay, 1917",
+   "status": "Safe to use",
+   "clearance": "Sarat Chandra died in 1938: public domain in India since 1999. US: published 1917, public domain. Every film version (1935, 1955 Dilip Kumar, 2002 Shah Rukh Khan) is an actor's likeness and a production design; Kirdaar's Devdas looks like none of them. Never with alcohol.",
+   "avoid": "Dilip Kumar, Shah Rukh Khan or K. L. Saigal likeness; the 2002 film's sets and costumes; any drinking or liquor",
+   "moods": [
+    "Dramatic",
+    "Romantic",
+    "Absurd",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/devdas/",
+   "art": "https://kirdaar-studio.netlify.app/art/devdas-480.webp"
+  },
+  {
+   "id": "quixote",
+   "name": "Don Quixote",
+   "from": "Miguel de Cervantes, 1605–1615",
+   "status": "Safe to use",
+   "clearance": "Cervantes' novel and Gustave Doré's 1863 engravings are public domain everywhere.",
+   "avoid": "Any specific film or musical's costume design",
+   "moods": [
+    "Adventurous",
+    "Heartwarming",
+    "Absurd",
+    "Underdog"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/quixote/",
+   "art": "https://kirdaar-studio.netlify.app/art/quixote-480.webp"
+  },
+  {
+   "id": "dorothy",
+   "name": "Dorothy",
+   "from": "L. Frank Baum; W. W. Denslow illustrations, 1900",
+   "status": "Use with care",
+   "clearance": "Baum's 1900 book and Denslow's drawings are public domain everywhere. Review: MGM's 1939 film elements belong to Warner Bros. (Warner Bros. v. AVELA, 8th Cir. 2011): ruby slippers, Judy Garland's look, the green-skinned witch, the songs. Kirdaar's Dorothy wears the book's silver shoes.",
+   "avoid": "Ruby slippers; Judy Garland likeness; MGM costume and sets; the green-skinned witch; songs from the 1939 film or Wicked",
+   "moods": [
+    "Adventurous",
+    "Heartwarming",
+    "Whimsical",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/dorothy/",
+   "art": "https://kirdaar-studio.netlify.app/art/dorothy-480.webp"
+  },
+  {
+   "id": "jekyll",
+   "name": "Dr Jekyll & Mr Hyde",
+   "from": "Robert Louis Stevenson, 1886",
+   "status": "Safe to use",
+   "clearance": "Stevenson died in 1894: public domain everywhere. Avoid Fredric March, Spencer Tracy and Hugh Jackman likenesses and the League of Extraordinary Gentlemen's hulking Hyde.",
+   "avoid": "Any film actor's likeness; the hulking muscular Hyde from League of Extraordinary Gentlemen or Marvel",
+   "moods": [
+    "Dramatic",
+    "Spooky fun",
+    "Absurd",
+    "Mysterious"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/jekyll/",
+   "art": "https://kirdaar-studio.netlify.app/art/jekyll-480.webp"
+  },
+  {
+   "id": "scrooge",
+   "name": "Ebenezer Scrooge",
+   "from": "Charles Dickens, A Christmas Carol, 1843",
+   "status": "Safe to use",
+   "clearance": "Dickens died in 1870: public domain everywhere. Avoid Disney's Scrooge McDuck (never a duck), the 2009 Zemeckis/Jim Carrey design, the Muppets, and Alastair Sim or Michael Caine likenesses.",
+   "avoid": "Scrooge McDuck and any duck; the 2009 Disney / Jim Carrey design; the Muppets; any actor's likeness",
+   "moods": [
+    "Thrifty",
+    "Absurd",
+    "Festive",
+    "Heartwarming"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/scrooge/",
+   "art": "https://kirdaar-studio.netlify.app/art/scrooge-480.webp"
+  },
+  {
+   "id": "eliza",
+   "name": "Elizabeth Bennet",
+   "from": "Jane Austen, Pride and Prejudice, 1813",
+   "status": "Safe to use",
+   "clearance": "Austen's novel is public domain everywhere. Screen portrayals (the 1995 series, the 2005 film) are actors' likenesses and productions' designs and stay off-limits.",
+   "avoid": "Jennifer Ehle or Keira Knightley likeness; costume designs from the 1995 series or 2005 film",
+   "moods": [
+    "Witty",
+    "Romantic",
+    "Confident",
+    "Rebellious"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/eliza/",
+   "art": "https://kirdaar-studio.netlify.app/art/eliza-480.webp"
+  },
+  {
+   "id": "santa",
+   "name": "Father Christmas",
+   "from": "Folk tradition; 'A Visit from St. Nicholas', 1823",
+   "status": "Use with care",
+   "clearance": "The secular gift-giver of folklore and Clement Moore's 1823 poem: public domain everywhere; nobody owns the red suit. Review: he grows out of Saint Nicholas, a Christian saint, so Kirdaar uses only the secular Father Christmas (no church, nativity, cross or bishop's robes), only around Christmas and New Year, and remembers that Christmas events have faced protests in parts of India.",
+   "avoid": "Bishop's mitre or any Saint Nicholas religious dress; church or nativity scenes; Coca-Cola's specific Haddon Sundblom paintings",
+   "moods": [
+    "Festive",
+    "Heartwarming",
+    "Wholesome",
+    "Fast"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/santa/",
+   "art": "https://kirdaar-studio.netlify.app/art/santa-480.webp"
+  },
+  {
+   "id": "frankenstein",
+   "name": "Frankenstein's Creature",
+   "from": "Mary Shelley, Frankenstein, 1818",
+   "status": "Use with care",
+   "clearance": "Shelley's novel is public domain everywhere. Review: the flat-topped head, neck bolts and green skin are Universal's 1931 Karloff make-up, which Universal protects; Kirdaar's creature follows the book: tall, yellow-tinged skin, long flowing black hair, watery eyes, articulate and sensitive.",
+   "avoid": "Universal's flat head, neck bolts and green skin; Boris Karloff likeness; Young Frankenstein or Hotel Transylvania designs",
+   "moods": [
+    "Spooky fun",
+    "Tender",
+    "Absurd",
+    "Underdog"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/frankenstein/",
+   "art": "https://kirdaar-studio.netlify.app/art/frankenstein-480.webp"
+  },
+  {
+   "id": "goldilocks",
+   "name": "Goldilocks",
+   "from": "Robert Southey; English folk tale, 1837",
+   "status": "Safe to use",
+   "clearance": "Southey's 1837 tale and its later versions are public domain everywhere. 'Just right' is ordinary English.",
+   "avoid": "Any specific animated or film version",
+   "moods": [
+    "Curious",
+    "Wholesome",
+    "Whimsical",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/goldilocks/",
+   "art": "https://kirdaar-studio.netlify.app/art/goldilocks-480.webp"
+  },
+  {
+   "id": "gulliver",
+   "name": "Gulliver",
+   "from": "Jonathan Swift, Gulliver's Travels, 1726",
+   "status": "Safe to use",
+   "clearance": "Swift died in 1745: public domain everywhere. Avoid the 1939 Fleischer cartoon and the 2010 Jack Black film.",
+   "avoid": "The 1939 Fleischer animated design; Jack Black likeness (2010)",
+   "moods": [
+    "Whimsical",
+    "Adventurous",
+    "Absurd",
+    "Curious"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/gulliver/",
+   "art": "https://kirdaar-studio.netlify.app/art/gulliver-480.webp"
+  },
+  {
+   "id": "heerranjha",
+   "name": "Heer & Ranjha",
+   "from": "Punjabi legend; Waris Shah's Heer, 1766",
+   "status": "Safe to use",
+   "clearance": "Punjabi folk legend, told most famously by Waris Shah in 1766: no copyright anywhere. Films (1970, 1992, 2009) have their own looks; avoid them. Waris Shah's tomb is a shrine, so none of his verses are quoted as scripture or shown at a shrine.",
+   "avoid": "Designs or actors from the 1970, 1992 or 2009 films; shrines or religious settings",
+   "moods": [
+    "Romantic",
+    "Rebellious",
+    "Poetic",
+    "Dramatic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/heerranjha/",
+   "art": "https://kirdaar-studio.netlify.app/art/heerranjha-480.webp"
+  },
+  {
+   "id": "humpty",
+   "name": "Humpty Dumpty",
+   "from": "English nursery rhyme; Tenniel, 1797; 1871",
+   "status": "Safe to use",
+   "clearance": "Traditional nursery rhyme and Tenniel's 1871 drawing: public domain everywhere. Avoid DreamWorks' Puss in Boots (2011) Humpty.",
+   "avoid": "DreamWorks' 2011 Humpty Alexander Dumpty design",
+   "moods": [
+    "Absurd",
+    "Wholesome",
+    "Tender",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/humpty/",
+   "art": "https://kirdaar-studio.netlify.app/art/humpty-480.webp"
+  },
+  {
+   "id": "icarus",
+   "name": "Icarus",
+   "from": "Greek myth; Ovid, 8 CE",
+   "status": "Safe to use",
+   "clearance": "Ancient myth; Icarus is a mortal, not a god. No copyright anywhere. Never shown falling or dying.",
+   "avoid": "Any specific painting or film; showing him falling",
+   "moods": [
+    "Epic",
+    "Adventurous",
+    "Dramatic",
+    "Rebellious"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/icarus/",
+   "art": "https://kirdaar-studio.netlify.app/art/icarus-480.webp"
+  },
+  {
+   "id": "kabuliwala",
+   "name": "Kabuliwala",
+   "from": "Rabindranath Tagore, 1892",
+   "status": "Safe to use",
+   "clearance": "Tagore died in 1941: public domain in India since 1 January 2002 (life + 60). US: first published 1892, so public domain. The 1957 Bengali and 1961 Hindi films (Balraj Sahni) and the 2023 film (Mithun Chakraborty) are actors' likenesses and stay off-limits.",
+   "avoid": "Balraj Sahni, Chhabi Biswas or Mithun Chakraborty likenesses; film costumes; caricatures of Afghan or Pashtun people",
+   "moods": [
+    "Heartwarming",
+    "Nostalgic",
+    "Tender",
+    "Festive"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/kabuliwala/",
+   "art": "https://kirdaar-studio.netlify.app/art/kabuliwala-480.webp"
+  },
+  {
+   "id": "midas",
+   "name": "King Midas",
+   "from": "Greek myth; Ovid, Metamorphoses, 8 CE",
+   "status": "Safe to use",
+   "clearance": "Ancient myth: no copyright. Midas is a mortal king, not a god. Note: 'Midas' is a car-service trademark in the US; not offered to automotive brands there.",
+   "avoid": "Any specific film's design",
+   "moods": [
+    "Regal",
+    "Dramatic",
+    "Wise",
+    "Absurd"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/midas/",
+   "art": "https://kirdaar-studio.netlify.app/art/midas-480.webp"
+  },
+  {
+   "id": "lailamajnu",
+   "name": "Laila & Majnu",
+   "from": "Arabic legend; Nizami Ganjavi, 1188",
+   "status": "Safe to use",
+   "clearance": "Arabic and Persian legend, retold by Nizami in 1188 and in countless Indian films and songs: no copyright anywhere. Film designs are off-limits. 'Majnu' is everyday Hindi for a lovestruck fool, which is the joke Kirdaar plays.",
+   "avoid": "Any film's actors or costumes; religious settings or calligraphy",
+   "moods": [
+    "Romantic",
+    "Dramatic",
+    "Poetic",
+    "Absurd"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/lailamajnu/",
+   "art": "https://kirdaar-studio.netlify.app/art/lailamajnu-480.webp"
+  },
+  {
+   "id": "merlin",
+   "name": "Merlin",
+   "from": "Arthurian legend (Geoffrey of Monmouth, Malory), 1136–1485",
+   "status": "Safe to use",
+   "clearance": "Medieval legend: no copyright anywhere. Merlin is a legendary wizard, not an object of worship. Avoid Disney's Sword in the Stone (1963) design and the BBC's Merlin.",
+   "avoid": "Disney's 1963 Merlin (blue pointed hat, Archimedes the owl); BBC's Merlin; Gandalf or Dumbledore looks; occult or religious symbols",
+   "moods": [
+    "Wise",
+    "Whimsical",
+    "Epic",
+    "Mysterious"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/merlin/",
+   "art": "https://kirdaar-studio.netlify.app/art/merlin-480.webp"
+  },
+  {
+   "id": "ghalib",
+   "name": "Mirza Ghalib",
+   "from": "Urdu and Persian poet, 1797–1869",
+   "status": "Use with care",
+   "clearance": "Ghalib died in 1869: his poems and his person carry no copyright or personality right. Review: he is a real, revered person, so he never 'endorses' a product, and the drinking in his verse is never used. Avoid Naseeruddin Shah's 1988 TV portrayal and Bharat Bhushan's 1954 film.",
+   "avoid": "Naseeruddin Shah or Bharat Bhushan likeness; the 1988 serial's costume; wine or drinking",
+   "moods": [
+    "Poetic",
+    "Witty",
+    "Romantic",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/ghalib/",
+   "art": "https://kirdaar-studio.netlify.app/art/ghalib-480.webp"
+  },
+  {
+   "id": "mowgli",
+   "name": "Mowgli",
+   "from": "Rudyard Kipling, The Jungle Book, 1894",
+   "status": "Use with care",
+   "clearance": "Kipling died in 1936: public domain in India since 1997 and in the US (published 1894). Review: Disney's 1967 and 2016 designs, and the 1989 Japanese anime that Doordarshan aired with Gulzar's 'Jungle jungle baat chali hai' song, are protected: Kirdaar's Mowgli follows Kipling's text only and never uses that song.",
+   "avoid": "Disney's 1967 red loincloth and bowl-cut; Neel Sethi (2016) likeness; the 1989 anime design; the 'Jungle jungle baat chali hai' song",
+   "moods": [
+    "Adventurous",
+    "Nostalgic",
+    "Wholesome",
+    "Fast"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/mowgli/",
+   "art": "https://kirdaar-studio.netlify.app/art/mowgli-480.webp"
+  },
+  {
+   "id": "nasruddin",
+   "name": "Mulla Nasruddin",
+   "from": "Folk tales of Turkey, Persia, Central and South Asia, 13th c. onward",
+   "status": "Use with care",
+   "clearance": "Anonymous folk tradition across many countries: no copyright. Review: 'Mulla' is a religious title, so Kirdaar plays him as the wise fool on his donkey, never as a cleric, with no mosque, prayer or religious dress, and no jokes about Islam.",
+   "avoid": "Any specific animated or illustrated edition's design; religious settings",
+   "moods": [
+    "Witty",
+    "Absurd",
+    "Wise",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/nasruddin/",
+   "art": "https://kirdaar-studio.netlify.app/art/nasruddin-480.webp"
+  },
+  {
+   "id": "peterpan",
+   "name": "Peter Pan",
+   "from": "J. M. Barrie, 1904–1911",
+   "status": "Use with care",
+   "clearance": "Barrie died in 1937: public domain in India since 1998 and in the US (1904 play, 1911 novel). Review: Great Ormond Street Hospital holds a perpetual UK right to royalties for performances, publications and broadcasts of the play, so UK campaigns need a check; Disney's 1953 green-tights design and Tinker Bell (a Disney trademark) are off-limits. Kirdaar's Peter wears Barrie's skeleton leaves.",
+   "avoid": "Disney's green tights and feathered cap; Tinker Bell's Disney design and name; Jeremy Sumpter or Robin Williams likeness",
+   "moods": [
+    "Whimsical",
+    "Adventurous",
+    "Rebellious",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/peterpan/",
+   "art": "https://kirdaar-studio.netlify.app/art/peterpan-480.webp"
+  },
+  {
+   "id": "fogg",
+   "name": "Phileas Fogg",
+   "from": "Jules Verne, Around the World in Eighty Days, 1872",
+   "status": "Use with care",
+   "clearance": "Verne died in 1905: public domain everywhere. The 1956 and 2004 films and the 2021 series are protected productions; the hot-air balloon is from the films, not the book, so Kirdaar avoids it.",
+   "avoid": "David Niven, Jackie Chan or David Tennant likeness; the hot-air balloon (film invention); Passepartout from any film",
+   "moods": [
+    "Adventurous",
+    "Fast",
+    "Confident",
+    "Regal"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/fogg/",
+   "art": "https://kirdaar-studio.netlify.app/art/fogg-480.webp"
+  },
+  {
+   "id": "pinocchio",
+   "name": "Pinocchio",
+   "from": "Carlo Collodi; Enrico Mazzanti illustrations, 1883",
+   "status": "Use with care",
+   "clearance": "Collodi died in 1890 and Mazzanti's 1883 drawings are public domain everywhere. Avoid Disney's 1940 design (yellow hat with feather, red shorts), the 2022 Disney remake and Guillermo del Toro's 2022 stop-motion design.",
+   "avoid": "Disney's yellow Tyrolean hat, red shorts and blue bow; del Toro's 2022 design; Jiminy Cricket in top hat",
+   "moods": [
+    "Wholesome",
+    "Whimsical",
+    "Nostalgic",
+    "Curious"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/pinocchio/",
+   "art": "https://kirdaar-studio.netlify.app/art/pinocchio-480.webp"
+  },
+  {
+   "id": "moriarty",
+   "name": "Professor Moriarty",
+   "from": "Arthur Conan Doyle, 1893",
+   "status": "Use with care",
+   "clearance": "Moriarty's stories (1893–1915) are public domain in the US, UK and India (Doyle died 1930). Avoid Andrew Scott (BBC Sherlock) and Jared Harris (2011 film) likenesses.",
+   "avoid": "Andrew Scott (BBC) and Jared Harris (2011) likeness; the Disney Ratigan design",
+   "moods": [
+    "Mysterious",
+    "Dramatic",
+    "Spooky fun",
+    "Witty"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/moriarty/",
+   "art": "https://kirdaar-studio.netlify.app/art/moriarty-480.webp"
+  },
+  {
+   "id": "puss",
+   "name": "Puss in Boots",
+   "from": "Charles Perrault; Gustave Doré, 1697; 1862",
+   "status": "Use with care",
+   "clearance": "Perrault's tale and Doré's 1862 engraving are public domain everywhere. Avoid DreamWorks' Shrek/Puss in Boots design (orange tabby, Antonio Banderas' voice, big pleading eyes) and its film titles.",
+   "avoid": "DreamWorks' orange tabby, big pleading eyes, Antonio Banderas voice or Spanish swordsman schtick",
+   "moods": [
+    "Confident",
+    "Mischievous",
+    "Witty",
+    "Regal"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/puss/",
+   "art": "https://kirdaar-studio.netlify.app/art/puss-480.webp"
+  },
+  {
+   "id": "rapunzel",
+   "name": "Rapunzel",
+   "from": "Brothers Grimm, 1812",
+   "status": "Use with care",
+   "clearance": "The Grimms' tale is public domain everywhere. Avoid Disney's Tangled (2010) design: purple dress, blonde hair with flowers, Pascal the chameleon.",
+   "avoid": "Disney's Tangled design, purple dress, blonde hair with flowers, chameleon",
+   "moods": [
+    "Confident",
+    "Romantic",
+    "Whimsical",
+    "Regal"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/rapunzel/",
+   "art": "https://kirdaar-studio.netlify.app/art/rapunzel-480.webp"
+  },
+  {
+   "id": "robinhood",
+   "name": "Robin Hood",
+   "from": "English ballads, 14th–15th c.",
+   "status": "Use with care",
+   "clearance": "Medieval ballad hero with no author: no copyright anywhere. Review: 'Robinhood' is a US trading app's trademark and the Robin Hood Army is a large Indian food charity, so Robin Hood is never offered to investing, trading or payment brands. Disney's fox (1973), Errol Flynn, Kevin Costner and Russell Crowe looks are off-limits.",
+   "avoid": "Disney's 1973 fox; Errol Flynn, Kevin Costner, Russell Crowe or Taron Egerton likeness; feathered Peter Pan-style cap",
+   "moods": [
+    "Rebellious",
+    "Adventurous",
+    "Thrifty",
+    "Underdog"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/robinhood/",
+   "art": "https://kirdaar-studio.netlify.app/art/robinhood-480.webp"
+  },
+  {
+   "id": "shakuntala",
+   "name": "Shakuntala",
+   "from": "Kalidasa, Abhijnanashakuntalam, c. 5th c.",
+   "status": "Use with care",
+   "clearance": "Kalidasa's play is ancient: no copyright. Review: Shakuntala also appears in the Mahabharata, so Kirdaar uses Kalidasa's secular play only (the forest, the deer, the forgotten ring), with no sages' rituals, deities or Bharata-as-ancestor-of-the-nation themes. Raja Ravi Varma's paintings are public domain but are not copied.",
+   "avoid": "Copies of Raja Ravi Varma's paintings; any TV serial's costumes; sages, rituals or deities",
+   "moods": [
+    "Romantic",
+    "Tender",
+    "Poetic",
+    "Regal"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/shakuntala/",
+   "art": "https://kirdaar-studio.netlify.app/art/shakuntala-480.webp"
+  },
+  {
+   "id": "sheikhchilli",
+   "name": "Sheikh Chilli",
+   "from": "North Indian and Pakistani folk tales, traditional",
+   "status": "Use with care",
+   "clearance": "Anonymous folk character: no copyright. Review: the name is shared with a Sufi saint whose tomb at Thanesar is a protected monument, and the stories are easily played as a stereotype of a Muslim simpleton. Kirdaar plays him as a lovable daydreamer only, with no religious markers and no community jokes.",
+   "avoid": "Any cartoon or TV design; skullcaps or other religious dress; anything that reads as a community stereotype",
+   "moods": [
+    "Absurd",
+    "Underdog",
+    "Nostalgic",
+    "Whimsical"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/sheikhchilli/",
+   "art": "https://kirdaar-studio.netlify.app/art/sheikhchilli-480.webp"
+  },
+  {
+   "id": "sherekhan",
+   "name": "Shere Khan",
+   "from": "Rudyard Kipling, The Jungle Book, 1894",
+   "status": "Use with care",
+   "clearance": "Kipling's text is public domain in India and the US. Review: Disney's suave Shere Khan (1967, 2016 voiced by Idris Elba) is Disney's: Kirdaar's tiger is Kipling's limping, boastful 'Lungri' and never sounds or looks like Disney's.",
+   "avoid": "Disney's 1967 suave tiger and George Sanders' voice; the 2016 CGI tiger and Idris Elba's voice; the 1989 anime",
+   "moods": [
+    "Dramatic",
+    "Regal",
+    "Spooky fun",
+    "Confident"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/sherekhan/",
+   "art": "https://kirdaar-studio.netlify.app/art/sherekhan-480.webp"
+  },
+  {
+   "id": "sherlock",
+   "name": "Sherlock Holmes",
+   "from": "Arthur Conan Doyle, 1887–1927",
+   "status": "Use with care",
+   "clearance": "Public domain in the UK since 2000 and in the US since January 2023. India: Doyle died 1930, so life + 60 has long passed.",
+   "avoid": "Deerstalker-and-coat look from the BBC series; Cumberbatch or Downey Jr. likeness; Warner Bros. film styling",
+   "moods": [
+    "Witty",
+    "Mysterious",
+    "Wise",
+    "Confident"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/sherlock/",
+   "art": "https://kirdaar-studio.netlify.app/art/sherlock-480.webp"
+  },
+  {
+   "id": "sinbad",
+   "name": "Sinbad the Sailor",
+   "from": "One Thousand and One Nights, 9th c. onward",
+   "status": "Safe to use",
+   "clearance": "Medieval Arabic tales: no copyright anywhere. Avoid DreamWorks' 2003 Sinbad and the Ray Harryhausen film designs.",
+   "avoid": "DreamWorks 2003 design; Harryhausen film creatures; any actor's likeness",
+   "moods": [
+    "Adventurous",
+    "Epic",
+    "Absurd",
+    "Confident"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/sinbad/",
+   "art": "https://kirdaar-studio.netlify.app/art/sinbad-480.webp"
+  },
+  {
+   "id": "wukong",
+   "name": "Sun Wukong",
+   "from": "Journey to the West, 16th c.",
+   "status": "Use with care",
+   "clearance": "The novel is free to use. Modern designs are protected: Black Myth: Wukong (2024), Dragon Ball's Goku, film versions. Review: he is also venerated as the Great Sage in some Chinese folk temples, so never in a temple or religious setting.",
+   "avoid": "Black Myth: Wukong armour and face; Goku from Dragon Ball; any specific film's costume",
+   "moods": [
+    "Fast",
+    "Confident",
+    "Mischievous",
+    "Epic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/wukong/",
+   "art": "https://kirdaar-studio.netlify.app/art/wukong-480.webp"
+  },
+  {
+   "id": "tansen",
+   "name": "Tansen",
+   "from": "Historical musician of Akbar's court, d. 1589",
+   "status": "Use with care",
+   "clearance": "Tansen died in 1589: no copyright or personality right survives. Review: he is revered in Hindustani music (the Tansen Samaroh at his tomb in Gwalior), so he appears only as a musician, never at his tomb, and never 'endorses' a product.",
+   "avoid": "Any film or TV portrayal; his tomb or shrine; actors' likenesses",
+   "moods": [
+    "Poetic",
+    "Regal",
+    "Epic",
+    "Calm"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/tansen/",
+   "art": "https://kirdaar-studio.netlify.app/art/tansen-480.webp"
+  },
+  {
+   "id": "tenali",
+   "name": "Tenali Raman",
+   "from": "Folk tales, Vijayanagara court, 16th c.",
+   "status": "Safe to use",
+   "clearance": "Historical figure and oral tradition; no copyright in the character. TV adaptations have their own protected designs.",
+   "avoid": "Costume and face design from any specific TV adaptation",
+   "moods": [
+    "Witty",
+    "Mischievous",
+    "Nostalgic",
+    "Underdog"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/tenali/",
+   "art": "https://kirdaar-studio.netlify.app/art/tenali-480.webp"
+  },
+  {
+   "id": "antgrasshopper",
+   "name": "The Ant & the Grasshopper",
+   "from": "Aesop, c. 600 BCE",
+   "status": "Safe to use",
+   "clearance": "Aesop's fable: no copyright anywhere. Avoid Disney's 1934 Silly Symphony design and Pixar's A Bug's Life.",
+   "avoid": "Disney 1934 design; Pixar's A Bug's Life ants and grasshoppers",
+   "moods": [
+    "Wise",
+    "Thrifty",
+    "Calm",
+    "Wholesome"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/antgrasshopper/",
+   "art": "https://kirdaar-studio.netlify.app/art/antgrasshopper-480.webp"
+  },
+  {
+   "id": "bigbadwolf",
+   "name": "The Big Bad Wolf",
+   "from": "European folk tales (Perrault, Grimm), 1697–1812",
+   "status": "Safe to use",
+   "clearance": "Folk character: no copyright anywhere. Avoid Disney's 1933 Three Little Pigs wolf (still protected in the US until 2029), Shrek's wolf and Fables' Bigby.",
+   "avoid": "Disney's 1933 wolf design; Shrek's wolf in granny clothes; Bigby Wolf",
+   "moods": [
+    "Absurd",
+    "Spooky fun",
+    "Mischievous",
+    "Nostalgic"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/bigbadwolf/",
+   "art": "https://kirdaar-studio.netlify.app/art/bigbadwolf-480.webp"
+  },
+  {
+   "id": "godmother",
+   "name": "The Fairy Godmother",
+   "from": "Charles Perrault, Cendrillon, 1697",
+   "status": "Safe to use",
+   "clearance": "Perrault's tale is public domain everywhere. Avoid Disney's 1950 'Bibbidi-Bobbidi-Boo' godmother (blue cloak, white hair, the song) and Shrek 2's.",
+   "avoid": "Disney 1950 design and 'Bibbidi-Bobbidi-Boo'; Shrek 2's godmother; Helena Bonham Carter (2015)",
+   "moods": [
+    "Whimsical",
+    "Festive",
+    "Fast",
+    "Heartwarming"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/godmother/",
+   "art": "https://kirdaar-studio.netlify.app/art/godmother-480.webp"
+  },
+  {
+   "id": "invisible",
+   "name": "The Invisible Man",
+   "from": "H. G. Wells, 1897",
+   "status": "Use with care",
+   "clearance": "Wells died in 1946: public domain in India since 2007 and in the UK since 2017; the 1897 novel is public domain in the US. Review: the bandaged head with dark goggles appears in the novel, but Universal (1933, 2020) protects its specific make-up and the 'Invisible Man' film brand, so Kirdaar's look stays with Wells' text and Victorian props.",
+   "avoid": "Claude Rains (1933) or Elisabeth Moss (2020) films' specific make-up and posters; any film's goggles",
+   "moods": [
+    "Mysterious",
+    "Absurd",
+    "Spooky fun",
+    "Curious"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/invisible/",
+   "art": "https://kirdaar-studio.netlify.app/art/invisible-480.webp"
+  },
+  {
+   "id": "madhatter",
+   "name": "The Mad Hatter",
+   "from": "Lewis Carroll; Tenniel illustrations, 1865",
+   "status": "Use with care",
+   "clearance": "Carroll and Tenniel are public domain everywhere. Avoid Johnny Depp's orange-haired 2010 look and Disney's 1951 design.",
+   "avoid": "Johnny Depp's 2010 orange hair and make-up; Disney's 1951 design",
+   "moods": [
+    "Absurd",
+    "Whimsical",
+    "Festive",
+    "Witty"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/madhatter/",
+   "art": "https://kirdaar-studio.netlify.app/art/madhatter-480.webp"
+  },
+  {
+   "id": "queenhearts",
+   "name": "The Queen of Hearts",
+   "from": "Lewis Carroll; Tenniel illustrations, 1865",
+   "status": "Safe to use",
+   "clearance": "Carroll and Tenniel are public domain everywhere. Avoid Disney's 1951 Queen (red-black-gold gown, huge collar) and Helena Bonham Carter's oversized head from Burton's 2010 film.",
+   "avoid": "Disney 1951 Queen design; Helena Bonham Carter's big-head look; any film actor",
+   "moods": [
+    "Dramatic",
+    "Absurd",
+    "Regal",
+    "Whimsical"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/queenhearts/",
+   "art": "https://kirdaar-studio.netlify.app/art/queenhearts-480.webp"
+  },
+  {
+   "id": "witches",
+   "name": "The Three Witches",
+   "from": "William Shakespeare, Macbeth, 1606",
+   "status": "Safe to use",
+   "clearance": "Shakespeare's text is public domain everywhere. The three 'weird sisters' are literary characters, not objects of worship; Kirdaar never uses real occult or religious ritual.",
+   "avoid": "Any film or stage production's costumes; real occult, pagan or religious symbols",
+   "moods": [
+    "Spooky fun",
+    "Mysterious",
+    "Absurd",
+    "Festive"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/witches/",
+   "art": "https://kirdaar-studio.netlify.app/art/witches-480.webp"
+  },
+  {
+   "id": "tortoisehare",
+   "name": "The Tortoise & the Hare",
+   "from": "Aesop, c. 600 BCE",
+   "status": "Safe to use",
+   "clearance": "Aesop's fable: no copyright anywhere. Avoid Disney's 1935 Toby Tortoise and Max Hare and Looney Tunes' Bugs Bunny / Cecil Turtle.",
+   "avoid": "Disney 1935 Toby Tortoise and Max Hare; Bugs Bunny and Cecil Turtle; any sportswear logos",
+   "moods": [
+    "Wise",
+    "Underdog",
+    "Calm",
+    "Wholesome"
+   ],
+   "page": "https://kirdaar-studio.netlify.app/cast/tortoisehare/",
+   "art": "https://kirdaar-studio.netlify.app/art/tortoisehare-480.webp"
+  }
+ ],
+ "do_not_use": [
+  {
+   "name": "Hindu gods and goddesses (Ganesha, Krishna, Shiva, Durga, Lakshmi, Hanuman, Rama, Sita…)",
+   "status": "Do not use",
+   "reason": "Objects of worship. No copyright, but ads risk prosecution under BNS s.299 (ex-IPC 295A), ASCI complaints and boycotts."
+  },
+  {
+   "name": "Jesus, Mary, the Prophet, saints, gurus, the Buddha, Tirthankaras",
+   "status": "Do not use",
+   "reason": "Objects of worship or veneration; same risk; some faiths forbid depiction entirely."
+  },
+  {
+   "name": "Jataka animals",
+   "status": "Do not use",
+   "reason": "The animal heroes are the Buddha in former lives: objects of veneration."
+  },
+  {
+   "name": "Ravana, Kumbhakarna, Narada and other Ramayana / Mahabharata figures",
+   "status": "Do not use",
+   "reason": "Worshipped by some communities (Ravana temples, Narada as a divine sage) and contested by others."
+  },
+  {
+   "name": "Nezha",
+   "status": "Do not use",
+   "reason": "Worshipped as a deity in Chinese folk religion and Taoist temples."
+  },
+  {
+   "name": "Thor, Loki, Odin",
+   "status": "Do not use",
+   "reason": "Marvel's designs dominate, and Norse gods are worshipped in recognised Heathen religions today."
+  },
+  {
+   "name": "Hermes",
+   "status": "Do not use",
+   "reason": "A god, and HERMÈS (fashion) and Hermes (parcels, Germany) trademarks collide with the two best ad uses."
+  },
+  {
+   "name": "Tarzan",
+   "status": "Do not use",
+   "reason": "Edgar Rice Burroughs, Inc. enforces TARZAN trademarks worldwide against merchandise and ads."
+  },
+  {
+   "name": "Zorro",
+   "status": "Do not use",
+   "reason": "Zorro Productions asserts ZORRO trademarks and pursues commercial uses."
+  },
+  {
+   "name": "Mahatma Gandhi, Nehru, Shivaji and other names in the Emblems and Names Act",
+   "status": "Do not use",
+   "reason": "Commercial use of their names or pictures is a statutory offence in India."
+  },
+  {
+   "name": "Living or recently dead people (Einstein, film stars, cricketers, politicians)",
+   "status": "Do not use",
+   "reason": "Personality and publicity rights; the Einstein estate licenses his image; Delhi and Bombay High Courts protect Indian celebrities."
+  },
+  {
+   "name": "Byomkesh Bakshi",
+   "status": "Do not use",
+   "reason": "Sharadindu Bandyopadhyay died in 1970: protected in India until 2031."
+  },
+  {
+   "name": "Feluda, Swami (Malgudi), Chacha Chaudhary, Tintin, Poirot, Jeeves",
+   "status": "Do not use",
+   "reason": "Authors died after 1965: still in copyright in India."
+  },
+  {
+   "name": "The Pied Piper",
+   "status": "Do not use",
+   "reason": "The story ends with children led away and never seen again: unsafe in any ad."
+  },
+  {
+   "name": "Steamboat Willie / Mickey Mouse",
+   "status": "Do not use",
+   "reason": "Copyright ended in the US in 2024, but Mickey is a core Disney trademark."
+  },
+  {
+   "name": "Minnie Mouse",
+   "status": "Do not use",
+   "reason": "The 1928 version is out of US copyright, but Minnie is a Disney trademark, and an ad implies Disney's endorsement."
+  },
+  {
+   "name": "Oswald the Lucky Rabbit",
+   "status": "Do not use",
+   "reason": "The 1927 shorts are out of US copyright, but Disney owns Oswald again (since 2006) and sells him as a brand."
+  },
+  {
+   "name": "Popeye, Olive Oyl, Bluto",
+   "status": "Do not use",
+   "reason": "The 1929 strip is out of US copyright, but King Features (Hearst) holds POPEYE trademarks and licenses him worldwide, food included."
+  },
+  {
+   "name": "Betty Boop",
+   "status": "Do not use",
+   "reason": "The 1930 cartoon left US copyright in 2026, but Fleischer Studios owns the BETTY BOOP and BOOP trademarks and licenses them actively."
+  },
+  {
+   "name": "Felix the Cat",
+   "status": "Do not use",
+   "reason": "The early shorts are out of copyright, but DreamWorks (Universal) owns and licenses the FELIX THE CAT trademark."
+  },
+  {
+   "name": "Golden Age heroes (Black Terror, Fighting Yank, Miss Fury, Phantom Lady)",
+   "status": "Do not use",
+   "reason": "Public-domain status rests on unrenewed issues, not a clean record; Dynamite holds a BLACK TERROR trademark, DC publishes Phantom Lady, and Miss Fury's creator died in 1988 (protected in India to 2048 if her copyright stands). Little recognition in India either."
+  }
+ ]
+}
