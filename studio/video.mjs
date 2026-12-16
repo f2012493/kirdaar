@@ -75,17 +75,17 @@ export const MODELS = {
   "fal:google/gemini-omni-flash/v1.2/reference-to-video": { backend: "fal", label: "Gemini Omni 1.2 Flash (fal)", usd: { "360p": 0.0273, "720p": 0.0819, "1080p": 0.1229, "4k": 0.2457 }, refs: 10, durations: [3, 15], defaultRes: "720p", input: "omni" },
   "fal:fal-ai/kling-video/o3/pro/reference-to-video": { backend: "fal", label: "Kling O3 Pro (fal)", usd: { "720p": 0.14, "1080p": 0.14 }, refs: 4, durations: [3, 15], defaultRes: "1080p", input: "kling" },
   "fal:bytedance/seedance-2.0/reference-to-video": { backend: "fal", label: "Seedance 2.0 (fal)", usd: { "720p": 0.3024 }, refs: 9, durations: [4, 15], defaultRes: "720p", input: "seedance" },
-  // MaxFusion, priced in credits per output second ($1 = 72 credits). seedance-2.0-mini's rates are from the docs (2026-12-16);
-  // seedance-2.0's are NOT published outside GET /models/videos (needs the key), so its row is a guess near the old Higgsfield price
-  // and only a fallback: holds use POST /quotes and charges use the job's own credits_charged. ROSTER_MF_VIDEO_CREDITS_PER_SEC corrects it.
-  "maxfusion:seedance-2.0": { backend: "maxfusion", label: "Seedance 2.0 (MaxFusion)", credits: { "480p": 6, "720p": 12, "1080p": 30 }, refs: 9, durations: [4, 15], defaultRes: "720p" },
+  // MaxFusion, priced in credits per output second ($1 = 72 credits). seedance-2.0 from POST /quotes with the key (2026-12-16:
+  // 5 s = 25 / 50 / 130 credits at 480p / 720p / 1080p); seedance-2.0-mini from the docs. Only a fallback: holds use POST /quotes
+  // and charges use the job's own credits_charged. ROSTER_MF_VIDEO_CREDITS_PER_SEC corrects it.
+  "maxfusion:seedance-2.0": { backend: "maxfusion", label: "Seedance 2.0 (MaxFusion)", credits: { "480p": 5, "720p": 10, "1080p": 26 }, refs: 9, durations: [4, 15], defaultRes: "720p" },
   "maxfusion:seedance-2.0-mini": { backend: "maxfusion", label: "Seedance 2.0 Mini (MaxFusion)", credits: { "480p": 3, "720p": 5 }, refs: 9, durations: [4, 15], defaultRes: "720p" },
   "fal:fal-ai/veo3.1/reference-to-video": { backend: "fal", label: "Veo 3.1 (fal)", usd: { "720p": 0.40, "1080p": 0.40, "4k": 0.60 }, refs: 3, durations: [8], defaultRes: "720p", input: "veo", deprecated: "2026-11-17" }
 };
 export const DEFAULT_MODEL = { local: "fasth3", gemini: "gemini-omni-1.2-flash", fal: "google/gemini-omni-flash/v1.2/reference-to-video", maxfusion: "seedance-2.0" };
-// Stills: Nano Banana Pro (the docs' own example model). Its price is not published outside GET /models/images, so
-// DEFAULT_IMAGE_USD (what the buyer is quoted, ROSTER_MF_IMAGE_USD corrects it) is a guess; the float is charged the job's real credits.
-export const DEFAULT_IMAGE_MODEL = "nanobanana-pro", DEFAULT_IMAGE_USD = 0.15;
+// Stills: Nano Banana Pro at 2K, 12 credits a still (POST /quotes, 2026-12-16). DEFAULT_IMAGE_USD is what the buyer is quoted
+// (ROSTER_MF_IMAGE_USD corrects it); the float is charged the job's real credits.
+export const DEFAULT_IMAGE_MODEL = "nanobanana-pro", DEFAULT_IMAGE_USD = 0.1667;
 export const USD_PER_CREDIT = 1 / 72;
 const creditsUsd = c => +(Number(c) * USD_PER_CREDIT).toFixed(4);
 const usdOf = credits => Object.fromEntries(Object.entries(credits).map(([k, v]) => [k, +(v * USD_PER_CREDIT).toFixed(6)]));
@@ -98,7 +98,7 @@ export function modelInfo(backend, model) {
   if (b === "maxfusion") {
     // The video model's per-second price is correctable from the env (credits), known row or not.
     const p = Number(env("ROSTER_MF_VIDEO_CREDITS_PER_SEC"));
-    const credits = p > 0 && m === defaultModel("maxfusion") ? { any: p } : known?.credits || { any: p > 0 ? p : 12 };
+    const credits = p > 0 && m === defaultModel("maxfusion") ? { any: p } : known?.credits || { any: p > 0 ? p : 10 };
     return { ...(known || { backend: b, label: m, refs: 9, durations: [4, 15], defaultRes: "720p" }), credits, usd: usdOf(credits), id: m };
   }
   if (known) return { ...known, id: m };

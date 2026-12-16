@@ -66,7 +66,7 @@ test("no credits_charged on the job: the price table", async () => {
   stub(happy(["succeeded"], { noCredits: true }));
   const r = await V.generateShot(shot, "maxfusion");
   assert.equal(r.costUsd, V.shotCostUsd("maxfusion", "seedance-2.0", "720p", 5));
-  assert.equal(r.costUsd, +(12 * 5 / 72).toFixed(4));
+  assert.equal(r.costUsd, +(10 * 5 / 72).toFixed(4));
 });
 
 test("same shot sends the same idempotency key", async () => {
@@ -186,7 +186,7 @@ test("video model and its price come from env", async () => {
   process.env.ROSTER_MF_VIDEO_CREDITS_PER_SEC = "7.2";
   try { assert.equal(V.shotCostUsd("maxfusion", "seedance-2.0", "720p", 5), 0.5); }
   finally { delete process.env.ROSTER_MF_VIDEO_CREDITS_PER_SEC; }
-  assert.equal(V.shotCostUsd("maxfusion", "seedance-2.0", "480p", 5), +(6 * 5 / 72).toFixed(4));
+  assert.equal(V.shotCostUsd("maxfusion", "seedance-2.0", "480p", 5), +(5 * 5 / 72).toFixed(4));
 });
 
 test("timed out: provider_timeout, not cancelled (MaxFusion has no cancel)", async () => {

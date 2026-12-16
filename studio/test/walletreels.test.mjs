@@ -354,7 +354,7 @@ test("studio /api/plans sells no plans, only the wallet", async () => {
   assert.equal(out.status, 200);
   assert.deepEqual(out.body.plans, []);
   assert.equal(out.body.wallet, true);
-  assert.deepEqual(out.body.shot, { model: "Seedance 2.0", seconds: 5, estimateInr: 120 });   // the table: 12 credits/s x 5 s, $1 = 72 credits
+  assert.deepEqual(out.body.shot, { model: "Seedance 2.0", seconds: 5, estimateInr: 100 });   // the table: 10 credits/s x 5 s, $1 = 72 credits
   assert.equal(out.body.cloud.draft, true);
   assert.doesNotMatch(JSON.stringify(out.body), /public.domain|out of copyright|copyright.free/i);
 });
